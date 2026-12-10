@@ -1,0 +1,261 @@
+[
+ {
+  "name": "PIEMU",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/Bifold-Emu/Bifold",
+  "file": "GPL-3.0.txt",
+  "about": "본 앱 (Bifold 기반 파생 프로젝트). GNU GPL v3 이상으로 배포됩니다"
+ },
+ {
+  "name": "Bifold",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/Bifold-Emu/Bifold",
+  "file": "GPL-3.0.txt",
+  "about": "PIEMU의 기반이 된 오픈소스 iOS 프론트엔드"
+ },
+ {
+  "name": "Azahar",
+  "license": "GPL-3.0-or-later (일부 파일 GPL-2.0-or-later)",
+  "source": "https://github.com/azahar-emu/azahar",
+  "file": "GPL-3.0.txt",
+  "about": "Citra의 후속 에뮬레이터 코어"
+ },
+ {
+  "name": "MoltenVK",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/MoltenVK",
+  "file": "MoltenVK.txt",
+  "about": "Vulkan → Metal 변환 레이어"
+ },
+ {
+  "name": "SPIRV-Cross (MoltenVK 내장)",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/SPIRV-Cross",
+  "file": "SPIRV-Cross.txt",
+  "about": "셰이더 변환"
+ },
+ {
+  "name": "cereal (MoltenVK 내장)",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/USCiLab/cereal",
+  "file": "cereal.txt",
+  "about": "직렬화"
+ },
+ {
+  "name": "dynarmic",
+  "license": "0BSD",
+  "source": "https://github.com/azahar-emu/dynarmic",
+  "file": "dynarmic.txt",
+  "about": "ARM 동적 재컴파일러 (JIT)"
+ },
+ {
+  "name": "oaknut",
+  "license": "MIT",
+  "source": "https://github.com/merryhime/oaknut",
+  "file": "oaknut.txt",
+  "about": "ARM64 코드 생성"
+ },
+ {
+  "name": "mcl",
+  "license": "MIT",
+  "source": "https://github.com/azahar-emu/mcl",
+  "file": "mcl.txt",
+  "about": "dynarmic 유틸리티 라이브러리"
+ },
+ {
+  "name": "robin-map",
+  "license": "MIT",
+  "source": "https://github.com/Tessil/robin-map",
+  "file": "robin-map.txt",
+  "about": "해시 테이블"
+ },
+ {
+  "name": "Boost",
+  "license": "BSL-1.0",
+  "source": "https://www.boost.org",
+  "file": "Boost.txt",
+  "about": "범용 C++ 라이브러리"
+ },
+ {
+  "name": "Crypto++",
+  "license": "BSL-1.0",
+  "source": "https://github.com/cryptopp-modern/cryptopp-modern",
+  "file": "CryptoPP.txt",
+  "about": "암호화 및 복호화"
+ },
+ {
+  "name": "LibreSSL",
+  "license": "OpenSSL / SSLeay / ISC",
+  "source": "https://www.libressl.org",
+  "file": "LibreSSL.txt",
+  "about": "네트워크 암호화"
+ },
+ {
+  "name": "fmt",
+  "license": "MIT",
+  "source": "https://github.com/fmtlib/fmt",
+  "file": "fmt.txt",
+  "about": "문자열 포매팅"
+ },
+ {
+  "name": "ENet",
+  "license": "MIT",
+  "source": "https://github.com/lsalzman/enet",
+  "file": "ENet.txt",
+  "about": "멀티플레이 네트워킹"
+ },
+ {
+  "name": "cpp-httplib",
+  "license": "MIT",
+  "source": "https://github.com/yhirose/cpp-httplib",
+  "file": "cpp-httplib.txt",
+  "about": "HTTP"
+ },
+ {
+  "name": "cpp-jwt",
+  "license": "MIT",
+  "source": "https://github.com/arun11299/cpp-jwt",
+  "file": "cpp-jwt.txt",
+  "about": "멀티플레이 로비 인증"
+ },
+ {
+  "name": "JSON for Modern C++",
+  "license": "MIT",
+  "source": "https://github.com/nlohmann/json",
+  "file": "nlohmann-json.txt",
+  "about": "JSON"
+ },
+ {
+  "name": "inih",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/benhoyt/inih",
+  "file": "inih.txt",
+  "about": "설정 파일 파서"
+ },
+ {
+  "name": "teakra",
+  "license": "MIT",
+  "source": "https://github.com/wwylele/teakra",
+  "file": "teakra.txt",
+  "about": "DSP 에뮬레이션"
+ },
+ {
+  "name": "SoundTouch",
+  "license": "LGPL-2.1",
+  "source": "https://codeberg.org/soundtouch/soundtouch",
+  "file": "SoundTouch.txt",
+  "about": "오디오 스트레칭"
+ },
+ {
+  "name": "OpenAL Soft",
+  "license": "LGPL-2.0-or-later",
+  "source": "https://github.com/kcat/openal-soft",
+  "file": "OpenAL-Soft.txt",
+  "about": "오디오 출력"
+ },
+ {
+  "name": "FAAD2",
+  "license": "GPL-2.0-or-later",
+  "source": "https://github.com/knik0/faad2",
+  "file": "FAAD2.txt",
+  "about": "AAC 디코딩"
+ },
+ {
+  "name": "FFmpeg (헤더 전용)",
+  "license": "LGPL-2.1-or-later",
+  "source": "https://ffmpeg.org",
+  "file": "FFmpeg-headers.txt",
+  "about": "녹화 인터페이스 헤더"
+ },
+ {
+  "name": "Zstandard",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/facebook/zstd",
+  "file": "Zstandard.txt",
+  "about": "빠른 저장 압축"
+ },
+ {
+  "name": "xxHash",
+  "license": "BSD-2-Clause",
+  "source": "https://github.com/Cyan4973/xxHash",
+  "file": "xxHash.txt",
+  "about": "해시"
+ },
+ {
+  "name": "LodePNG",
+  "license": "Zlib",
+  "source": "https://github.com/lvandeve/lodepng",
+  "file": "LodePNG.txt",
+  "about": "PNG"
+ },
+ {
+  "name": "dds-ktx",
+  "license": "BSD-2-Clause",
+  "source": "https://github.com/septag/dds-ktx",
+  "file": "dds-ktx.txt",
+  "about": "텍스처 포맷"
+ },
+ {
+  "name": "nihstro",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/neobrain/nihstro",
+  "file": "nihstro.txt",
+  "about": "셰이더 도구"
+ },
+ {
+  "name": "glslang",
+  "license": "BSD-3-Clause 등",
+  "source": "https://github.com/KhronosGroup/glslang",
+  "file": "glslang.txt",
+  "about": "셰이더 컴파일"
+ },
+ {
+  "name": "SPIRV-Tools",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/SPIRV-Tools",
+  "file": "SPIRV-Tools.txt",
+  "about": "셰이더 도구"
+ },
+ {
+  "name": "SPIRV-Headers",
+  "license": "MIT (Khronos)",
+  "source": "https://github.com/KhronosGroup/SPIRV-Headers",
+  "file": "SPIRV-Headers.txt",
+  "about": "셰이더 헤더"
+ },
+ {
+  "name": "sirit",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/azahar-emu/sirit",
+  "file": "sirit.txt",
+  "about": "SPIR-V 생성"
+ },
+ {
+  "name": "Vulkan-Headers",
+  "license": "Apache-2.0 또는 MIT",
+  "source": "https://github.com/KhronosGroup/Vulkan-Headers",
+  "file": "Vulkan-Headers.txt",
+  "about": "Vulkan 헤더"
+ },
+ {
+  "name": "Vulkan Memory Allocator",
+  "license": "MIT",
+  "source": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
+  "file": "VulkanMemoryAllocator.txt",
+  "about": "비디오 메모리 관리"
+ },
+ {
+  "name": "대체 시스템 데이터 (폰트, Mii 등)",
+  "license": "GPL-2.0; 폰트는 OFL-1.1 및 GPL-2.0-or-later 포함",
+  "source": "https://github.com/B3n30/citra_system_archives",
+  "file": "system-archives.txt",
+  "about": "본체 시스템 파일을 가져오지 않았을 때 사용"
+ },
+ {
+  "name": "Montserrat",
+  "license": "OFL-1.1",
+  "source": "https://github.com/JulietaUla/Montserrat",
+  "file": "Montserrat.txt",
+  "about": "대체 시스템 폰트"
+ }
+]

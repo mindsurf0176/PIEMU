@@ -1,0 +1,23 @@
+[
+  {"file": "2048.3dsx", "title": "2048", "author": "Carlos \"0rientd\" Henrique", "license": "MIT",
+   "licenseFile": "2048.txt", "source": "https://github.com/0rientd/2048-port-3ds",
+   "about": "숫자 타일을 합치는 클래식 퍼즐 게임입니다. 버전 v1.1.1.", "notes": null},
+  {"file": "Anarch.3dsx", "title": "Anarch", "author": "Miloslav Číž (원작), blitzdoughnuts (3DS 이식)", "license": "CC0-1.0",
+   "licenseFile": "Anarch.txt", "source": "https://github.com/blitzdoughnuts/AnarchDEVKIT",
+   "about": "CPU 소프트웨어 렌더링만으로 구현된 레트로 스타일 1인칭 슈팅 게임입니다. 3DS 이식판 1.0. 조작: 십자키/슬라이드 패드 이동, A 발사, B 누른 채 이동(스트레이프), SELECT 지도, START 메뉴.",
+   "notes": "게임 코드와 아트는 모두 CC0로 퍼블릭 도메인에 공개되었습니다. 이식 제작자의 README에 안내된 소스 코드 주소: https://codeberg.org/blitzdoughnuts/Anarch_DEVKIT"},
+  {"file": "Craftus.3dsx", "title": "Craftus Reloaded", "author": "Kemal Afzal \"RSDuck\"", "license": "MIT (텍스처 별도 라이선스)",
+   "licenseFile": "Craftus.txt", "source": "https://github.com/RSDuck/craftus_reloaded",
+   "about": "3DS의 PICA200 GPU로 3D 화면을 그리는 블록 건축 게임으로, 여러 월드를 저장할 수 있습니다. 버전 0.3.",
+   "notes": "게임 내 텍스처는 MIT 라이선스가 아닙니다(제작자 XSSheep, CC BY-SA 라이선스). 의존성 라이브러리에는 각자의 라이선스가 적용됩니다(소스 코드의 dependencies 폴더 참고)."},
+  {"file": "HexIsoPath.3dsx", "title": "HexIsoPath", "author": "LiquidFenrir", "license": "MIT",
+   "licenseFile": "HexIsoPath.txt", "source": "https://github.com/LiquidFenrir/HexIsoPath",
+   "about": "육각형 보드에서 즐기는 2인용 보드 게임으로, 로컬 무선 멀티플레이를 지원합니다. 버전 v1.1.0.", "notes": null},
+  {"file": "StarCruiser7.3dsx", "title": "StarCruiser7", "author": "dotMizi", "license": "MIT",
+   "licenseFile": "StarCruiser7.txt", "source": "https://github.com/dotMizi/StarCruiser7",
+   "about": "4가지 난이도와 듀얼 스크린, 터치, 입체 3D를 활용하는 우주 전투 게임입니다. 버전 v1.1.0.", "notes": null},
+  {"file": "Yahtzee3DS.3dsx", "title": "Yahtzee3DS", "author": "LiquidFenrir", "license": "GPL-3.0",
+   "licenseFile": "Yahtzee3DS.txt", "source": "https://github.com/LiquidFenrir/Yahtzee3DS",
+   "about": "1인 플레이 및 로컬 무선 멀티플레이를 지원하는 얏지(Yahtzee) 주사위 게임입니다. 버전 v1.0.1.",
+   "notes": "GNU GPL v3로 배포됩니다. 위의 소스 코드 주소에서 이 버전에 해당하는 전체 소스 코드를 받아 GPL 조건에 따라 복제·수정·재배포할 수 있습니다."}
+]

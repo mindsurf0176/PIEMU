@@ -1,0 +1,103 @@
+# XcodeGen spec — run `xcodegen generate` to create PIEMU.xcodeproj.
+# Build the App Store emulation core first: ./scripts/build-core-ios.sh --flavor appstore
+
+name: PIEMU
+options:
+  bundleIdPrefix: com.minseo
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: ko
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: "74Q37UBA68"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  PIEMU:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+      - path: App/Config/PrivacyInfo.xcprivacy
+      # Free homebrew games shipped with the app, kept as a folder (Bundled/ in the app bundle).
+      - path: App/Bundled
+        type: folder
+      # Open-source notices for PIEMU, Bifold, Azahar and bundled libraries.
+      - path: App/Licenses
+        type: folder
+      - path: Core/include
+        buildPhase: none
+    settings:
+      base:
+        INFOPLIST_FILE: App/Config/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.minseo.piemu
+        PRODUCT_NAME: PIEMU
+        PRODUCT_DISPLAY_NAME: PIEMU
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        ARCHS: arm64
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        ONLY_ACTIVE_ARCH: NO
+        ENABLE_BITCODE: NO
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Core/include
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Core/include
+        AZ_FLAVOR: appstore
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/build/ios-$(AZ_FLAVOR)/lib
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(SRCROOT)/build/ios-sim-$(AZ_FLAVOR)/lib
+        OTHER_LDFLAGS:
+          - -lAzaharCore
+          - -lc++
+          - -lz
+          - -liconv
+          - -framework Metal
+          - -framework QuartzCore
+          - -framework IOSurface
+          - -framework AVFoundation
+          - -framework AudioToolbox
+          - -framework CoreAudio
+          - -framework CoreMotion
+          - -framework GameController
+          - -framework Network
+          - -framework CoreFoundation
+        CODE_SIGN_ENTITLEMENTS: App/Config/PIEMU.entitlements
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+        DEAD_CODE_STRIPPING: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    dependencies:
+      # Dynamic MoltenVK (Vulkan → Metal), embedded and signed into the app.
+      - framework: build/MoltenVK/MoltenVK.xcframework
+        embed: true
+        codeSign: true
+    preBuildScripts:
+      - name: Check AzaharCore
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$PLATFORM_NAME" = "iphonesimulator" ]; then DIR=ios-sim; SDKARG="--sdk simulator"; else DIR=ios; SDKARG=""; fi
+          LIB="${SRCROOT}/build/${DIR}-${AZ_FLAVOR}/lib/libAzaharCore.a"
+          if [ ! -f "$LIB" ]; then
+            echo "error: $LIB not found. Run: ./scripts/build-core-ios.sh --flavor ${AZ_FLAVOR} ${SDKARG}"
+            exit 1
+          fi
+
+schemes:
+  PIEMU:
+    build:
+      targets:
+        PIEMU: all
+    run:
+      config: Debug
+    archive:
+      config: Release
