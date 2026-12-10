@@ -129,11 +129,11 @@ enum FlexScreenPreset: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .skinDefault: return "스킨 기본"
-        case .sideBySide: return "좌우 나란히"
-        case .largeSmall: return "큰 화면 + 작은 화면"
-        case .singleTop: return "상단 화면만"
-        case .singleBottom: return "하단 터치 화면만"
+        case .skinDefault: return L10n.Skins.defaultLayout
+        case .sideBySide: return L10n.Skins.sideBySide
+        case .largeSmall: return L10n.Skins.largeSmall
+        case .singleTop: return L10n.Skins.singleTop
+        case .singleBottom: return L10n.Skins.singleBottom
         }
     }
 }
@@ -141,8 +141,8 @@ enum FlexScreenPreset: String, CaseIterable, Identifiable {
 // MARK: - Loaded Skin
 
 struct ManicSkin: Identifiable, Equatable {
-    static let standardID = "manic-standard"
-    static let flexID = "manic-flex"
+    static let standardID = "piemu-classic"
+    static let flexID = "piemu-minimal-flex"
     static let noneID = "none"
 
     let id: String
@@ -491,14 +491,14 @@ final class ManicSkinCatalog: ObservableObject {
     func reload() {
         var list: [ManicSkin] = []
         if let bundledRoot = Bundle.main.url(forResource: "Skins", withExtension: nil) {
-            if let entries = try? FileManager.default.contentsOfDirectory(at: bundledRoot, includingPropertiesForKeys: [.isDirectoryKey]) {
-                for url in entries.sorted(by: { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }) {
-                    let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-                    guard isDir else { continue }
-                    let id = url.lastPathComponent
-                    if let bundled = loadSkin(at: url, id: id, displayName: nil, isBundled: true) {
-                        list.append(bundled)
-                    }
+            let bundledSkins = [
+                (ManicSkin.standardID, L10n.Skins.classic),
+                (ManicSkin.flexID, L10n.Skins.minimalFlex)
+            ]
+            for (id, name) in bundledSkins {
+                let directory = bundledRoot.appendingPathComponent(id, isDirectory: true)
+                if let skin = loadSkin(at: directory, id: id, displayName: name, isBundled: true) {
+                    list.append(skin)
                 }
             }
         }
@@ -517,13 +517,19 @@ final class ManicSkinCatalog: ObservableObject {
     }
 
     func skin(for id: String) -> ManicSkin? {
-        guard id != ManicSkin.noneID else { return nil }
-        return skins.first { $0.id == id }
+        // Keep an existing skin selection when upgrading from earlier builds.
+        let resolvedID: String
+        switch id {
+        case ManicSkin.noneID: return nil
+        case "manic-standard": resolvedID = ManicSkin.standardID
+        case "manic-flex": resolvedID = ManicSkin.flexID
+        default: resolvedID = id
+        }
+        return skins.first { $0.id == resolvedID }
     }
 
     func displayName(for id: String) -> String {
-        if id == ManicSkin.noneID { return "PIEMU 기본" }
-        return skin(for: id)?.name ?? "PIEMU 기본"
+        skin(for: id)?.name ?? L10n.Skins.builtIn
     }
 
     func deleteSkin(_ skin: ManicSkin) {
@@ -539,9 +545,9 @@ final class ManicSkinCatalog: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .invalidArchive: return "올바른 스킨 파일(.manicskin / .deltaskin)이 아닙니다."
-            case .missingInfoJSON: return "스킨 파일 안에 info.json이 없습니다."
-            case .unsupportedCompression: return "지원하지 않는 ZIP 압축 방식입니다."
+            case .invalidArchive: return L10n.Error.invalidSkinArchive
+            case .missingInfoJSON: return L10n.Error.missingSkinManifest
+            case .unsupportedCompression: return L10n.Error.unsupportedSkinCompression
             }
         }
     }
@@ -612,7 +618,16 @@ final class ManicSkinCatalog: ObservableObject {
               let info = try? JSONDecoder().decode(ManicSkinInfo.self, from: data) else {
             return nil
         }
-        let resolvedName = displayName ?? (info.name?.isEmpty == false ? info.name! : dir.lastPathComponent)
+        if isBundled {
+            guard info.identifier == id,
+                  ["portrait", "landscape"].allSatisfy({ orientation in
+                      info.representations["iphone"]?["standard"]?[orientation] != nil
+                          && info.representations["iphone"]?["edgeToEdge"]?[orientation] != nil
+                          && info.representations["ipad"]?["standard"]?[orientation] != nil
+                  }) else { return nil }
+        }
+        let metadataName = info.name.flatMap { $0.isEmpty ? nil : $0 }
+        let resolvedName = displayName ?? metadataName ?? dir.lastPathComponent
         return ManicSkin(id: id, name: resolvedName, directoryURL: dir, isBundled: isBundled, info: info)
     }
 }

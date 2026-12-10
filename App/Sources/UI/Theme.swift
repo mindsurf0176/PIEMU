@@ -1,36 +1,37 @@
 import SwiftUI
 import UIKit
 
-/// Bifold's visual language: slate surfaces, one amber action colour, and the hinge — the fold
-/// between a 3DS's two screens — as the recurring mark. Light and dark follow the system; the
-/// game screen itself is always dark.
+/// PIEMU's cool surfaces, cobalt actions, and amber status indicators.
 enum Theme {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
 
     /// Page background.
-    static let background = dynamic(0xEEF1F5, 0x18202C)
+    static let background = dynamic(0xF4F6FA, 0x0F141D)
     /// Cards, lists, sheets.
-    static let surface = dynamic(0xFFFFFF, 0x222C3B)
+    static let surface = dynamic(0xFFFFFF, 0x171F2C)
     /// Secondary buttons and wells inside a surface.
-    static let raised = dynamic(0xE4E8EF, 0x2B3747)
+    static let raised = dynamic(0xE9EEF7, 0x222E41)
     /// Separators inside a surface.
-    static let separator = dynamic(0xE1E5EC, 0x313C4D)
+    static let separator = dynamic(0xDEE5F0, 0x314055)
     /// The one action colour: primary buttons, the selected tab, active toggles.
-    static let accent = dynamic(0xE8901A, 0xFFB24A)
+    static let accent = dynamic(0x3B6EF5, 0x6290FF)
     /// Text on the accent colour.
-    static let onAccent = Color(UIColor(hex: 0x2B1B00))
+    static let onAccent = Color.white
+    /// A deeper cobalt keeps the white button label legible in both appearances.
+    static let actionFill = dynamic(0x315FD9, 0x345FD6)
     /// Status light (JIT on, connected).
-    static let led = dynamic(0x2F86DA, 0x63B3FF)
-    static let danger = dynamic(0xD9443A, 0xFF7A6E)
-    static let secondaryText = dynamic(0x5D6878, 0x97A3B6)
+    static let led = Color(UIColor(hex: 0xF5A623))
+    static let pro = led
+    static let danger = dynamic(0xB73038, 0xFF7F83)
+    static let secondaryText = dynamic(0x505E74, 0xA4B0C4)
 
     /// Hinge metal: light and dark ends of its gradient.
-    static let hingeTop = dynamic(0xBCC5D2, 0x5E6A7C)
-    static let hingeBottom = dynamic(0x8E99AA, 0x2A3443)
-    static let knuckleTop = dynamic(0xF4F6F9, 0xA9B4C4)
-    static let knuckleBottom = dynamic(0xA7B1C0, 0x6C788A)
+    static let hingeTop = dynamic(0xCBD5E4, 0x354258)
+    static let hingeBottom = dynamic(0xA6B3C7, 0x1C2535)
+    static let knuckleTop = dynamic(0xF4F6FA, 0x7488A6)
+    static let knuckleBottom = dynamic(0xBBC8DA, 0x4A5C77)
 
     static let cardRadius: CGFloat = 22
     static let tileRadius: CGFloat = 16
@@ -66,15 +67,15 @@ struct Hinge: View {
     }
 }
 
-/// Full-width amber button: the one primary action on a screen.
+/// Full-width cobalt button for a primary action.
 struct PrimaryButtonStyle: ButtonStyle {
     var height: CGFloat = 50
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .heavy, design: .rounded))
+            .font(.headline)
             .foregroundStyle(Theme.onAccent)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.actionFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
@@ -84,7 +85,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     var height: CGFloat = 50
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .bold, design: .rounded))
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(Theme.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -105,11 +106,11 @@ struct IconTile: View {
     }
 }
 
-/// Small glowing dot.
+/// Small status indicator.
 struct StatusLight: View {
     var color: Color = Theme.led
     var body: some View {
-        Circle().fill(color).frame(width: 8, height: 8).shadow(color: color.opacity(0.8), radius: 4)
+        Circle().fill(color).frame(width: 8, height: 8)
     }
 }
 

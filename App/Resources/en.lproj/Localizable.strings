@@ -1,0 +1,95 @@
+"common.done" = "Done";
+"common.cancel" = "Cancel";
+"common.ok" = "OK";
+"common.delete" = "Delete";
+"common.close" = "Close";
+
+"tabs.library" = "Games";
+"tabs.multiplayer" = "Multiplayer";
+"tabs.settings" = "Settings";
+
+"library.title" = "Games";
+"library.search" = "Search games";
+"library.importGames" = "Import games";
+"library.allGames" = "All Games";
+"library.myGames" = "My Games";
+"library.bundledGames" = "Included Homebrew Games";
+"library.bundledDescription" = "Touch and hold a homebrew game to hide it from your library.";
+"library.continuePlaying" = "Continue playing";
+"library.loadRecentSave" = "Load latest save";
+"library.hideFromLibrary" = "Hide from library";
+"library.noSearchResults" = "No games found";
+
+"emptyState.title" = "Add your first game";
+"emptyState.message" = "Import a decrypted file from a game you own.";
+"emptyState.chooseFiles" = "Choose from Files";
+"emptyState.tryBundledGames" = "Browse included games";
+
+"onboarding.welcome" = "Welcome to PIEMU";
+"onboarding.welcomeMessage" = "Play an included homebrew game or import a game you own from Files.";
+"onboarding.importTitle" = "Import your games";
+"onboarding.importMessage" = "Choose a decrypted game file from the Files app.";
+"onboarding.controlsTitle" = "Make the controls yours";
+"onboarding.controlsMessage" = "Change skins and adjust the size and position of both screens in Settings.";
+"onboarding.next" = "Next";
+"onboarding.skip" = "Skip";
+"onboarding.getStarted" = "Get started";
+
+"settings.title" = "Settings";
+"settings.skinsAndLayout" = "Skins & Layout";
+"settings.graphics" = "Display & Graphics";
+"settings.performanceAndSaves" = "Performance & Saves";
+"settings.developerOptions" = "Developer Options";
+"settings.soundAndMicrophone" = "Sound & Microphone";
+"settings.controlsAndControllers" = "Controls & Controllers";
+"settings.systemFiles" = "System & Files";
+"settings.multiplayer" = "Multiplayer";
+"settings.importAndInstall" = "Import & Install";
+"settings.about" = "About PIEMU";
+"settings.licenses" = "Open Source Licenses";
+
+"skins.classic" = "PIEMU Classic";
+"skins.minimalFlex" = "PIEMU Minimal FLEX";
+"skins.builtIn" = "PIEMU Default";
+"skins.classicDescription" = "Matte bezels around both screens";
+"skins.minimalFlexDescription" = "Translucent controls and adjustable screens";
+"skins.selected" = "Selected";
+"skins.defaultLayout" = "Skin default";
+"skins.sideBySide" = "Side by side";
+"skins.largeSmall" = "Large and small";
+"skins.singleTop" = "Top screen only";
+"skins.singleBottom" = "Touch screen only";
+
+"pause.title" = "Paused";
+"pause.resume" = "Resume";
+"pause.quickSave" = "Quick Save";
+"pause.quickLoad" = "Quick Load";
+"pause.fastForward" = "Fast-forward";
+"pause.saveHelp" = "Tap to load. Touch and hold to overwrite.";
+"pause.options" = "Options";
+"pause.multiplayer" = "Multiplayer";
+"pause.quitGame" = "Quit Game";
+"pause.quit" = "Quit";
+"pause.quitMessage" = "Unsaved progress will be lost.";
+"pause.swapScreens" = "Swap Screens";
+"pause.layout" = "Skins & Layout";
+
+"pro.title" = "PIEMU Pro";
+"pro.upgrade" = "Upgrade to Pro";
+"pro.oneTimePurchase" = "One-time purchase";
+"pro.restorePurchases" = "Restore purchases";
+"pro.premiumSkins" = "Pro skins";
+"pro.cloudBackup" = "iCloud save backups";
+"pro.advancedGraphics" = "Advanced graphics settings";
+"pro.cheats" = "Cheat codes";
+
+"error.couldNotLaunch" = "Couldn’t launch the game";
+"error.importFailed" = "Couldn’t import the game";
+"error.skinImportFailed" = "Couldn’t import the skin";
+"error.invalidSkinArchive" = "This isn’t a valid skin file (.manicskin or .deltaskin).";
+"error.missingSkinManifest" = "The skin file is missing a valid info.json.";
+"error.unsupportedSkinCompression" = "This ZIP compression method isn’t supported.";
+"error.saveFailed" = "Couldn’t save progress";
+"error.loadFailed" = "Couldn’t load saved progress";
+"error.purchaseFailed" = "Couldn’t complete the purchase";
+"error.restoreFailed" = "Couldn’t restore purchases";
