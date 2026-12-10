@@ -1,0 +1,95 @@
+"common.done" = "완료";
+"common.cancel" = "취소";
+"common.ok" = "확인";
+"common.delete" = "삭제";
+"common.close" = "닫기";
+
+"tabs.library" = "게임";
+"tabs.multiplayer" = "멀티플레이";
+"tabs.settings" = "설정";
+
+"library.title" = "게임";
+"library.search" = "게임 검색";
+"library.importGames" = "게임 가져오기";
+"library.allGames" = "전체 게임";
+"library.myGames" = "내 게임";
+"library.bundledGames" = "기본 탑재 홈브류 게임";
+"library.bundledDescription" = "길게 눌러 보관함에서 홈브류 게임을 숨길 수 있어요.";
+"library.continuePlaying" = "이어서 플레이";
+"library.loadRecentSave" = "최근 저장 불러오기";
+"library.hideFromLibrary" = "보관함에서 숨기기";
+"library.noSearchResults" = "검색 결과가 없어요";
+
+"emptyState.title" = "첫 번째 게임 추가";
+"emptyState.message" = "보유한 게임에서 추출한 복호화 파일을 가져오세요.";
+"emptyState.chooseFiles" = "파일에서 선택";
+"emptyState.tryBundledGames" = "기본 탑재 게임 보기";
+
+"onboarding.welcome" = "PIEMU에 오신 것을 환영해요";
+"onboarding.welcomeMessage" = "기본 탑재 홈브류 게임을 플레이하거나 파일에서 보유한 게임을 가져오세요.";
+"onboarding.importTitle" = "내 게임 가져오기";
+"onboarding.importMessage" = "파일 앱에서 복호화한 게임 파일을 선택하세요.";
+"onboarding.controlsTitle" = "내 손에 맞는 조작";
+"onboarding.controlsMessage" = "설정에서 스킨을 바꾸고 두 화면의 크기와 위치를 조절할 수 있어요.";
+"onboarding.next" = "다음";
+"onboarding.skip" = "건너뛰기";
+"onboarding.getStarted" = "시작하기";
+
+"settings.title" = "설정";
+"settings.skinsAndLayout" = "스킨 및 레이아웃";
+"settings.graphics" = "화면 및 그래픽";
+"settings.performanceAndSaves" = "성능 및 저장";
+"settings.developerOptions" = "개발자 옵션";
+"settings.soundAndMicrophone" = "소리 및 마이크";
+"settings.controlsAndControllers" = "조작 및 컨트롤러";
+"settings.systemFiles" = "본체 및 시스템 파일";
+"settings.multiplayer" = "멀티플레이";
+"settings.importAndInstall" = "가져오기 및 설치";
+"settings.about" = "PIEMU 정보";
+"settings.licenses" = "오픈소스 라이선스";
+
+"skins.classic" = "PIEMU 클래식";
+"skins.minimalFlex" = "PIEMU 미니멀 FLEX";
+"skins.builtIn" = "PIEMU 기본";
+"skins.classicDescription" = "두 화면을 감싸는 매트 베젤";
+"skins.minimalFlexDescription" = "떠 있는 반투명 버튼과 조절 가능한 화면";
+"skins.selected" = "선택됨";
+"skins.defaultLayout" = "스킨 기본";
+"skins.sideBySide" = "좌우 나란히";
+"skins.largeSmall" = "큰 화면 + 작은 화면";
+"skins.singleTop" = "상단 화면만";
+"skins.singleBottom" = "하단 터치 화면만";
+
+"pause.title" = "일시 정지";
+"pause.resume" = "계속하기";
+"pause.quickSave" = "빠른 저장";
+"pause.quickLoad" = "빠른 불러오기";
+"pause.fastForward" = "빨리 감기";
+"pause.saveHelp" = "탭하여 불러오기 · 길게 눌러 덮어쓰기";
+"pause.options" = "세부 설정";
+"pause.multiplayer" = "멀티플레이";
+"pause.quitGame" = "게임 종료";
+"pause.quit" = "종료";
+"pause.quitMessage" = "저장하지 않은 진행 내용은 사라집니다.";
+"pause.swapScreens" = "화면 바꾸기";
+"pause.layout" = "스킨 및 레이아웃";
+
+"pro.title" = "PIEMU Pro";
+"pro.upgrade" = "Pro로 업그레이드";
+"pro.oneTimePurchase" = "일회성 구매";
+"pro.restorePurchases" = "구매 복원";
+"pro.premiumSkins" = "Pro 스킨";
+"pro.cloudBackup" = "iCloud 세이브 백업";
+"pro.advancedGraphics" = "세부 그래픽 설정";
+"pro.cheats" = "치트 코드";
+
+"error.couldNotLaunch" = "게임을 실행할 수 없어요";
+"error.importFailed" = "게임을 가져올 수 없어요";
+"error.skinImportFailed" = "스킨을 가져올 수 없어요";
+"error.invalidSkinArchive" = "올바른 스킨 파일(.manicskin / .deltaskin)이 아닙니다.";
+"error.missingSkinManifest" = "스킨 파일 안에 유효한 info.json이 없습니다.";
+"error.unsupportedSkinCompression" = "지원하지 않는 ZIP 압축 방식입니다.";
+"error.saveFailed" = "진행 상황을 저장할 수 없어요";
+"error.loadFailed" = "저장한 진행 상황을 불러올 수 없어요";
+"error.purchaseFailed" = "구매를 완료할 수 없어요";
+"error.restoreFailed" = "구매를 복원할 수 없어요";
