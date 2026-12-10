@@ -14,12 +14,17 @@ struct EmulationScreen: View {
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var input = InputManager.shared
     @ObservedObject private var mp = MultiplayerManager.shared
+    @ObservedObject private var performance = PerformanceManager.shared
+    @ObservedObject private var store = StoreManager.shared
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var showMenu = false
     @State private var showMultiplayer = false
     @State private var showFlexSheet = false
     @State private var showSettingsSheet = false
+    @State private var showCheatSheet = false
+    @State private var showPerformanceSheet = false
+    @State private var paywallFeature: ProFeature?
     @State private var resumeAfterSheet = false
     @State private var startedSession = false
     @State private var didLoadSlot = false
@@ -174,6 +179,28 @@ struct EmulationScreen: View {
             NavigationStack { MultiplayerView(inGame: game) }
                 .environment(\.colorScheme, .dark)
         }
+        .sheet(isPresented: $showCheatSheet, onDismiss: { resume() }) {
+            CheatSheetView(titleIDString: game.titleIDString, gameTitle: game.title)
+                .environment(\.colorScheme, .dark)
+        }
+        .sheet(isPresented: $showPerformanceSheet, onDismiss: {
+            core.reloadSettings()
+            resume()
+        }) {
+            NavigationStack {
+                PerformancePresetView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("완료") { showPerformanceSheet = false }
+                        }
+                    }
+            }
+            .environment(\.colorScheme, .dark)
+        }
+        .sheet(item: $paywallFeature, onDismiss: { resume() }) { feature in
+            ProPaywallView(highlightedFeature: feature)
+                .environment(\.colorScheme, .dark)
+        }
         .alert("실행할 수 없음", isPresented: Binding(get: { if case .failed = core.state { return true }; return false },
                                               set: { if !$0 { dismiss() } })) {
             Button("확인") { dismiss() }
@@ -245,6 +272,12 @@ struct EmulationScreen: View {
         }
         if mp.state != AZ_MP_STATE_IDLE {
             pill { Image(systemName: "person.2.wave.2.fill"); Text(mp.roomName.isEmpty ? "멀티플레이 중" : mp.roomName).lineLimit(1) }
+        }
+        if performance.thermalState == .serious || performance.thermalState == .critical {
+            pill {
+                StatusLight(color: performance.thermalState == .critical ? Theme.danger : .orange)
+                Text(performance.thermalState == .critical ? "고온 보호" : "발열 주의")
+            }
         }
     }
 
@@ -343,6 +376,20 @@ struct EmulationScreen: View {
                 resumeAfterSheet = true
                 showSettingsSheet = true
             },
+            openPerformance: {
+                showPanel(false)
+                resumeAfterSheet = true
+                showPerformanceSheet = true
+            },
+            openCheats: {
+                showPanel(false)
+                resumeAfterSheet = true
+                if store.isUnlocked(.cheats) {
+                    showCheatSheet = true
+                } else {
+                    paywallFeature = .cheats
+                }
+            },
             save: { slot in
                 let picture = pausePicture
                 resume()
@@ -422,6 +469,8 @@ private struct PausePanel: View {
         let swapScreens: () -> Void
         let openLayout: () -> Void
         let openSettings: () -> Void
+        let openPerformance: () -> Void
+        let openCheats: () -> Void
         let save: (Int) -> Void
         let load: (Int) -> Void
         let multiplayer: () -> Void
@@ -510,6 +559,34 @@ private struct PausePanel: View {
             }
 
             VStack(spacing: 0) {
+                Divider().overlay(Theme.separator)
+                Button(action: actions.openPerformance) {
+                    HStack {
+                        Text("성능 프리셋").font(.body.weight(.semibold))
+                        Spacer()
+                        Text(settings.performancePreset.title).foregroundStyle(Theme.secondaryText)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+                    }
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if game.supportsSaveStates {
+                    Divider().overlay(Theme.separator)
+                    Button(action: actions.openCheats) {
+                        HStack {
+                            Text("치트 코드").font(.body.weight(.semibold))
+                            Spacer()
+                            if !StoreManager.shared.isUnlocked(.cheats) {
+                                ProLockBadge()
+                            }
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+                        }
+                        .padding(.vertical, 14)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
                 Divider().overlay(Theme.separator)
                 Button(action: actions.openSettings) {
                     HStack {

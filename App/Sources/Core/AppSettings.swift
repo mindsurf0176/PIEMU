@@ -101,7 +101,7 @@ final class AppSettings: ObservableObject {
     }
 
     // MARK: - Skin & Layout
-    @AppStorage("skinID") var skinID = ManicSkin.noneID { willSet { objectWillChange.send() } }
+    @AppStorage("skinID") var skinID = ManicSkin.standardID { willSet { objectWillChange.send() } }
     @AppStorage("skinOpacity") var skinOpacity = 1.0 { willSet { objectWillChange.send() } }
     @AppStorage("hideVirtualControls") var hideVirtualControls = false { willSet { objectWillChange.send() } }
     @AppStorage("flexPreset") private var flexPresetRaw = FlexScreenPreset.skinDefault.rawValue { willSet { objectWillChange.send() } }

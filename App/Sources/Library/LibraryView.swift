@@ -13,35 +13,47 @@ struct RootView: View {
     enum Tab: Hashable { case games, multiplayer, settings }
 
     @ObservedObject private var library = GameLibrary.shared
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var tab: Tab = .games
     @State private var playing: PlayRequest?
+    @State private var showOnboarding = false
 
     var body: some View {
         TabView(selection: $tab) {
             LibraryView(play: { playing = $0 })
-                .tabItem { Label("게임", systemImage: "square.grid.2x2.fill") }
+                .tabItem { Label(L10n.Tabs.library, systemImage: "square.grid.2x2.fill") }
                 .tag(Tab.games)
             NavigationStack { MultiplayerView(isTab: true) }
-                .tabItem { Label("멀티플레이", systemImage: "person.2.wave.2.fill") }
+                .tabItem { Label(L10n.Tabs.multiplayer, systemImage: "person.2.wave.2.fill") }
                 .tag(Tab.multiplayer)
             NavigationStack { SettingsView(isTab: true) }
-                .tabItem { Label("설정", systemImage: "gearshape.fill") }
+                .tabItem { Label(L10n.Tabs.settings, systemImage: "gearshape.fill") }
                 .tag(Tab.settings)
         }
         .tint(Theme.accent)
         .fullScreenCover(item: $playing, onDismiss: { library.refresh() }) { req in
             EmulationScreen(game: req.game, loadSlot: req.loadSlot)
         }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView {
+                hasCompletedOnboarding = true
+                showOnboarding = false
+            }
+        }
         .onAppear {
             #if DEBUG
             AutoTest.waitForBootGame(in: library) { playing = PlayRequest(game: $0) }
             RemotePlay.startIfRequested()
             // -uiDemo settings|multiplayer: open a tab at launch (UI screenshots).
-            switch UserDefaults.standard.string(forKey: "uiDemo") {
+            let demoMode = UserDefaults.standard.string(forKey: "uiDemo")
+            switch demoMode {
             case "settings", "bundled", "licenses", "licensedetail": tab = .settings
             case "multiplayer": tab = .multiplayer
             default: break
             }
+            if demoMode == nil, !hasCompletedOnboarding { showOnboarding = true }
+            #else
+            if !hasCompletedOnboarding { showOnboarding = true }
             #endif
         }
     }
@@ -51,7 +63,13 @@ struct LibraryView: View {
     let play: (PlayRequest) -> Void
     @ObservedObject private var library = GameLibrary.shared
     @ObservedObject private var history = PlayHistory.shared
+    @ObservedObject private var meta = LibraryMetadataStore.shared
+    @ObservedObject private var store = StoreManager.shared
     @State private var showImporter = false
+    @State private var coverTargetGame: Game?
+    @State private var showCoverImporter = false
+    @State private var cheatTargetGame: Game?
+    @State private var paywallFeature: ProFeature?
     @State private var search = ""
 
     private let columns = [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 14)]
@@ -59,8 +77,8 @@ struct LibraryView: View {
     private var filtered: [Game] {
         search.isEmpty ? library.games : library.games.filter { $0.title.localizedCaseInsensitiveContains(search) }
     }
-    private var mine: [Game] { filtered.filter { !$0.isBundled } }
-    private var bundled: [Game] { filtered.filter { $0.isBundled } }
+    private var mine: [Game] { meta.sortedGames(filtered.filter { !$0.isBundled }, history: history) }
+    private var bundled: [Game] { meta.sortedGames(filtered.filter { $0.isBundled }, history: history) }
 
     var body: some View {
         NavigationStack {
@@ -79,13 +97,13 @@ struct LibraryView: View {
                     }
                     if !mine.isEmpty {
                         header(bundled.isEmpty ? "전체 게임" : "내 게임", count: mine.count)
-                        grid(mine)
+                        gamesSection(mine)
                     }
                     if !bundled.isEmpty {
                         header("기본 탑재 홈브류 게임", count: bundled.count,
                                note: "오픈소스 무료 홈브류 게임입니다. 길게 눌러 보관함에서 숨길 수 있습니다")
                             .id("bundledSection")
-                        grid(bundled)
+                        gamesSection(bundled)
                     }
                 }
             }
@@ -104,6 +122,23 @@ struct LibraryView: View {
             .navigationTitle("게임")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
+                    Menu {
+                        Picker("정렬", selection: $meta.sortOrder) {
+                            ForEach(LibrarySortOrder.allCases) { order in
+                                Text(order.title).tag(order)
+                            }
+                        }
+                        Picker("보기 방식", selection: $meta.viewMode) {
+                            ForEach(LibraryViewMode.allCases) { mode in
+                                Label(mode.title, systemImage: mode == .grid ? "square.grid.2x2" : "list.bullet").tag(mode)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down.circle")
+                    }
+                    .accessibilityLabel("정렬 및 보기 방식")
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { showImporter = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("게임 가져오기")
                 }
@@ -112,6 +147,28 @@ struct LibraryView: View {
             .fileImporter(isPresented: $showImporter, allowedContentTypes: GameLibrary.importTypes,
                           allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result { library.importFiles(urls) }
+            }
+            .fileImporter(isPresented: $showCoverImporter, allowedContentTypes: [.image],
+                          allowsMultipleSelection: false) { result in
+                guard let game = coverTargetGame,
+                      case .success(let urls) = result,
+                      let url = urls.first else { return }
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                    do {
+                        try meta.setCover(image, for: game)
+                        library.post("표지 이미지를 변경했습니다: \(game.title)")
+                    } catch {
+                        library.post(error.localizedDescription)
+                    }
+                }
+            }
+            .sheet(item: $cheatTargetGame) { game in
+                CheatSheetView(titleIDString: game.titleIDString, gameTitle: game.title)
+            }
+            .sheet(item: $paywallFeature) { feature in
+                ProPaywallView(highlightedFeature: feature)
             }
             .onAppear { library.refresh() }
         }
@@ -131,6 +188,22 @@ struct LibraryView: View {
         .padding(.bottom, 10)
     }
 
+    @ViewBuilder private func gamesSection(_ games: [Game]) -> some View {
+        if meta.viewMode == .list {
+            LazyVStack(spacing: 10) {
+                ForEach(games) { game in
+                    Button { play(PlayRequest(game: game)) } label: { GameListRow(game: game) }
+                        .buttonStyle(.plain)
+                        .contextMenu { menu(for: game) }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+        } else {
+            grid(games)
+        }
+    }
+
     private func grid(_ games: [Game]) -> some View {
         LazyVGrid(columns: columns, spacing: 14) {
             ForEach(games) { game in
@@ -144,6 +217,43 @@ struct LibraryView: View {
     }
 
     @ViewBuilder private func menu(for game: Game) -> some View {
+        Button {
+            meta.toggleFavorite(game)
+        } label: {
+            Label(meta.isFavorite(game) ? "즐겨찾기 해제" : "즐겨찾기 추가",
+                  systemImage: meta.isFavorite(game) ? "star.slash" : "star.fill")
+        }
+        Button {
+            if store.isUnlocked(.customCovers) {
+                coverTargetGame = game
+                showCoverImporter = true
+            } else {
+                paywallFeature = .customCovers
+            }
+        } label: {
+            Label(store.isUnlocked(.customCovers) ? "표지 이미지 설정…" : "표지 이미지 설정 (Pro)",
+                  systemImage: "photo")
+        }
+        if meta.coverImage(for: game) != nil {
+            Button {
+                try? meta.removeCover(for: game)
+            } label: {
+                Label("기본 표지로 복원", systemImage: "arrow.uturn.backward")
+            }
+        }
+        if game.supportsSaveStates {
+            Button {
+                if store.isUnlocked(.cheats) {
+                    cheatTargetGame = game
+                } else {
+                    paywallFeature = .cheats
+                }
+            } label: {
+                Label(store.isUnlocked(.cheats) ? "치트 코드…" : "치트 코드 (Pro)",
+                      systemImage: "slider.horizontal.3")
+            }
+        }
+        Divider()
         if let b = game.bundled {
             Text("\(b.author) · \(b.license)")
             if let url = URL(string: b.source) {
@@ -250,17 +360,31 @@ private struct ContinueCard: View {
 
 private struct GameCard: View {
     let game: Game
+    @ObservedObject private var meta = LibraryMetadataStore.shared
 
     var body: some View {
+        let _ = meta.coverVersion
+        let customCover = meta.coverImage(for: game)
         VStack(alignment: .leading, spacing: 0) {
             ZStack {
-                BlurredIcon(game: game)
-                GameIcon(game: game, size: nil, radius: 12)
-                    .padding(18)
-                    .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                if let customCover {
+                    Image(uiImage: customCover).resizable().scaledToFill()
+                } else {
+                    BlurredIcon(game: game)
+                    GameIcon(game: game, size: nil, radius: 12)
+                        .padding(18)
+                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                }
             }
             .aspectRatio(1, contentMode: .fit)
             .clipped()
+            .overlay(alignment: .topLeading) {
+                if meta.isFavorite(game) {
+                    Image(systemName: "star.fill").font(.caption2.bold()).foregroundStyle(.yellow)
+                        .padding(5).background(.black.opacity(0.5), in: Circle()).padding(6)
+                        .accessibilityLabel("즐겨찾기")
+                }
+            }
             .overlay(alignment: .bottomLeading) {
                 if game.isBundled {
                     Text("기본").font(.system(size: 10.5, weight: .bold)).foregroundStyle(.white)
@@ -298,6 +422,40 @@ private struct GameCard: View {
         if !parts.isEmpty { return parts.joined(separator: "  ") }
         if let b = game.bundled { return b.author }
         return game.isInstalledTitle ? nil : game.fileType
+    }
+}
+
+private struct GameListRow: View {
+    let game: Game
+    @ObservedObject private var meta = LibraryMetadataStore.shared
+
+    var body: some View {
+        let _ = meta.coverVersion
+        HStack(spacing: 12) {
+            Group {
+                if let cover = meta.coverImage(for: game) {
+                    Image(uiImage: cover).resizable().scaledToFill()
+                } else {
+                    GameIcon(game: game, size: 52, radius: 12)
+                }
+            }
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    Text(game.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    if meta.isFavorite(game) {
+                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
+                    }
+                }
+                Text(game.bundled?.author ?? game.fileType)
+                    .font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+        }
+        .padding(12)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
     }
 }
 

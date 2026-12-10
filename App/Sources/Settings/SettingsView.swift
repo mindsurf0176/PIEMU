@@ -8,7 +8,10 @@ struct SettingsView: View {
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var core = EmulatorCore.shared
+    @ObservedObject private var performance = PerformanceManager.shared
+    @ObservedObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
+    @State private var paywallFeature: ProFeature?
     /// -uiDemo bundled: open the bundled-games page at launch (UI screenshots).
     @State private var demoBundled = UserDefaults.standard.string(forKey: "uiDemo") == "bundled"
     /// -uiDemo licenses | licensedetail: open the open-source licenses page (or its Azahar entry).
@@ -20,13 +23,34 @@ struct SettingsView: View {
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
 
             Section {
+                ProStatusBanner()
+                    .listRowBackground(Theme.surface)
+            }
+
+            Section {
                 row("스킨 및 레이아웃", "ipad.landscape", 0x6E5AE6, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
+                row("성능 프리셋 및 발열 보호", "gauge.with.dots.needle.67percent", 0xE8901A, s.performancePreset.title) { PerformancePresetView() }
                 row("화면 및 그래픽", "rectangle.on.rectangle", 0x4F7DD6, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
                 row("성능 및 저장", "bolt.fill", 0xD8862F, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
                 row("소리 및 마이크", "speaker.wave.2.fill", 0x3FA37A, "\(Int(s.volume * 100))%") { AudioSettings() }
                 row("조작 및 컨트롤러", "gamecontroller.fill", 0x8C64D8, nil) { ControlSettings() }
             }
             Section {
+                if store.isUnlocked(.icloudBackup) {
+                    row("세이브 백업 및 iCloud", "icloud.and.arrow.up.fill", 0x2E9BC2, nil) { SaveBackupView() }
+                } else {
+                    Button {
+                        paywallFeature = .icloudBackup
+                    } label: {
+                        HStack(spacing: 12) {
+                            IconTile(systemName: "icloud.and.arrow.up.fill", color: Color(UIColor(hex: 0x2E9BC2)))
+                            Text("세이브 백업 및 iCloud").font(.body.weight(.semibold)).foregroundStyle(.primary)
+                            Spacer()
+                            ProLockBadge()
+                        }
+                    }
+                    .listRowBackground(Theme.surface)
+                }
                 row("본체 및 시스템 파일", "cpu", 0x5B6B82, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
                 row("멀티플레이", "person.2.wave.2.fill", 0x2E9BC2, s.nickname) { MultiplayerSettings() }
                 row("가져오기 및 설치", "tray.and.arrow.down.fill", 0x6E7787, s.deleteCIAAfterInstall ? "설치 후 CIA 삭제" : "설치 후 CIA 보관") { ImportSettings() }
@@ -57,6 +81,9 @@ struct SettingsView: View {
             }
         }
         .onDisappear { core.reloadSettings() }
+        .sheet(item: $paywallFeature) { feature in
+            ProPaywallView(highlightedFeature: feature)
+        }
     }
 
     private var bundledSummary: String {
@@ -81,19 +108,22 @@ struct SettingsView: View {
 
     private var statusCard: some View {
         HStack(spacing: 14) {
-            Image(systemName: "cpu.fill")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+            PIEMULogoMark(size: 44)
                 .frame(width: 48, height: 48)
-                .background(Theme.accent.opacity(0.15),
+                .background(Theme.accent.opacity(0.14),
                             in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
-                Text("PIEMU 엔진 준비됨").font(.system(size: 17, weight: .bold, design: .rounded))
-                Text("\(core.coreVersion) · Vulkan(Metal) · 자동 클럭 \(s.effectiveCPUClock)%")
+                HStack(spacing: 6) {
+                    Text("PIEMU").font(.system(size: 17, weight: .bold, design: .rounded))
+                    if store.isPro {
+                        PIEMUBadge(title: "Pro", systemImage: "sparkles")
+                    }
+                }
+                Text("\(core.coreVersion) · \(s.performancePreset.title) · 클럭 \(s.effectiveCPUClock)%")
                     .font(.footnote).foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
-            StatusLight(color: Theme.led)
+            StatusLight(color: performance.thermalState == .critical ? Theme.danger : Theme.led)
         }
         .padding(16)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -105,7 +135,9 @@ struct SettingsView: View {
 private struct SkinLayoutSettings: View {
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
+    @ObservedObject private var store = StoreManager.shared
     @State private var showImporter = false
+    @State private var showPaywall = false
     @State private var importError: String?
 
     private var activeSkin: ManicSkin? { catalog.skin(for: s.skinID) }
@@ -165,9 +197,19 @@ private struct SkinLayoutSettings: View {
                 .onTapGesture { s.skinID = ManicSkin.noneID }
 
                 Button {
-                    showImporter = true
+                    if store.isUnlocked(.premiumSkins) {
+                        showImporter = true
+                    } else {
+                        showPaywall = true
+                    }
                 } label: {
-                    Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                    HStack {
+                        Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                        Spacer()
+                        if !store.isUnlocked(.premiumSkins) {
+                            ProLockBadge()
+                        }
+                    }
                 }
             } header: {
                 Text("레이아웃 스킨")
@@ -285,6 +327,9 @@ private struct SkinLayoutSettings: View {
                     importError = error.localizedDescription
                 }
             }
+        }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView(highlightedFeature: .premiumSkins)
         }
         .alert("스킨 가져오기 실패", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
             Button("확인", role: .cancel) {}
@@ -656,6 +701,7 @@ private struct ImportSettings: View {
 
 private struct AboutView: View {
     @ObservedObject private var core = EmulatorCore.shared
+    @State private var showOnboarding = false
     private var appVersion: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
@@ -669,6 +715,9 @@ private struct AboutView: View {
                 LabeledContent("실행 엔진", value: JITHelper.statusText)
             }
             Section {
+                Button("시작 가이드 다시 보기") { showOnboarding = true }
+            }
+            Section {
                 Link("Bifold 소스 코드", destination: URL(string: "https://github.com/Bifold-Emu/Bifold")!)
                 Link("Azahar 프로젝트", destination: URL(string: "https://github.com/azahar-emu/azahar")!)
                 NavigationLink("오픈소스 라이선스") { LicensesView() }
@@ -677,6 +726,9 @@ private struct AboutView: View {
             }
         }
         .tint(Theme.accent).themedList().navigationTitle("PIEMU 정보")
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView { showOnboarding = false }
+        }
     }
 }
 
