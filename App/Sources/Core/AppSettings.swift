@@ -147,7 +147,7 @@ final class AppSettings: ObservableObject {
 
     // MARK: - Graphics & Renderer
     @AppStorage("graphicsAPI") var graphicsAPI = 2 { willSet { objectWillChange.send() } } // 2 = Vulkan, 0 = Software
-    @AppStorage("resolutionFactor") var resolutionFactor = 2 { willSet { objectWillChange.send() } } // 0 = auto, 1..10
+    @AppStorage("resolutionFactor") var resolutionFactor = PerformancePreset.balanced.resolutionFactor ?? 2 { willSet { objectWillChange.send() } } // 0 = auto, 1..10
     @AppStorage("useHWShader") var useHWShader = true { willSet { objectWillChange.send() } }
     @AppStorage("spirvShaderGen") var spirvShaderGen = true { willSet { objectWillChange.send() } }
     @AppStorage("disableSpirvOptimizer") var disableSpirvOptimizer = true { willSet { objectWillChange.send() } }
@@ -173,6 +173,13 @@ final class AppSettings: ObservableObject {
     @AppStorage("dumpTextures") var dumpTextures = false { willSet { objectWillChange.send() } }
 
     // MARK: - Performance & Storage
+    @AppStorage("performancePreset") private var performancePresetRaw = PerformancePreset.balanced.rawValue { willSet { objectWillChange.send() } }
+    @AppStorage("autoThermalProtection") var autoThermalProtection = true { willSet { objectWillChange.send() } }
+    var performancePreset: PerformancePreset {
+        get { PerformancePreset(rawValue: performancePresetRaw) ?? .balanced }
+        set { performancePresetRaw = newValue.rawValue }
+    }
+
     @AppStorage("useCPUJIT") var useCPUJIT = false { willSet { objectWillChange.send() } }
     @AppStorage("cpuClock") var cpuClock = 100 { willSet { objectWillChange.send() } }
     @AppStorage("cpuClockAuto") var cpuClockAuto = true { willSet { objectWillChange.send() } }

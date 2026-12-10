@@ -53,7 +53,10 @@ final class EmulatorCore: ObservableObject {
         az_set_loading_callback(coreLoadingCallback, nil)
     }
 
-    fileprivate func loadingProgress(stage: Int, progress: Double) {
+    fileprivate func loadingProgress(stage: Int, progress: Double, uptime: TimeInterval) {
+        if stage == 0 {
+            PerformanceManager.shared.hitchClockDidStart(at: uptime)
+        }
         if stage >= 4 {
             if case .loading = state { state = .running }
         } else {
@@ -117,9 +120,12 @@ final class EmulatorCore: ObservableObject {
         currentGame = game
         state = .loading(stage: 0, progress: 0)
         PlayHistory.shared.sessionStarted(game)
+        let session = PerformanceManager.shared.sessionDidStart()
 
         let path = game.url.path
         let thread = Thread { [weak self] in
+            let cursor = PerformanceManager.readHitches(after: 0).cursor
+            Task { @MainActor in PerformanceManager.shared.setHitchCursor(cursor, for: session) }
             let result = az_run_game(path)
             let details: String = {
                 guard let p = az_last_error_details() else { return "" }
@@ -146,6 +152,7 @@ final class EmulatorCore: ObservableObject {
                     core.perf = stats
                     if case .loading = core.state, stats.system_fps > 0 { core.state = .running }
                 }
+                PerformanceManager.shared.pollHitches()
             }
         }
     }
@@ -155,6 +162,7 @@ final class EmulatorCore: ObservableObject {
         PlayHistory.shared.sessionEnded()
         perfTimer?.invalidate()
         perfTimer = nil
+        PerformanceManager.shared.sessionDidEnd()
         isFastForward = false
         switch result {
         case AZ_RESULT_SUCCESS, AZ_RESULT_SHUTDOWN_REQUESTED:
@@ -241,5 +249,8 @@ private let coreKeyboardCallback: AZKeyboardCallback = { hint, maxLength, multil
 
 private let coreLoadingCallback: AZLoadingCallback = { stage, value, total, _ in
     let progress = total > 0 ? Double(value) / Double(total) : 0
-    Task { @MainActor in EmulatorCore.shared.loadingProgress(stage: Int(stage), progress: progress) }
+    let uptime = ProcessInfo.processInfo.systemUptime
+    Task { @MainActor in
+        EmulatorCore.shared.loadingProgress(stage: Int(stage), progress: progress, uptime: uptime)
+    }
 }
