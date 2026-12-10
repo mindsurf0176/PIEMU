@@ -1,0 +1,37 @@
+{
+  "identifier": "470BF08E",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "A1E60371",
+      "localizations": [
+        {
+          "description": "Unlock extra skins, save backups, cheats, covers and graphics presets.",
+          "displayName": "PIEMU Pro",
+          "locale": "en_US"
+        },
+        {
+          "description": "추가 스킨, 세이브 백업, 치트, 게임 표지와 그래픽 프리셋을 한 번의 구매로 사용하세요.",
+          "displayName": "PIEMU Pro",
+          "locale": "ko_KR"
+        }
+      ],
+      "productID": "com.minseo.piemu.pro",
+      "referenceName": "PIEMU Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
