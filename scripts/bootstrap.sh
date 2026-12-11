@@ -31,6 +31,7 @@ apply_patch() {
 echo "==> Patches"
 apply_patch "$SRC"                                   "$ROOT/patches/azahar/0001-ios-frontend-support.patch"
 apply_patch "$SRC"                                   "$ROOT/patches/azahar/0002-fix-projective-texture-border-check.patch"
+apply_patch "$SRC"                                   "$ROOT/patches/azahar/0003-piemu-extreme-interpreter-perf.patch"
 apply_patch "$SRC/externals/dynarmic"                "$ROOT/patches/dynarmic/0001-ios-dual-mapped-jit.patch"
 # Azahar builds its own externals/oaknut (dynarmic then skips its bundled copy); patch both so
 # whichever copy CMake picks has the iOS JIT changes.

@@ -35,4 +35,10 @@ else()
     # the multiplayer/lobby API against real Azahar rooms.
     add_executable(azios_test tests/azios_test.cpp)
     target_link_libraries(azios_test PRIVATE azios citra_common citra_core)
+    if (APPLE)
+        target_link_libraries(azios_test PRIVATE "-framework Foundation" "-framework AppKit"
+                                                 "-framework CoreGraphics" "-framework CoreFoundation"
+                                                 "-framework Metal" "-framework QuartzCore"
+                                                 "-framework IOSurface" objc)
+    endif()
 endif()

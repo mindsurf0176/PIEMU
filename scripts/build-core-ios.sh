@@ -43,14 +43,17 @@ else
   APPSTORE=OFF
 fi
 
-echo "==> Configuring ($FLAVOR, $SDK)"
+DEFAULT_CORE_CFLAGS="-mtune=apple-a15 -fno-math-errno -fomit-frame-pointer -flto=thin"
+EFFECTIVE_CFLAGS="${CORE_CFLAGS:-$DEFAULT_CORE_CFLAGS}"
+
+echo "==> Configuring ($FLAVOR, $SDK) [CFLAGS: $EFFECTIVE_CFLAGS]"
 cmake -S "$SRC" -B "$BUILD/cmake" -G Ninja \
   -DCMAKE_SYSTEM_NAME=iOS \
   -DCMAKE_OSX_SYSROOT="$SYSROOT" \
   -DCMAKE_OSX_ARCHITECTURES=arm64 \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_C_FLAGS="${CORE_CFLAGS:-}" -DCMAKE_CXX_FLAGS="${CORE_CFLAGS:-}" \
+  -DCMAKE_C_FLAGS="$EFFECTIVE_CFLAGS" -DCMAKE_CXX_FLAGS="$EFFECTIVE_CFLAGS" \
   -DENABLE_QT=OFF -DENABLE_SDL2=OFF -DENABLE_TESTS=OFF -DENABLE_ROOM=OFF \
   -DENABLE_OPENGL=OFF -DENABLE_VULKAN=ON \
   -DENABLE_CUBEB=OFF -DENABLE_OPENAL=ON -DENABLE_LIBUSB=OFF \
@@ -81,4 +84,4 @@ mkdir -p "$ROOT/build/MoltenVK"
 rm -rf "$ROOT/build/MoltenVK/MoltenVK.xcframework"
 cp -R "$MVK" "$ROOT/build/MoltenVK/"
 
-echo "Done. Next: xcodegen generate && open Bifold.xcodeproj"
+echo "Done. Next: xcodegen generate && open PIEMU.xcodeproj"

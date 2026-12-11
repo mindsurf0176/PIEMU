@@ -42,8 +42,9 @@ void WriteIni(bool jit) {
     const std::string dir = UserDir() + "/config";
     std::system(("mkdir -p '" + dir + "'").c_str());
     std::ofstream f(dir + "/ios-config.ini");
+    const int limit = std::getenv("AZ_TEST_UNLIMITED") ? 0 : 100;
     f << "[Core]\nuse_cpu_jit = " << (jit ? "true" : "false") << "\n"
-      << "[Renderer]\ngraphics_api = 0\nresolution_factor = 1\nframe_limit = 100\n"
+      << "[Renderer]\ngraphics_api = 0\nresolution_factor = 1\nframe_limit = " << limit << "\n"
       << "[Audio]\noutput_type = 1\ninput_type = 1\n"
       << "[System]\nlle_applets = false\n"
       << "[Miscellaneous]\nlog_filter = *:Warning\n";

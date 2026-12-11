@@ -639,7 +639,8 @@ AZResult az_run_game(const char* path) {
 #if defined(__APPLE__)
     {
         std::scoped_lock lock{st.info_mutex};
-        if (!st.surface) {
+        if (!st.surface &&
+            Settings::values.graphics_api.GetValue() != Settings::GraphicsAPI::Software) {
             SetLastError("No rendering surface");
             return AZ_RESULT_ERROR_NO_SURFACE;
         }
