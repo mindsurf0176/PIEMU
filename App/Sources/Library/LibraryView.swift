@@ -323,11 +323,11 @@ struct LibraryView: View {
                 }
 
                 HStack(spacing: 6) {
-                    ForEach([".3ds", ".nds", ".gba", ".gbc", ".gb"], id: \.self) { ext in
+                    ForEach([".3ds", ".nds", ".gba", ".gbc", ".gb", ".zip"], id: \.self) { ext in
                         Text(ext)
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.secondaryText)
-                            .padding(.horizontal, 9)
+                            .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(Theme.raised, in: Capsule())
                     }
@@ -655,11 +655,13 @@ private struct CartridgeSleeveTile: View {
                         .scaledToFill()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()
-                } else {
+                } else if game.icon != nil {
                     Theme.surface
                     GameIcon(game: game, size: 64, radius: 14)
                         .padding(8)
                         .background(Theme.raised.opacity(0.65), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                } else {
+                    CartridgeMonogramArtwork(game: game)
                 }
             }
             .aspectRatio(0.95, contentMode: .fit)
@@ -785,15 +787,96 @@ struct GameIcon: View {
             if let img = game.icon {
                 Image(uiImage: img).resizable().interpolation(game.system == .nds ? .none : .high).scaledToFill()
             } else {
-                ZStack {
-                    Theme.raised
-                    Image(systemName: "gamecontroller")
-                        .font(.system(size: (size ?? 48) * 0.38))
-                        .foregroundStyle(Theme.secondaryText)
-                }
+                CartridgeMonogramBadge(game: game, size: size ?? 48)
             }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// Minimal Braun/Analogue-inspired cartridge label for ROMs without embedded icons (GBA/GBC/GB).
+private struct CartridgeMonogramArtwork: View {
+    let game: Game
+
+    private var accentColor: Color {
+        CartridgePalette.color(for: game)
+    }
+
+    private var monogram: String {
+        let letters = game.title
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        if letters.count >= 2, let a = letters[0].first, let b = letters[1].first {
+            return String([a, b]).uppercased()
+        }
+        return String(game.title.prefix(2)).uppercased()
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Theme.surface
+            // Subtle architectural grip lines at top of cartridge sleeve
+            VStack(spacing: 3) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Capsule().fill(Theme.hairline).frame(height: 1.5)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Spacer()
+                Text(monogram)
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .tracking(-1)
+                    .foregroundStyle(accentColor)
+                if !game.publisher.isEmpty && game.publisher.count <= 8 {
+                    Text(game.publisher)
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
+        }
+    }
+}
+
+private struct CartridgeMonogramBadge: View {
+    let game: Game
+    let size: CGFloat
+
+    var body: some View {
+        let accent = CartridgePalette.color(for: game)
+        ZStack {
+            accent.opacity(0.14)
+            Text(String(game.title.prefix(2)).uppercased())
+                .font(.system(size: size * 0.36, weight: .bold, design: .rounded))
+                .foregroundStyle(accent)
+        }
+    }
+}
+
+private enum CartridgePalette {
+    private static let swatches: [UInt32] = [
+        0x3B82F6, // cobalt
+        0x10B981, // emerald
+        0xF59E0B, // amber
+        0xEF4444, // crimson
+        0x8B5CF6, // slate violet
+        0x06B6D4, // cyan
+    ]
+
+    static func color(for game: Game) -> Color {
+        var hash: UInt64 = 1469598103934665603
+        for byte in game.title.utf8 {
+            hash ^= UInt64(byte)
+            hash &*= 1099511628211
+        }
+        let hex = swatches[Int(hash % UInt64(swatches.count))]
+        return Color(UIColor(hex: hex))
     }
 }

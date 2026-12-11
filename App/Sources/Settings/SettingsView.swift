@@ -80,33 +80,34 @@ struct SettingsView: View {
                     }
                 }
 
+                // Handheld (DS / GBA / GBC / GB) quick preferences
+                group("DS · GBA · GBC · GB") {
+                    Toggle("자동 이어하기 저장", isOn: $s.handheldAutoResume)
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                    groupDivider
+                    HStack(spacing: 12) {
+                        Text("화면 필터")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.ink)
+                        Spacer()
+                        Picker("화면 필터", selection: Binding(get: { s.handheldFilter }, set: { s.handheldFilter = $0 })) {
+                            ForEach(AppSettings.HandheldFilter.allCases) { f in
+                                Text(f.title).tag(f)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 210)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                }
+
                 // Data & System
                 group("데이터 및 시스템") {
-                    if store.isUnlocked(.icloudBackup) {
-                        navRow("세이브 백업 및 복원", icon: "icloud.and.arrow.up") {
-                            SaveBackupView()
-                        }
-                    } else {
-                        Button {
-                            Haptics.tap(.light)
-                            paywallFeature = .icloudBackup
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "icloud.and.arrow.up")
-                                    .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(Theme.ink)
-                                    .frame(width: 24)
-                                Text("세이브 백업 및 복원")
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(Theme.ink)
-                                Spacer()
-                                ProLockBadge()
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 13)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                    navRow("세이브 백업 및 복원", icon: "icloud.and.arrow.up", value: "ZIP · iCloud") {
+                        SaveBackupView()
                     }
                     groupDivider
                     navRow("멀티플레이", icon: "wifi", value: s.nickname) {
@@ -144,7 +145,7 @@ struct SettingsView: View {
                                     PIEMUBadge(title: "1회 구매", tint: Theme.led)
                                 }
                             }
-                            Text(store.isPro ? "모든 프리미엄 기능이 활성화되었습니다" : "커스텀 스킨 · 고급 그래픽 · 치트 · 클라우드 백업")
+                            Text(store.isPro ? "모든 프리미엄 기능이 활성화되었습니다" : "커스텀 스킨 · 고급 그래픽 · 치트 · 커스텀 표지")
                                 .font(.caption)
                                 .foregroundStyle(Theme.secondaryText)
                                 .lineLimit(1)

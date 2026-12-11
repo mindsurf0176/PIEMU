@@ -67,9 +67,10 @@ final class StoreManager: ObservableObject {
         updatesTask?.cancel()
     }
 
-    // Only Pro features call this. The emulator and library are available without Pro.
+    // Save backup (ZIP/iCloud) is always free to avoid App Store Guideline 4.10 (no charging for iCloud storage).
     func isUnlocked(_ feature: ProFeature) -> Bool {
-        isPro
+        if feature == .icloudBackup { return true }
+        return isPro
     }
 
     func loadProduct() async {

@@ -84,7 +84,7 @@ final class GameLibrary: ObservableObject {
     nonisolated static let installedFolderName = "설치된 CIA"
     nonisolated static let failedFolderName = "설치 실패"
     static let importTypes: [UTType] = {
-        var types: [UTType] = [.data]
+        var types: [UTType] = [.data, .zip]
         for ext in romExtensions.union(ciaExtensions).sorted() {
             if let t = UTType(filenameExtension: ext) { types.append(t) }
         }
@@ -288,6 +288,12 @@ final class GameLibrary: ObservableObject {
             } else if romExtensions.contains(ext) {
                 if isStillArriving(url) { report.pending = true; continue }
                 move(url, into: games)
+            } else if ext == "zip" {
+                if isStillArriving(url) { report.pending = true; continue }
+                if let extracted = try? SaveBackupZIP.extractROMs(from: url, into: games, allowedExtensions: romExtensions),
+                   !extracted.isEmpty {
+                    try? fm.removeItem(at: url)
+                }
             }
         }
         // 2. CIAs anywhere under Games/ except the two result folders.
@@ -430,6 +436,21 @@ final class GameLibrary: ObservableObject {
                         installed.append(InstalledCIA(name: name, info: hasInfo ? info : nil))
                     } else {
                         messages.append("설치 실패 \(name): \(GameLibrary.ciaError(code))")
+                    }
+                } else if ext == "zip" {
+                    do {
+                        let extracted = try SaveBackupZIP.extractROMs(
+                            from: url,
+                            into: GameLibrary.gamesDirectory,
+                            allowedExtensions: GameLibrary.romExtensions
+                        )
+                        if extracted.isEmpty {
+                            messages.append("지원하는 게임 파일이 없는 ZIP입니다: \(url.lastPathComponent)")
+                        } else {
+                            messages.append("압축 해제됨: \(extracted.map(\.lastPathComponent).joined(separator: ", "))")
+                        }
+                    } catch {
+                        messages.append("ZIP 해제 실패 \(url.lastPathComponent): \(error.localizedDescription)")
                     }
                 } else {
                     let dest = GameLibrary.gamesDirectory.appendingPathComponent(url.lastPathComponent)

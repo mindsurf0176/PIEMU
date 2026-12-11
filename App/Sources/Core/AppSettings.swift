@@ -100,6 +100,27 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    enum HandheldFilter: String, CaseIterable, Identifiable {
+        case sharp, lcd, smooth
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .sharp: return "선명"
+            case .lcd: return "LCD 격자"
+            case .smooth: return "부드럽게"
+            }
+        }
+    }
+
+    // MARK: - Handheld (DS / GBA / GBC / GB)
+    @AppStorage("handheldAutoResume") var handheldAutoResume = true { willSet { objectWillChange.send() } }
+    @AppStorage("handheldFilter") private var handheldFilterRaw = HandheldFilter.sharp.rawValue { willSet { objectWillChange.send() } }
+
+    var handheldFilter: HandheldFilter {
+        get { HandheldFilter(rawValue: handheldFilterRaw) ?? .sharp }
+        set { handheldFilterRaw = newValue.rawValue }
+    }
+
     // MARK: - Skin & Layout
     @AppStorage("skinID") var skinID = ManicSkin.standardID { willSet { objectWillChange.send() } }
     @AppStorage("skinOpacity") var skinOpacity = 1.0 { willSet { objectWillChange.send() } }

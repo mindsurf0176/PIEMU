@@ -307,6 +307,70 @@ enum SaveBackupZIP {
         return entries.filter { !$0.directory }.count
     }
 
+    /// Extracts supported ROM files (e.g. .gba, .gbc, .gb, .nds, .3ds) from a standard ZIP archive
+    /// into `directory`, ignoring hidden/macOS metadata entries and validating CRC32.
+    static func extractROMs(from archive: URL, into directory: URL, allowedExtensions: Set<String>) throws -> [URL] {
+        let data = try Data(contentsOf: archive, options: .alwaysMapped)
+        guard data.count >= 22, data.count < Int(UInt32.max) else { throw SaveBackupError.invalidArchive }
+        guard let end = stride(from: data.count - 22, through: max(0, data.count - 65557), by: -1)
+            .first(where: { data.zip32($0) == 0x06054B50 && $0 + 22 + data.zip16($0 + 20) == data.count })
+        else { throw SaveBackupError.invalidArchive }
+        let count = data.zip16(end + 10)
+        let start = data.zip32(end + 16)
+        guard data.zip16(end + 4) == 0, data.zip16(end + 6) == 0,
+              data.zip16(end + 8) == count, count > 0, count < Int(UInt16.max),
+              start + data.zip32(end + 12) == end else { throw SaveBackupError.invalidArchive }
+
+        let fm = FileManager.default
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        var extracted: [URL] = []
+        var cursor = start
+        for _ in 0..<count {
+            guard cursor + 46 <= end, data.zip32(cursor) == 0x02014B50 else { throw SaveBackupError.invalidArchive }
+            let method = data.zip16(cursor + 10)
+            let crc = UInt32(data.zip32(cursor + 16))
+            let packed = data.zip32(cursor + 20)
+            let size = data.zip32(cursor + 24)
+            let nameEnd = cursor + 46 + data.zip16(cursor + 28)
+            let next = nameEnd + data.zip16(cursor + 30) + data.zip16(cursor + 32)
+            let offset = data.zip32(cursor + 42)
+            guard next <= end, offset + 30 <= start, data.zip32(offset) == 0x04034B50 else {
+                throw SaveBackupError.invalidArchive
+            }
+            let nameData = data[(cursor + 46)..<nameEnd]
+            let localNameEnd = offset + 30 + data.zip16(offset + 26)
+            let payload = localNameEnd + data.zip16(offset + 28)
+            cursor = next
+
+            guard payload + packed <= start,
+                  let rawPath = String(data: nameData, encoding: .utf8) ?? String(data: nameData, encoding: .isoLatin1),
+                  !rawPath.hasSuffix("/"), !rawPath.contains("__MACOSX/") else { continue }
+            let fileName = URL(fileURLWithPath: rawPath).lastPathComponent
+            guard !fileName.isEmpty, !fileName.hasPrefix("."), !fileName.contains("/"), !fileName.contains("\\") else { continue }
+            let ext = URL(fileURLWithPath: fileName).pathExtension.lowercased()
+            guard allowedExtensions.contains(ext), method == 0 || method == 8 else { continue }
+
+            let entry = Entry(parts: [fileName], directory: false, payload: payload..<(payload + packed),
+                              method: method, size: size, crc: crc)
+            let dest = directory.appendingPathComponent(fileName)
+            let temp = directory.appendingPathComponent(".\(UUID().uuidString).tmp")
+            do {
+                try Data().write(to: temp, options: .withoutOverwriting)
+                let output = try FileHandle(forWritingTo: temp)
+                defer { try? output.close() }
+                try extract(entry, from: data, to: output)
+                try output.close()
+                if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
+                try fm.moveItem(at: temp, to: dest)
+                extracted.append(dest)
+            } catch {
+                try? fm.removeItem(at: temp)
+                throw error
+            }
+        }
+        return extracted
+    }
+
     private struct Entry {
         let parts: [String]
         let directory: Bool

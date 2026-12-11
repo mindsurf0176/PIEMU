@@ -43,7 +43,7 @@
   - ZIP 세이브 백업·복원 및 같은 Wi-Fi 로컬 멀티플레이
 
   • 선택형 1회 구매: PIEMU Pro
-  정기 구독 없이 1회 구매로 추가 스킨, 고급 그래픽 설정, 치트 관리, 커스텀 표지, 클라우드 백업 기능을 영구 잠금 해제할 수 있습니다.
+  정기 구독 없이 1회 구매로 추가 스킨, 고급 그래픽 설정, 치트 관리, 커스텀 표지 기능을 영구 잠금 해제할 수 있습니다. (세이브 ZIP/iCloud 백업은 기본 무료)
 
   [안내]
   PIEMU는 게임 파일, 시스템 펌웨어 또는 암호화 키를 포함하지 않습니다. 사용자가 합법적으로 보유한 복호화 파일만 불러와 주세요. PIEMU는 GNU GPL v3.0 이상 라이선스로 공개되어 있습니다.
@@ -80,7 +80,7 @@
   - Local Wi-Fi (Bonjour) and room-based multiplayer
 
   • Optional One-Time Purchase: PIEMU Pro
-  No subscriptions. Unlock additional skins, advanced graphics options, cheat management, custom covers, and iCloud save backup with a single one-time purchase.
+  No subscriptions. Unlock additional skins, advanced graphics options, cheat management, and custom covers with a single one-time purchase. (Save backups are free for everyone.)
 
   [Notice]
   PIEMU includes no games, system firmware, or encryption keys. Please import only decrypted files you have the legal right to use. PIEMU is released under GNU GPL v3.0 or later.
@@ -96,10 +96,10 @@
 - **목표 가격**: 미국 `$2.99` / 한국 `₩4,400`
 - **한국어 표시 이름 / 설명**:
   - 표시 이름: `PIEMU Pro`
-  - 설명: `추가 스킨, 고급 그래픽 설정, 치트 관리, 커스텀 표지, 클라우드 백업을 1회 구매로 잠금 해제합니다. 구독 없음.`
+  - 설명: `추가 스킨, 고급 그래픽 설정, 치트 관리, 커스텀 표지를 1회 구매로 잠금 해제합니다. 구독 없음.`
 - **영어 표시 이름 / 설명**:
   - Display Name: `PIEMU Pro`
-  - Description: `One-time purchase to unlock additional skins, advanced graphics settings, cheat management, custom covers, and cloud backup. No subscription.`
+  - Description: `One-time purchase to unlock additional skins, advanced graphics settings, cheat management, and custom covers. No subscription.`
 
 ---
 

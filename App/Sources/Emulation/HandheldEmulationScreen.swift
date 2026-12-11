@@ -1,45 +1,84 @@
 import SwiftUI
 import UIKit
 
-/// OLED emulation screen for DS / GBA / GBC / GB with true UIKit multi-touch controls.
+/// OLED emulation screen for DS / GBA / GBC / GB with true UIKit multi-touch controls,
+/// quick save/load, LCD grid filter, auto-resume, and automatic fullscreen on gamepad connect.
 struct HandheldEmulationScreen: View {
     let game: Game
     var loadSlot: Int?
     @StateObject private var host: HandheldSessionHost
+    @ObservedObject private var settings = AppSettings.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var showMenu = false
-    @State private var sharp = true
     @State private var swapped = false
     @State private var speed = 1
     @State private var screenshotURL: URL?
+    @State private var toast: String?
+    @State private var toastWork: DispatchWorkItem?
 
     init(game: Game, loadSlot: Int? = nil) {
         self.game = game; self.loadSlot = loadSlot
         _host = StateObject(wrappedValue: HandheldSessionHost(game: game))
     }
 
+    private var showTouchControls: Bool {
+        !(settings.hideVirtualControls || (settings.hideControllerWithGamepad && host.hasGamepad))
+    }
+
     var body: some View {
         GeometryReader { geo in
             let landscape = geo.size.width > geo.size.height
-            ZStack {
+            ZStack(alignment: .top) {
                 Color.black.ignoresSafeArea()
 
-                // Display canvas positioned above (portrait) or centered between (landscape) touch controls.
-                displayCanvas(size: geo.size, landscape: landscape)
+                displayCanvas(size: geo.size, landscape: landscape, fullScreen: !showTouchControls)
 
-                // True multi-touch UIKit overlay (captures only control regions; DS touch passes through).
-                HandheldMultiTouchOverlay(
-                    system: game.system,
-                    isFastForward: speed > 1,
-                    onKeysChanged: { host.setVirtualKeys($0) },
-                    onMenu: { host.pause(); showMenu = true },
-                    onToggleFastForward: {
-                        speed = speed == 1 ? 2 : 1
-                        host.setFastForward(speed)
+                if showTouchControls {
+                    HandheldMultiTouchOverlay(
+                        system: game.system,
+                        isFastForward: host.isFastForward,
+                        controlOpacity: CGFloat(settings.controllerOpacity),
+                        hapticStrength: settings.hapticStrength,
+                        onKeysChanged: { host.setVirtualKeys($0) },
+                        onMenu: { openMenu() },
+                        onToggleFastForward: { toggleFastForward() },
+                        onQuickSave: { performQuickSave() },
+                        onQuickLoad: { performQuickLoad() }
+                    )
+                    .ignoresSafeArea()
+                } else {
+                    // Minimal translucent pause button when playing fullscreen with a physical gamepad
+                    HStack {
+                        Button {
+                            Haptics.tap(.light)
+                            openMenu()
+                        } label: {
+                            Image(systemName: "pause.fill")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.85))
+                                .frame(width: 34, height: 34)
+                                .background(Color.black.opacity(0.6), in: Circle())
+                                .overlay(Circle().strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
+                                .frame(width: 44, height: 44)
+                        }
+                        Spacer()
                     }
-                )
-                .ignoresSafeArea()
+                    .padding(.horizontal, 12)
+                    .padding(.top, 4)
+                }
+
+                if let toast {
+                    Text(toast)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 7)
+                        .background(Color(UIColor(hex: 0x16161A)).opacity(0.92), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.6))
+                        .padding(.top, 12)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
             }
         }
         .foregroundStyle(.white)
@@ -49,11 +88,17 @@ struct HandheldEmulationScreen: View {
         .persistentSystemOverlays(.hidden)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
+            host.onRequestMenu = { openMenu() }
+            host.onToast = { showToast($0) }
             host.start(loadSlot: loadSlot)
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             host.stop()
+        }
+        .onChange(of: host.isFastForward) { ff in
+            if !ff && speed != 1 { speed = 1 }
+            else if ff && speed == 1 { speed = 2 }
         }
         .onChange(of: scenePhase) { phase in
             if phase != .active { host.pause(); showMenu = true }
@@ -71,9 +116,70 @@ struct HandheldEmulationScreen: View {
         } message: { Text(host.errorMessage ?? "") }
     }
 
+    private func openMenu() {
+        host.pause()
+        showMenu = true
+    }
+
+    private func toggleFastForward() {
+        speed = speed == 1 ? 2 : 1
+        host.setFastForward(speed)
+        showToast(speed > 1 ? "배속 \(speed)×" : "일반 속도")
+    }
+
+    private func performQuickSave() {
+        host.saveState(slot: 1) { ok in
+            if ok { showToast("슬롯 1 빠른 저장") }
+        }
+    }
+
+    private func performQuickLoad() {
+        let url = HandheldSessionHost.stateURL(for: game, slot: 1)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            showToast("슬롯 1에 저장된 기록이 없습니다")
+            return
+        }
+        host.loadState(slot: 1) { ok in
+            if ok { showToast("슬롯 1 불러옴") }
+        }
+    }
+
+    private func showToast(_ text: String) {
+        toastWork?.cancel()
+        withAnimation(.easeOut(duration: 0.16)) { toast = text }
+        let work = DispatchWorkItem {
+            withAnimation(.easeOut(duration: 0.22)) { toast = nil }
+        }
+        toastWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8, execute: work)
+    }
+
     @ViewBuilder
-    private func displayCanvas(size: CGSize, landscape: Bool) -> some View {
-        if landscape {
+    private func displayCanvas(size: CGSize, landscape: Bool, fullScreen: Bool) -> some View {
+        if fullScreen {
+            if landscape {
+                HStack(spacing: 12) {
+                    if game.system.isDualScreen {
+                        screen(bottom: swapped)
+                        screen(bottom: !swapped)
+                    } else {
+                        screen(bottom: false)
+                    }
+                }
+                .padding(14)
+            } else {
+                VStack(spacing: 10) {
+                    if game.system.isDualScreen {
+                        screen(bottom: swapped)
+                        screen(bottom: !swapped)
+                    } else {
+                        screen(bottom: false)
+                    }
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 20)
+            }
+        } else if landscape {
             HStack(spacing: 0) {
                 Spacer(minLength: 144)
                 if game.system.isDualScreen {
@@ -116,10 +222,18 @@ struct HandheldEmulationScreen: View {
             let aspect: CGFloat = game.system == .gba ? 1.5 : game.system.isDualScreen ? 4.0 / 3 : 160.0 / 144
             let width = min(geo.size.width, geo.size.height * aspect)
             let height = width / aspect
+            let filter = settings.handheldFilter
             ZStack {
                 Color.black
                 if let image {
-                    Image(decorative: image, scale: 1).resizable().interpolation(sharp ? .none : .medium)
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .interpolation(filter == .smooth ? .medium : .none)
+                    if filter == .lcd {
+                        LCDGridOverlay(columns: game.system == .gba ? 120 : (game.system.isDualScreen ? 128 : 80),
+                                       rows: game.system == .gba ? 80 : (game.system.isDualScreen ? 96 : 72))
+                            .allowsHitTesting(false)
+                    }
                 } else {
                     Text(game.system.displayName)
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
@@ -154,18 +268,51 @@ struct HandheldEmulationScreen: View {
                         Text(game.title).font(.title3.weight(.semibold))
                     }
                     Button("계속하기") { showMenu = false }.buttonStyle(PrimaryButtonStyle())
-                    Picker("배속", selection: $speed) {
-                        Text("1×").tag(1); Text("2×").tag(2); Text("3×").tag(3)
-                    }.pickerStyle(.segmented).onChange(of: speed) { host.setFastForward($0) }
-                    if game.system.isDualScreen {
-                        Toggle("화면 전환", isOn: $swapped)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("배속").font(.caption.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+                        Picker("배속", selection: $speed) {
+                            Text("1×").tag(1); Text("2×").tag(2); Text("3×").tag(3)
+                        }.pickerStyle(.segmented).onChange(of: speed) { host.setFastForward($0) }
                     }
-                    Toggle("픽셀 선명화", isOn: $sharp)
-                    HStack {
-                        Button("스크린샷") { screenshotURL = host.screenshot() }
-                        Spacer()
-                        if let screenshotURL { ShareLink(item: screenshotURL) { Label("공유", systemImage: "square.and.arrow.up") } }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("화면 필터").font(.caption.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+                        Picker("화면 필터", selection: Binding(get: { settings.handheldFilter }, set: { settings.handheldFilter = $0 })) {
+                            ForEach(AppSettings.HandheldFilter.allCases) { f in
+                                Text(f.title).tag(f)
+                            }
+                        }.pickerStyle(.segmented)
                     }
+
+                    VStack(spacing: 12) {
+                        if game.system.isDualScreen {
+                            Toggle("상·하 화면 전환", isOn: $swapped)
+                        }
+                        Toggle("자동 이어하기 저장", isOn: $settings.handheldAutoResume)
+                        Toggle("가상 버튼 숨기기", isOn: $settings.hideVirtualControls)
+                    }
+
+                    HStack(spacing: 12) {
+                        Button("스크린샷") {
+                            screenshotURL = host.screenshot()
+                            if screenshotURL != nil { showToast("스크린샷 저장됨") }
+                        }
+                        .buttonStyle(SecondaryButtonStyle(height: 44))
+
+                        Button("재시작") {
+                            host.resetGame()
+                            showMenu = false
+                        }
+                        .buttonStyle(SecondaryButtonStyle(height: 44))
+                    }
+                    if let screenshotURL {
+                        ShareLink(item: screenshotURL) {
+                            Label("방금 찍은 스크린샷 공유", systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.medium))
+                        }
+                    }
+
                     Text("저장 슬롯").font(.subheadline.weight(.semibold))
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                         ForEach(1...10, id: \.self) { slot in slotTile(slot) }
@@ -192,16 +339,55 @@ struct HandheldEmulationScreen: View {
             }.aspectRatio(1.5, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 8))
             Text("슬롯 \(slot)").font(.caption.weight(.semibold)).monospacedDigit()
             HStack {
-                Button("저장") { Haptics.tap(.light); host.saveState(slot: slot) }
+                Button("저장") {
+                    Haptics.tap(.light)
+                    host.saveState(slot: slot) { ok in
+                        if ok { showToast("슬롯 \(slot) 저장됨") }
+                    }
+                }
                 Spacer()
                 Button("불러오기") {
                     Haptics.tap(.medium)
                     host.loadState(slot: slot) { ok in
-                        if ok { showMenu = false }
+                        if ok {
+                            showMenu = false
+                            showToast("슬롯 \(slot) 불러옴")
+                        }
                     }
                 }.disabled(!exists)
             }.font(.caption).buttonStyle(.borderless)
         }.padding(10).background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// Subtle handheld LCD pixel grid overlay (zero shader/GPU overhead).
+private struct LCDGridOverlay: View {
+    let columns: Int
+    let rows: Int
+
+    var body: some View {
+        Canvas { context, size in
+            let dx = size.width / CGFloat(max(1, columns))
+            let dy = size.height / CGFloat(max(1, rows))
+            var path = Path()
+            if dx >= 2.2 {
+                var x = dx
+                while x < size.width {
+                    path.move(to: CGPoint(x: x, y: 0))
+                    path.addLine(to: CGPoint(x: x, y: size.height))
+                    x += dx
+                }
+            }
+            if dy >= 2.2 {
+                var y = dy
+                while y < size.height {
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addLine(to: CGPoint(x: size.width, y: y))
+                    y += dy
+                }
+            }
+            context.stroke(path, with: .color(.black.opacity(0.24)), lineWidth: 0.65)
+        }
     }
 }
 
@@ -210,16 +396,24 @@ struct HandheldEmulationScreen: View {
 private struct HandheldMultiTouchOverlay: UIViewRepresentable {
     let system: GameSystem
     let isFastForward: Bool
+    let controlOpacity: CGFloat
+    let hapticStrength: Int
     let onKeysChanged: (HandheldKey) -> Void
     let onMenu: () -> Void
     let onToggleFastForward: () -> Void
+    let onQuickSave: () -> Void
+    let onQuickLoad: () -> Void
 
     func makeUIView(context: Context) -> HandheldMultiTouchUIView {
         let view = HandheldMultiTouchUIView(system: system)
         view.onKeysChanged = onKeysChanged
         view.onMenu = onMenu
         view.onToggleFastForward = onToggleFastForward
+        view.onQuickSave = onQuickSave
+        view.onQuickLoad = onQuickLoad
         view.isFastForward = isFastForward
+        view.alpha = max(0.15, min(1.0, controlOpacity))
+        view.hapticStrength = hapticStrength
         return view
     }
 
@@ -227,7 +421,11 @@ private struct HandheldMultiTouchOverlay: UIViewRepresentable {
         uiView.onKeysChanged = onKeysChanged
         uiView.onMenu = onMenu
         uiView.onToggleFastForward = onToggleFastForward
+        uiView.onQuickSave = onQuickSave
+        uiView.onQuickLoad = onQuickLoad
         uiView.isFastForward = isFastForward
+        uiView.alpha = max(0.15, min(1.0, controlOpacity))
+        uiView.hapticStrength = hapticStrength
     }
 }
 
@@ -237,6 +435,8 @@ private final class HandheldMultiTouchUIView: UIView {
         case dpad
         case menu
         case fastForward
+        case quickSave
+        case quickLoad
     }
 
     private final class Control {
@@ -269,7 +469,7 @@ private final class HandheldMultiTouchUIView: UIView {
             } else {
                 let radius = isRound ? min(bounds.width, bounds.height) / 2 : min(bounds.height / 2, 12)
                 shape.path = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
-                let fontSize: CGFloat = label.count == 1 ? 16 : 10
+                let fontSize: CGFloat = label.count == 1 ? 16 : (label.count <= 2 ? 10.5 : 9.0)
                 text.fontSize = fontSize
                 text.font = UIFont.monospacedSystemFont(ofSize: fontSize, weight: .semibold)
                 text.frame = CGRect(x: frame.minX, y: frame.midY - fontSize * 0.65, width: frame.width, height: fontSize * 1.3)
@@ -328,6 +528,9 @@ private final class HandheldMultiTouchUIView: UIView {
     var onKeysChanged: ((HandheldKey) -> Void)?
     var onMenu: (() -> Void)?
     var onToggleFastForward: (() -> Void)?
+    var onQuickSave: (() -> Void)?
+    var onQuickLoad: (() -> Void)?
+    var hapticStrength: Int = 2
     var isFastForward = false {
         didSet {
             if let ff = controls.first(where: { $0.kind == .fastForward }) {
@@ -340,7 +543,9 @@ private final class HandheldMultiTouchUIView: UIView {
     private var controls: [Control] = []
     private var activeTouches: [ObjectIdentifier: (controlIdx: Int, point: CGPoint)] = [:]
     private var lastKeys: HandheldKey = []
-    private let haptic = UIImpactFeedbackGenerator(style: .light)
+    private let softHaptic = UIImpactFeedbackGenerator(style: .soft)
+    private let mediumHaptic = UIImpactFeedbackGenerator(style: .medium)
+    private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
     init(system: GameSystem) {
         self.system = system
@@ -351,6 +556,15 @@ private final class HandheldMultiTouchUIView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private func pulseHaptic() {
+        switch hapticStrength {
+        case 1: softHaptic.impactOccurred()
+        case 2: mediumHaptic.impactOccurred()
+        case 3: heavyHaptic.impactOccurred()
+        default: break
+        }
+    }
 
     private func buildControls() {
         controls.append(Control(kind: .dpad, label: ""))
@@ -365,7 +579,9 @@ private final class HandheldMultiTouchUIView: UIView {
             controls.append(Control(kind: .key(.r), label: "R"))
         }
         controls.append(Control(kind: .key(.select), label: "SELECT"))
+        controls.append(Control(kind: .quickSave, label: "QS"))
         controls.append(Control(kind: .menu, label: "MENU"))
+        controls.append(Control(kind: .quickLoad, label: "QL"))
         controls.append(Control(kind: .fastForward, label: "FF"))
         controls.append(Control(kind: .key(.start), label: "START"))
 
@@ -388,6 +604,8 @@ private final class HandheldMultiTouchUIView: UIView {
                 c.layout()
             }
         }
+
+        let utilKinds: [ControlKind] = [.key(.select), .quickSave, .menu, .quickLoad, .fastForward, .key(.start)]
 
         if landscape {
             let leftX = safe.minX + 12
@@ -416,13 +634,12 @@ private final class HandheldMultiTouchUIView: UIView {
             }
 
             let utilY = safe.maxY - 30
-            let uw: CGFloat = 62, uh: CGFloat = 28, gap: CGFloat = 8
-            let total = uw * 4 + gap * 3
+            let uw: CGFloat = 54, uh: CGFloat = 28, gap: CGFloat = 6
+            let total = uw * CGFloat(utilKinds.count) + gap * CGFloat(utilKinds.count - 1)
             let ux = bounds.midX - total / 2
-            place(.key(.select), CGRect(x: ux, y: utilY, width: uw, height: uh))
-            place(.menu, CGRect(x: ux + (uw + gap), y: utilY, width: uw, height: uh))
-            place(.fastForward, CGRect(x: ux + (uw + gap) * 2, y: utilY, width: uw, height: uh))
-            place(.key(.start), CGRect(x: ux + (uw + gap) * 3, y: utilY, width: uw, height: uh))
+            for (idx, kind) in utilKinds.enumerated() {
+                place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
+            }
         } else {
             let padW = safe.width
             let utilY = safe.maxY - 36
@@ -455,17 +672,18 @@ private final class HandheldMultiTouchUIView: UIView {
                 place(.key(.r), CGRect(x: safe.maxX - sw - 8, y: shoulderY, width: sw, height: sh))
             }
 
-            let uw: CGFloat = 68, uh: CGFloat = 30, gap: CGFloat = 8
-            let total = uw * 4 + gap * 3
+            let gap: CGFloat = 6
+            let uw: CGFloat = min(56, (safe.width - 24 - gap * CGFloat(utilKinds.count - 1)) / CGFloat(utilKinds.count))
+            let uh: CGFloat = 29
+            let total = uw * CGFloat(utilKinds.count) + gap * CGFloat(utilKinds.count - 1)
             let ux = bounds.midX - total / 2
-            place(.key(.select), CGRect(x: ux, y: utilY, width: uw, height: uh))
-            place(.menu, CGRect(x: ux + (uw + gap), y: utilY, width: uw, height: uh))
-            place(.fastForward, CGRect(x: ux + (uw + gap) * 2, y: utilY, width: uw, height: uh))
-            place(.key(.start), CGRect(x: ux + (uw + gap) * 3, y: utilY, width: uw, height: uh))
+            for (idx, kind) in utilKinds.enumerated() {
+                place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
+            }
         }
     }
 
-    private func hitControlIndex(at point: CGPoint, slack: CGFloat = 8) -> Int? {
+    private func hitControlIndex(at point: CGPoint, slack: CGFloat = 7) -> Int? {
         for (i, c) in controls.enumerated() where c.frame.insetBy(dx: -slack, dy: -slack).contains(point) {
             return i
         }
@@ -481,21 +699,21 @@ private final class HandheldMultiTouchUIView: UIView {
         for t in touches {
             let p = t.location(in: self)
             guard let idx = hitControlIndex(at: p) else { continue }
-            let kind = controls[idx].kind
-            if kind == .menu {
-                haptic.impactOccurred()
-                onMenu?()
-                continue
+            switch controls[idx].kind {
+            case .menu:
+                pulseHaptic(); onMenu?()
+            case .fastForward:
+                pulseHaptic(); onToggleFastForward?()
+            case .quickSave:
+                pulseHaptic(); onQuickSave?()
+            case .quickLoad:
+                pulseHaptic(); onQuickLoad?()
+            default:
+                activeTouches[ObjectIdentifier(t)] = (idx, p)
+                didTap = true
             }
-            if kind == .fastForward {
-                haptic.impactOccurred()
-                onToggleFastForward?()
-                continue
-            }
-            activeTouches[ObjectIdentifier(t)] = (idx, p)
-            didTap = true
         }
-        if didTap { haptic.impactOccurred() }
+        if didTap { pulseHaptic() }
         recomputeKeys()
     }
 
@@ -508,9 +726,8 @@ private final class HandheldMultiTouchUIView: UIView {
             if kind == .dpad {
                 activeTouches[id] = (existing.controlIdx, p)
             } else if case .key = kind {
-                // Allow sliding smoothly between face buttons (e.g., B -> A).
                 if let newIdx = hitControlIndex(at: p, slack: 6), case .key = controls[newIdx].kind {
-                    if newIdx != existing.controlIdx { haptic.impactOccurred() }
+                    if newIdx != existing.controlIdx { pulseHaptic() }
                     activeTouches[id] = (newIdx, p)
                 } else {
                     activeTouches[id] = (existing.controlIdx, p)
@@ -549,7 +766,7 @@ private final class HandheldMultiTouchUIView: UIView {
                 if dy < -dead { dpadDirs.insert(.up) }
                 if dy > dead { dpadDirs.insert(.down) }
                 nextKeys.formUnion(dpadDirs)
-            case .menu, .fastForward:
+            case .menu, .fastForward, .quickSave, .quickLoad:
                 break
             }
         }

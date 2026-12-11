@@ -52,15 +52,16 @@ struct ProPaywallView: View {
                 }
             }
 
-            Text("게임 불러오기와 기본 플레이는 평생 무료입니다. 정기 구독 없이 1회 구매로 모든 편의 기능을 사용할 수 있습니다.")
+            Text("게임 불러오기, 기본 플레이, 세이브 백업은 모두 무료입니다. 정기 구독 없이 1회 구매로 추가 커스터마이즈 기능을 사용할 수 있습니다.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryText)
         }
     }
 
     private var featureList: some View {
-        VStack(spacing: 0) {
-            ForEach(ProFeature.allCases) { feature in
+        let paidFeatures = ProFeature.allCases.filter { $0 != .icloudBackup }
+        return VStack(spacing: 0) {
+            ForEach(paidFeatures) { feature in
                 let isHighlighted = feature == highlightedFeature
                 HStack(spacing: 12) {
                     Image(systemName: feature.symbol)
@@ -84,7 +85,7 @@ struct ProPaywallView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 13)
                 .background(isHighlighted ? Theme.raised.opacity(0.85) : Color.clear)
-                if feature != ProFeature.allCases.last {
+                if feature != paidFeatures.last {
                     Divider().overlay(Theme.separator).padding(.leading, 52)
                 }
             }
