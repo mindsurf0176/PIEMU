@@ -107,6 +107,7 @@ enum L10n {
         static let cloudBackup = L10n.string("pro.cloudBackup")
         static let advancedGraphics = L10n.string("pro.advancedGraphics")
         static let cheats = L10n.string("pro.cheats")
+        static let customCovers = L10n.string("pro.customCovers")
     }
 
     enum Error {

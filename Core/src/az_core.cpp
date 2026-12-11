@@ -37,6 +37,8 @@
 #include "common/settings.h"
 #include "common/string_util.h"
 #include "core/core.h"
+#include "core/cheats/cheats.h"
+#include "core/cheats/gateway_cheat.h"
 #include "core/frontend/framebuffer_layout.h"
 #include "core/file_sys/cia_container.h"
 #include "core/file_sys/title_metadata.h"
@@ -709,6 +711,9 @@ AZResult az_run_game(const char* path) {
     VideoCore::debug_top_swap_hook = &OnTopSwap;
     VideoCore::debug_present_hook = &OnPresent;
     system.GPU().ApplyPerProgramSettings(program_id);
+    if (program_id != 0) {
+        az_reload_cheats(program_id);
+    }
     if (loading_cb) {
         loading_cb(0, 0, 0, loading_ctx);
     }
@@ -745,7 +750,7 @@ AZResult az_run_game(const char* path) {
         try {
             result = system.RunLoop();
         } catch (const std::bad_alloc&) {
-            SetLastError("Out of JIT memory: increase the JIT arena in Settings or disable JIT");
+            SetLastError("Out of memory while running the game");
             final_result = AZ_RESULT_ERROR_OTHER;
             break;
         }
@@ -845,6 +850,25 @@ uint64_t az_running_title_id(void) {
     u64 id = 0;
     system.GetAppLoader().ReadProgramId(id);
     return id;
+}
+
+void az_reload_cheats(uint64_t title_id) {
+    if (title_id == 0 || !GetState().initialized) {
+        return;
+    }
+    auto& engine = Core::System::GetInstance().CheatEngine();
+    const std::size_t count = engine.GetCheats().size();
+    for (std::size_t i = count; i > 0; --i) {
+        engine.RemoveCheat(i - 1);
+    }
+    const std::string cheat_dir = FileUtil::GetUserPath(FileUtil::UserPath::CheatsDir);
+    const std::string filepath = fmt::format("{}{:016X}.txt", cheat_dir, title_id);
+    if (FileUtil::Exists(filepath)) {
+        auto loaded = Cheats::GatewayCheat::LoadFile(filepath);
+        for (auto& cheat : loaded) {
+            engine.AddCheat(std::move(cheat));
+        }
+    }
 }
 
 char* az_last_error_details(void) {

@@ -66,7 +66,7 @@ final class EmulatorSurfaceUIView: UIView {
             var t = AZScreenRect(), b = AZScreenRect(), w: Int32 = 0, h: Int32 = 0
             let ok = az_get_screen_rects(&t, &b)
             let n = az_get_software_frame(0, nil, 0, &w, &h)
-            NSLog("BifoldDiag sw=%d running=%d rects=%d top=(%.0f,%.0f %.0fx%.0f en=%d) frame=%llu %dx%d hidden=%d",
+            NSLog("PIEMUDiag sw=%d running=%d rects=%d top=(%.0f,%.0f %.0fx%.0f en=%d) frame=%llu %dx%d hidden=%d",
                   az_is_software_renderer() ? 1 : 0, az_is_running() ? 1 : 0, ok ? 1 : 0,
                   t.x, t.y, t.width, t.height, t.enabled ? 1 : 0, n, w, h, topLayer.isHidden ? 1 : 0)
         }

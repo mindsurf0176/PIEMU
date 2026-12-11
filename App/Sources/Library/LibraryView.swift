@@ -96,12 +96,12 @@ struct LibraryView: View {
                             .padding(.top, library.games.isEmpty ? 40 : 12)
                     }
                     if !mine.isEmpty {
-                        header(bundled.isEmpty ? "전체 게임" : "내 게임", count: mine.count)
+                        header(bundled.isEmpty ? L10n.Library.allGames : L10n.Library.myGames, count: mine.count)
                         gamesSection(mine)
                     }
                     if !bundled.isEmpty {
-                        header("기본 탑재 홈브류 게임", count: bundled.count,
-                               note: "오픈소스 무료 홈브류 게임입니다. 길게 눌러 보관함에서 숨길 수 있습니다")
+                        header(L10n.Library.bundledGames, count: bundled.count,
+                               note: L10n.Library.bundledDescription)
                             .id("bundledSection")
                         gamesSection(bundled)
                     }
@@ -118,8 +118,8 @@ struct LibraryView: View {
             }
             .pageBackground()
             .refreshable { library.refresh() }
-            .searchable(text: $search, prompt: "게임 검색")
-            .navigationTitle("게임")
+            .searchable(text: $search, prompt: L10n.Library.search)
+            .navigationTitle(L10n.Library.title)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
@@ -140,7 +140,7 @@ struct LibraryView: View {
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { showImporter = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("게임 가져오기")
+                        .accessibilityLabel(L10n.Library.importGames)
                 }
             }
             .overlay(alignment: .bottom) { banners }
@@ -259,14 +259,14 @@ struct LibraryView: View {
             if let url = URL(string: b.source) {
                 Link(destination: url) { Label("소스 코드", systemImage: "chevron.left.forwardslash.chevron.right") }
             }
-            Button(role: .destructive) { library.delete(game) } label: { Label("보관함에서 숨기기", systemImage: "eye.slash") }
+            Button(role: .destructive) { library.delete(game) } label: { Label(L10n.Library.hideFromLibrary, systemImage: "eye.slash") }
         } else {
             Text(game.titleIDString)
             Text(game.fileType)
             if let v = game.updateVersion { Text("업데이트 설치됨 \(Game.versionString(v))") }
             if game.hasDLC { Text("DLC 설치됨") }
             if !game.isInstalledTitle {
-                Button("삭제", role: .destructive) { library.delete(game) }
+                Button(L10n.Common.delete, role: .destructive) { library.delete(game) }
             }
         }
     }
@@ -327,10 +327,10 @@ private struct ContinueCard: View {
             .padding(.horizontal, 16)
             .padding(.top, 14)
             HStack(spacing: 10) {
-                Button("이어서 플레이") { play(PlayRequest(game: game)) }
+                Button(L10n.Library.continuePlaying) { play(PlayRequest(game: game)) }
                     .buttonStyle(PrimaryButtonStyle(height: 46))
                 if let newest = states.first {
-                    Button("최근 저장 불러오기") { play(PlayRequest(game: game, loadSlot: newest.slot)) }
+                    Button(L10n.Library.loadRecentSave) { play(PlayRequest(game: game, loadSlot: newest.slot)) }
                         .buttonStyle(SecondaryButtonStyle(height: 46))
                 }
             }
@@ -505,8 +505,8 @@ private struct EmptyLibraryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("첫 번째 게임 추가").font(.system(size: 24, weight: .heavy, design: .rounded))
-            Text("보유한 카트리지나 본체에서 추출한 복호화 게임 파일(.3ds, .cci, .cxi, .3dsx, .cia)을 사용하세요.")
+            Text(L10n.EmptyState.title).font(.system(size: 24, weight: .heavy, design: .rounded))
+            Text(L10n.EmptyState.message)
                 .foregroundStyle(Theme.secondaryText)
             VStack(alignment: .leading, spacing: 10) {
                 Label("이 기기에서: 「파일」 앱 › 나의 iPhone / iPad › PIEMU", systemImage: "folder.fill")
@@ -517,7 +517,7 @@ private struct EmptyLibraryView: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            Button("「파일」에서 선택", action: importAction).buttonStyle(PrimaryButtonStyle())
+            Button(L10n.EmptyState.chooseFiles, action: importAction).buttonStyle(PrimaryButtonStyle())
         }
         .padding(.horizontal, 20)
     }

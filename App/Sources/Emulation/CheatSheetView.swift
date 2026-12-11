@@ -1,3 +1,4 @@
+import AzaharCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -47,7 +48,7 @@ struct CheatSheetView: View {
                     Text(gameTitle)
                 } footer: {
                     if manager != nil {
-                        Text("치트 변경 사항을 적용하려면 PIEMU를 종료한 뒤 다시 실행하세요.")
+                        Text("변경 사항은 실행 중인 게임과 다음 실행에 즉시 반영됩니다.")
                     }
                 }
 
@@ -140,6 +141,7 @@ struct CheatSheetView: View {
             let updated = entries + [entry]
             try manager.save(updated)
             entries = updated
+            reloadLiveCheats()
             editing = false
         } catch {
             formError = error.localizedDescription
@@ -158,8 +160,15 @@ struct CheatSheetView: View {
         do {
             try manager.save(updated)
             entries = updated
+            reloadLiveCheats()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    private func reloadLiveCheats() {
+        if let id = UInt64(titleIDString, radix: 16), id != 0, az_running_title_id() == id {
+            az_reload_cheats(id)
         }
     }
 

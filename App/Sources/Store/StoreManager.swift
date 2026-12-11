@@ -13,11 +13,11 @@ enum ProFeature: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .premiumSkins: return "오리지널 & 커스텀 스킨"
-        case .icloudBackup: return "iCloud & ZIP 세이브 백업"
-        case .cheats: return "치트 코드 관리자"
-        case .customCovers: return "커스텀 게임 표지"
-        case .advancedGraphics: return "고급 그래픽 & 성능 프리셋"
+        case .premiumSkins: return L10n.Pro.premiumSkins
+        case .icloudBackup: return L10n.Pro.cloudBackup
+        case .cheats: return L10n.Pro.cheats
+        case .customCovers: return L10n.Pro.customCovers
+        case .advancedGraphics: return L10n.Pro.advancedGraphics
         }
     }
 }

@@ -37,7 +37,7 @@ struct SaveBackupView: View {
                 Text("파일 백업")
             } footer: {
                 if canChangeFiles {
-                    Text("게임 내 저장 데이터와 빠른 저장을 하나의 ZIP 파일에 보관합니다.")
+                    Text("게임 내 저장 데이터, 빠른 저장, 치트, 커스텀 표지를 하나의 ZIP 파일에 보관합니다.")
                 } else {
                     Text("게임을 종료하고 보관함 갱신이 끝나면 백업하거나 복원할 수 있습니다.")
                 }

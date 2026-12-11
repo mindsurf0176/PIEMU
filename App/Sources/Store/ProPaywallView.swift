@@ -27,7 +27,7 @@ struct ProPaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("닫기") { dismiss() }
+                    Button(L10n.Common.close) { dismiss() }
                 }
             }
             .tint(.primary)
@@ -37,10 +37,10 @@ struct ProPaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("PIEMU Pro")
+            Text(L10n.Pro.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
-            Text("구독 없음 · 1회 평생 구매")
+            Text(L10n.Pro.oneTimePurchase)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -81,12 +81,12 @@ struct ProPaywallView: View {
                 Label("PIEMU Pro 사용 중", systemImage: "checkmark.circle.fill")
                     .font(.headline)
             } else {
-                let price = store.proProduct?.displayPrice ?? "₩4,400"
+                let priceText = store.proProduct.map { "Pro 구매 · \($0.displayPrice)" } ?? "Pro 구매"
                 let canPurchase = store.proProduct != nil && !store.isPurchasing && !store.isRestoring
                 Button {
                     Task { await store.purchasePro() }
                 } label: {
-                    Text(store.isPurchasing ? "구매 처리 중…" : "Pro 구매 · \(price)")
+                    Text(store.isPurchasing ? "구매 처리 중…" : priceText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                 }
@@ -97,7 +97,7 @@ struct ProPaywallView: View {
                 if store.isLoading {
                     ProgressView("App Store 가격 확인 중…")
                 } else if store.proProduct == nil {
-                    Text("한국 스토어 기준 가격이에요. 구매하려면 App Store 가격을 불러와야 해요.")
+                    Text("App Store에서 지역별 가격을 불러와야 구매할 수 있어요.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                     Button("가격 다시 불러오기") {
@@ -108,7 +108,7 @@ struct ProPaywallView: View {
                 }
             }
 
-            Button(store.isRestoring ? "구매 복원 중…" : "구매 복원") {
+            Button(store.isRestoring ? "구매 복원 중…" : L10n.Pro.restorePurchases) {
                 Task { await store.restorePurchases() }
             }
             .buttonStyle(SecondaryButtonStyle())

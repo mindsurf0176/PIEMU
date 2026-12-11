@@ -82,6 +82,7 @@
 "pro.cloudBackup" = "iCloud save backups";
 "pro.advancedGraphics" = "Advanced graphics settings";
 "pro.cheats" = "Cheat codes";
+"pro.customCovers" = "Custom game covers";
 
 "error.couldNotLaunch" = "Couldn’t launch the game";
 "error.importFailed" = "Couldn’t import the game";

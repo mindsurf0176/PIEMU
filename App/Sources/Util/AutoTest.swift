@@ -28,7 +28,7 @@ enum AutoTest {
     }
 
     static func log(_ message: String) {
-        NSLog("BifoldAuto %@", message)
+        NSLog("PIEMUAuto %@", message)
         let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("autotest.log")
         let line = "\(ISO8601DateFormatter().string(from: Date())) \(message)\n"

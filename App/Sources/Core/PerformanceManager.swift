@@ -77,6 +77,7 @@ final class PerformanceManager: ObservableObject {
     func apply(preset: PerformancePreset) {
         let settings = AppSettings.shared
         settings.performancePreset = preset
+        settings.sessionResolutionOverride = nil
         guard let resolution = preset.resolutionFactor, let clock = preset.cpuClock else { return }
 
         settings.resolutionFactor = resolution
@@ -101,6 +102,7 @@ final class PerformanceManager: ObservableObject {
     func sessionDidStart() -> UUID {
         let id = UUID()
         sessionID = id
+        AppSettings.shared.sessionResolutionOverride = nil
         return id
     }
 
@@ -115,6 +117,7 @@ final class PerformanceManager: ObservableObject {
         lastHitchMs = 0
         protectedThermalState = nil
         statusMessage = nil
+        AppSettings.shared.sessionResolutionOverride = nil
     }
 
     func setHitchCursor(_ cursor: UInt64, for session: UUID) {
@@ -164,7 +167,8 @@ final class PerformanceManager: ObservableObject {
     func applyThermalSafeStepDownIfNeeded() {
         guard thermalState == .serious || thermalState == .critical else { return }
         if let protectedThermalState, protectedThermalState.rawValue >= thermalState.rawValue { return }
-        let next = thermalState == .critical ? 1 : AppSettings.shared.resolutionFactor - 1
+        let current = AppSettings.shared.effectiveResolutionFactor
+        let next = thermalState == .critical ? 1 : max(1, current - 1)
         if lowerResolution(to: next, reason: "기기 발열") {
             protectedThermalState = thermalState
         }
@@ -186,7 +190,8 @@ final class PerformanceManager: ObservableObject {
         Task { @MainActor in
             memoryWarningCount += 1
             log.warning("System memory warning \(self.memoryWarningCount, privacy: .public)")
-            _ = lowerResolution(to: AppSettings.shared.resolutionFactor - 1, reason: "메모리 부족")
+            let current = AppSettings.shared.effectiveResolutionFactor
+            _ = lowerResolution(to: max(1, current - 1), reason: "메모리 부족")
         }
     }
 
@@ -206,11 +211,13 @@ final class PerformanceManager: ObservableObject {
         let core = EmulatorCore.shared
         guard settings.autoThermalProtection, sessionID != nil,
               core.state == .running || core.state == .paused, az_is_running(),
-              settings.resolutionFactor > 1 else { return false }
-        settings.resolutionFactor = resolution
+              settings.effectiveResolutionFactor > 1 else { return false }
+        let target = max(1, resolution)
+        guard target < settings.effectiveResolutionFactor else { return false }
+        settings.sessionResolutionOverride = target
         core.reloadSettings()
-        statusMessage = "\(reason)으로 내부 해상도를 \(resolution)×로 낮췄습니다."
-        log.notice("Protection lowered resolution to \(resolution, privacy: .public)x")
+        statusMessage = "\(reason)으로 이번 세션 해상도를 \(target)×로 임시 낮췄습니다."
+        log.notice("Protection temporarily lowered session resolution to \(target, privacy: .public)x")
         return true
     }
 }

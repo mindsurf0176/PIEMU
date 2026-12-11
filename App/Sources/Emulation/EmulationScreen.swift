@@ -201,9 +201,9 @@ struct EmulationScreen: View {
             ProPaywallView(highlightedFeature: feature)
                 .environment(\.colorScheme, .dark)
         }
-        .alert("실행할 수 없음", isPresented: Binding(get: { if case .failed = core.state { return true }; return false },
+        .alert(L10n.Error.couldNotLaunch, isPresented: Binding(get: { if case .failed = core.state { return true }; return false },
                                               set: { if !$0 { dismiss() } })) {
-            Button("확인") { dismiss() }
+            Button(L10n.Common.ok) { dismiss() }
         } message: {
             if case .failed(let message) = core.state { Text(message) }
         }
@@ -513,28 +513,28 @@ private struct PausePanel: View {
             HStack(spacing: 12) {
                 GameIcon(game: game, size: 44, radius: 10)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("일시정지됨").font(.system(size: 17, weight: .bold, design: .rounded))
+                    Text(L10n.Pause.title).font(.system(size: 17, weight: .bold, design: .rounded))
                     Text(game.title).font(.footnote).foregroundStyle(Theme.secondaryText).lineLimit(1)
                 }
             }
             .padding(.bottom, 14)
 
-            Button("계속하기", action: actions.resume).buttonStyle(PrimaryButtonStyle(height: 52))
+            Button(L10n.Pause.resume, action: actions.resume).buttonStyle(PrimaryButtonStyle(height: 52))
 
             HStack(spacing: 10) {
-                quick(core.isFastForward ? "배속 끄기" : "배속 \(settings.fastForwardSpeed)%", "forward.fill",
+                quick(core.isFastForward ? L10n.Pause.fastForward : "\(L10n.Pause.fastForward) \(settings.fastForwardSpeed)%", "forward.fill",
                       active: core.isFastForward, action: actions.toggleFastForward)
                 quick("스크린샷", "camera.fill", action: actions.screenshot)
-                quick("상하 전환", "arrow.up.arrow.down", action: actions.swapScreens)
-                quick("스킨·배치", "rectangle.3.group.fill", action: actions.openLayout)
+                quick(L10n.Pause.swapScreens, "arrow.up.arrow.down", action: actions.swapScreens)
+                quick(L10n.Pause.layout, "rectangle.3.group.fill", action: actions.openLayout)
             }
             .padding(.vertical, 14)
 
             HStack(alignment: .firstTextBaseline) {
-                Text("빠른 저장").font(.system(size: 17, weight: .heavy, design: .rounded))
+                Text(L10n.Pause.quickSave).font(.system(size: 17, weight: .heavy, design: .rounded))
                 Spacer()
                 if game.supportsSaveStates {
-                    Text("탭하여 불러오기 · 길게 눌러 덮어쓰기").font(.caption).foregroundStyle(Theme.secondaryText)
+                    Text(L10n.Pause.saveHelp).font(.caption).foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding(.bottom, 8)
@@ -590,7 +590,7 @@ private struct PausePanel: View {
                 Divider().overlay(Theme.separator)
                 Button(action: actions.openSettings) {
                     HStack {
-                        Text("세부 설정").font(.body.weight(.semibold))
+                        Text(L10n.Pause.options).font(.body.weight(.semibold))
                         Spacer()
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryText)
                     }
@@ -601,7 +601,7 @@ private struct PausePanel: View {
                 Divider().overlay(Theme.separator)
                 Button(action: actions.multiplayer) {
                     HStack {
-                        Text("멀티플레이").font(.body.weight(.semibold))
+                        Text(L10n.Pause.multiplayer).font(.body.weight(.semibold))
                         Spacer()
                         Text(mp.isConnected ? (mp.roomName.isEmpty ? "연결됨" : mp.roomName) : "연결 안 됨")
                             .foregroundStyle(Theme.secondaryText)
@@ -613,16 +613,16 @@ private struct PausePanel: View {
                 .buttonStyle(.plain)
                 Divider().overlay(Theme.separator)
                 Button { confirmQuit = true } label: {
-                    Text("게임 종료").font(.body.weight(.semibold)).foregroundStyle(Theme.danger)
+                    Text(L10n.Pause.quitGame).font(.body.weight(.semibold)).foregroundStyle(Theme.danger)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 14)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .confirmationDialog("게임을 종료할까요?", isPresented: $confirmQuit, titleVisibility: .visible) {
-                    Button("종료", role: .destructive, action: actions.quit)
+                .confirmationDialog(L10n.Pause.quitGame, isPresented: $confirmQuit, titleVisibility: .visible) {
+                    Button(L10n.Pause.quit, role: .destructive, action: actions.quit)
                 } message: {
-                    Text("저장하지 않은 진행 내용은 사라집니다. 필요하면 먼저 게임 내 저장이나 빠른 저장을 사용하세요.")
+                    Text(L10n.Pause.quitMessage)
                 }
             }
             .padding(.top, 14)

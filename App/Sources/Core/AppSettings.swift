@@ -148,6 +148,9 @@ final class AppSettings: ObservableObject {
     // MARK: - Graphics & Renderer
     @AppStorage("graphicsAPI") var graphicsAPI = 2 { willSet { objectWillChange.send() } } // 2 = Vulkan, 0 = Software
     @AppStorage("resolutionFactor") var resolutionFactor = PerformancePreset.balanced.resolutionFactor ?? 2 { willSet { objectWillChange.send() } } // 0 = auto, 1..10
+    /// Temporary per-session resolution cap set by thermal/memory protection (never persisted).
+    @Published var sessionResolutionOverride: Int? = nil
+    var effectiveResolutionFactor: Int { sessionResolutionOverride ?? resolutionFactor }
     @AppStorage("useHWShader") var useHWShader = true { willSet { objectWillChange.send() } }
     @AppStorage("spirvShaderGen") var spirvShaderGen = true { willSet { objectWillChange.send() } }
     @AppStorage("disableSpirvOptimizer") var disableSpirvOptimizer = true { willSet { objectWillChange.send() } }
@@ -263,6 +266,12 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    func markCustomPresetIfNeeded() {
+        if performancePreset != .custom {
+            performancePreset = .custom
+        }
+    }
+
     func resetFlexLayout() {
         flexPreset = .skinDefault
         flexScale = 1.0
@@ -363,7 +372,7 @@ final class AppSettings: ObservableObject {
         async_presentation = \(asyncPresentation)
         spirv_shader_gen = \(spirvShaderGen)
         disable_spirv_optimizer = \(disableSpirvOptimizer)
-        resolution_factor = \(resolutionFactor)
+        resolution_factor = \(effectiveResolutionFactor)
         frame_limit = \(frameLimit)
         use_vsync = \(vsync)
         use_skip_duplicate_frames = \(skipDuplicateFrames)

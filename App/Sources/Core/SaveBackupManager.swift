@@ -1,3 +1,4 @@
+import AzaharCore
 import Combine
 import Compression
 import Foundation
@@ -18,11 +19,13 @@ final class SaveBackupManager: ObservableObject {
     }
 
     func exportBackupArchive() async throws -> URL {
+        guard !az_is_running() else { throw SaveBackupError.emulationRunning }
         let core = coreDirectory
         return try await run { try SaveBackupZIP.export(core: core) }
     }
 
     func importBackupArchive(from url: URL) async throws -> Int {
+        guard !az_is_running() else { throw SaveBackupError.emulationRunning }
         let core = coreDirectory
         return try await run {
             let accessed = url.startAccessingSecurityScopedResource()
@@ -52,6 +55,7 @@ final class SaveBackupManager: ObservableObject {
     }
 
     func saveToICloud() async throws {
+        guard !az_is_running() else { throw SaveBackupError.emulationRunning }
         let core = coreDirectory
         do {
             cloudBackups = try await run {
@@ -106,7 +110,7 @@ final class SaveBackupManager: ObservableObject {
 }
 
 enum SaveBackupError: LocalizedError {
-    case invalidArchive, unsafePath, tooLarge, unsupportedCompression, cloudUnavailable, busy, nothingToBackUp
+    case invalidArchive, unsafePath, tooLarge, unsupportedCompression, cloudUnavailable, busy, nothingToBackUp, emulationRunning
     case restoreRollbackFailed(URL)
 
     var errorDescription: String? {
@@ -118,6 +122,7 @@ enum SaveBackupError: LocalizedError {
         case .cloudUnavailable: return "iCloud Drive를 사용할 수 없습니다. 파일 앱에서 ZIP을 내보내거나 복원할 수 있습니다."
         case .busy: return "백업 또는 복원이 진행 중입니다."
         case .nothingToBackUp: return "아직 백업할 게임 저장 데이터가 없습니다."
+        case .emulationRunning: return "게임을 실행하는 동안에는 백업하거나 복원할 수 없습니다. 게임을 종료한 뒤 다시 시도해 주세요."
         case .restoreRollbackFailed(let location):
             return "복원을 마치지 못했습니다. 기존 데이터가 파일 앱의 Core/\(location.lastPathComponent) 폴더에 남아 있습니다."
         }
@@ -127,7 +132,7 @@ enum SaveBackupError: LocalizedError {
 /// Standard single-disk ZIP. Exports stored files and imports stored or raw Deflate files.
 /// Files are mapped or streamed so a library-sized archive does not need to fit in memory.
 enum SaveBackupZIP {
-    private static let roots = ["sdmc", "states"]
+    private static let roots = ["sdmc", "states", "cheats", "covers"]
     private static let properties: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]
 
     static func export(core: URL) throws -> URL {

@@ -7,9 +7,11 @@ struct FlexLayoutSheet: View {
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var core = EmulatorCore.shared
+    @ObservedObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var showImporter = false
+    @State private var showPaywall = false
     @State private var importError: String?
 
     private var activeSkin: ManicSkin? { catalog.skin(for: s.skinID) }
@@ -31,9 +33,19 @@ struct FlexLayoutSheet: View {
                         s.skinID = ManicSkin.noneID
                     }
                     Button {
-                        showImporter = true
+                        if store.isUnlocked(.premiumSkins) {
+                            showImporter = true
+                        } else {
+                            showPaywall = true
+                        }
                     } label: {
-                        Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                        HStack {
+                            Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                            Spacer()
+                            if !store.isUnlocked(.premiumSkins) {
+                                ProLockBadge()
+                            }
+                        }
                     }
                 }
 
@@ -154,6 +166,9 @@ struct FlexLayoutSheet: View {
                         importError = error.localizedDescription
                     }
                 }
+            }
+            .sheet(isPresented: $showPaywall) {
+                ProPaywallView(highlightedFeature: .premiumSkins)
             }
             .alert("스킨 가져오기 실패", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("확인", role: .cancel) {}

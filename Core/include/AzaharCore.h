@@ -388,6 +388,9 @@ enum {
     AZ_MP_ERR_TIMEOUT = 13,
 };
 
+/// Reloads Gateway cheats from <user_dir>/cheats/<title_id>.txt into the active CheatEngine.
+void az_reload_cheats(uint64_t title_id);
+
 /// Default room port used by Azahar/Citra (24872).
 uint16_t az_mp_default_port(void);
 

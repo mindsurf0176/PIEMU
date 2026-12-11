@@ -28,43 +28,43 @@ struct SettingsView: View {
             }
 
             Section {
-                row("스킨 및 레이아웃", "ipad.landscape", 0x6E5AE6, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
+                row(L10n.Settings.skinsAndLayout, "ipad.landscape", 0x6E5AE6, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
                 row("성능 프리셋 및 발열 보호", "gauge.with.dots.needle.67percent", 0xE8901A, s.performancePreset.title) { PerformancePresetView() }
-                row("화면 및 그래픽", "rectangle.on.rectangle", 0x4F7DD6, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
-                row("성능 및 저장", "bolt.fill", 0xD8862F, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
-                row("소리 및 마이크", "speaker.wave.2.fill", 0x3FA37A, "\(Int(s.volume * 100))%") { AudioSettings() }
-                row("조작 및 컨트롤러", "gamecontroller.fill", 0x8C64D8, nil) { ControlSettings() }
+                row(L10n.Settings.graphics, "rectangle.on.rectangle", 0x4F7DD6, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
+                row(L10n.Settings.performanceAndSaves, "bolt.fill", 0xD8862F, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
+                row(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", 0x3FA37A, "\(Int(s.volume * 100))%") { AudioSettings() }
+                row(L10n.Settings.controlsAndControllers, "gamecontroller.fill", 0x8C64D8, nil) { ControlSettings() }
             }
             Section {
                 if store.isUnlocked(.icloudBackup) {
-                    row("세이브 백업 및 iCloud", "icloud.and.arrow.up.fill", 0x2E9BC2, nil) { SaveBackupView() }
+                    row(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", 0x2E9BC2, nil) { SaveBackupView() }
                 } else {
                     Button {
                         paywallFeature = .icloudBackup
                     } label: {
                         HStack(spacing: 12) {
                             IconTile(systemName: "icloud.and.arrow.up.fill", color: Color(UIColor(hex: 0x2E9BC2)))
-                            Text("세이브 백업 및 iCloud").font(.body.weight(.semibold)).foregroundStyle(.primary)
+                            Text(L10n.Pro.cloudBackup).font(.body.weight(.semibold)).foregroundStyle(.primary)
                             Spacer()
                             ProLockBadge()
                         }
                     }
                     .listRowBackground(Theme.surface)
                 }
-                row("본체 및 시스템 파일", "cpu", 0x5B6B82, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
-                row("멀티플레이", "person.2.wave.2.fill", 0x2E9BC2, s.nickname) { MultiplayerSettings() }
-                row("가져오기 및 설치", "tray.and.arrow.down.fill", 0x6E7787, s.deleteCIAAfterInstall ? "설치 후 CIA 삭제" : "설치 후 CIA 보관") { ImportSettings() }
+                row(L10n.Settings.systemFiles, "cpu", 0x5B6B82, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
+                row(L10n.Settings.multiplayer, "person.2.wave.2.fill", 0x2E9BC2, s.nickname) { MultiplayerSettings() }
+                row(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", 0x6E7787, s.deleteCIAAfterInstall ? "설치 후 CIA 삭제" : "설치 후 CIA 보관") { ImportSettings() }
                 if !BundledCatalog.all.isEmpty {
-                    row("기본 탑재 홈브류 게임", "gift.fill", 0xC2577A, bundledSummary) { BundledGamesView() }
+                    row(L10n.Library.bundledGames, "gift.fill", 0xC2577A, bundledSummary) { BundledGamesView() }
                 }
             }
             Section {
-                row("개발자 옵션", "hammer.fill", 0x6E7787, s.perfOverlay.shortTitle) { DeveloperSettings() }
-                row("PIEMU 정보", "info.circle.fill", 0x3A4556, nil) { AboutView() }
+                row(L10n.Settings.developerOptions, "hammer.fill", 0x6E7787, s.perfOverlay.shortTitle) { DeveloperSettings() }
+                row(L10n.Settings.about, "info.circle.fill", 0x3A4556, nil) { AboutView() }
             }
         }
         .themedList()
-        .navigationTitle("설정")
+        .navigationTitle(L10n.Settings.title)
         .navigationBarTitleDisplayMode(isTab ? .large : .inline)
         .navigationDestination(isPresented: $demoBundled) { BundledGamesView() }
         .navigationDestination(isPresented: $demoLicenses) {
@@ -77,7 +77,7 @@ struct SettingsView: View {
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                if !isTab { Button("완료") { dismiss() } }
+                if !isTab { Button(L10n.Common.done) { dismiss() } }
             }
         }
         .onDisappear { core.reloadSettings() }
@@ -312,7 +312,7 @@ private struct SkinLayoutSettings: View {
                 }
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("스킨 및 레이아웃")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.skinsAndLayout)
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [UTType(filenameExtension: "manicskin") ?? .data,
                                             UTType(filenameExtension: "deltaskin") ?? .data,
@@ -341,6 +341,52 @@ private struct SkinLayoutSettings: View {
 
 private struct GraphicsSettings: View {
     @ObservedObject private var s = AppSettings.shared
+    @ObservedObject private var store = StoreManager.shared
+    @State private var showPaywall = false
+
+    private var resolutionBinding: Binding<Int> {
+        Binding(
+            get: { s.resolutionFactor },
+            set: { newValue in
+                if newValue >= 4 && !store.isUnlocked(.advancedGraphics) {
+                    showPaywall = true
+                    return
+                }
+                if s.resolutionFactor != newValue {
+                    s.resolutionFactor = newValue
+                    s.sessionResolutionOverride = nil
+                    s.markCustomPresetIfNeeded()
+                }
+            }
+        )
+    }
+
+    private var textureFilterBinding: Binding<Int> {
+        Binding(
+            get: { s.textureFilter },
+            set: { newValue in
+                if newValue != 0 && !store.isUnlocked(.advancedGraphics) {
+                    showPaywall = true
+                    return
+                }
+                s.textureFilter = newValue
+            }
+        )
+    }
+
+    private func proToggle(_ keyPath: ReferenceWritableKeyPath<AppSettings, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { s[keyPath: keyPath] },
+            set: { newValue in
+                if newValue && !store.isUnlocked(.advancedGraphics) {
+                    showPaywall = true
+                    return
+                }
+                s[keyPath: keyPath] = newValue
+            }
+        )
+    }
+
     var body: some View {
         ThemedForm {
             Section {
@@ -348,22 +394,33 @@ private struct GraphicsSettings: View {
                     Text("Vulkan (MoltenVK)").tag(2)
                     Text("소프트웨어 (호환)").tag(0)
                 }
-                Picker("내부 해상도", selection: $s.resolutionFactor) {
+                Picker("내부 해상도", selection: resolutionBinding) {
                     Text("자동 (창 크기 맞춤)").tag(0)
-                    ForEach(1...10, id: \.self) { Text("\($0)× (\(400 * $0)×\(240 * $0))").tag($0) }
+                    ForEach(1...10, id: \.self) { factor in
+                        let suffix = (factor >= 4 && !store.isUnlocked(.advancedGraphics)) ? " · Pro" : ""
+                        Text("\(factor)× (\(400 * factor)×\(240 * factor))\(suffix)").tag(factor)
+                    }
                 }
                 Toggle("선형 필터링", isOn: $s.linearFiltering)
-                Picker("텍스처 필터", selection: $s.textureFilter) {
-                    Text("없음").tag(0); Text("Anime4K").tag(1); Text("Bicubic").tag(2)
-                    Text("ScaleForce").tag(3); Text("xBRZ").tag(4); Text("MMPX").tag(5)
+                Picker("텍스처 필터", selection: textureFilterBinding) {
+                    let proTag = store.isUnlocked(.advancedGraphics) ? "" : " (Pro)"
+                    Text("없음").tag(0)
+                    Text("Anime4K\(proTag)").tag(1)
+                    Text("Bicubic\(proTag)").tag(2)
+                    Text("ScaleForce\(proTag)").tag(3)
+                    Text("xBRZ\(proTag)").tag(4)
+                    Text("MMPX\(proTag)").tag(5)
                 }
                 Picker("텍스처 샘플링", selection: $s.textureSampling) {
                     Text("게임 제어").tag(0); Text("최근접 (도트)").tag(1); Text("선형").tag(2)
                 }
                 Toggle("수직 동기화 (VSync)", isOn: $s.vsync)
-                Toggle("중복 프레임 건너뛰기", isOn: $s.skipDuplicateFrames)
+                Toggle("중복 프레임 건너뛰기", isOn: Binding(
+                    get: { s.skipDuplicateFrames },
+                    set: { s.skipDuplicateFrames = $0; s.markCustomPresetIfNeeded() }
+                ))
             } header: { Text("기본 렌더링") } footer: {
-                Text("대부분의 기기에서는 Vulkan + 2×~3× 해상도가 적합합니다. 그래픽 백엔드 변경은 게임을 다시 시작하면 적용됩니다.")
+                Text("대부분의 기기에서는 Vulkan + 2×~3× 해상도가 적합합니다. 4× 이상 고해상도와 텍스처 업스케일 필터는 PIEMU Pro에서 지원합니다.")
             }
 
             Section {
@@ -374,10 +431,19 @@ private struct GraphicsSettings: View {
                 }
                 Toggle("SPIR-V 최적화 끄기", isOn: $s.disableSpirvOptimizer)
                 Toggle("정확한 셰이더 곱셈", isOn: $s.accurateMul)
-                Toggle("비동기 셰이더 컴파일", isOn: $s.asyncShaders)
-                Toggle("비동기 프레젠테이션", isOn: $s.asyncPresentation)
+                Toggle("비동기 셰이더 컴파일", isOn: Binding(
+                    get: { s.asyncShaders },
+                    set: { s.asyncShaders = $0; s.markCustomPresetIfNeeded() }
+                ))
+                Toggle("비동기 프레젠테이션", isOn: Binding(
+                    get: { s.asyncPresentation },
+                    set: { s.asyncPresentation = $0; s.markCustomPresetIfNeeded() }
+                ))
                 Toggle("디스크 셰이더 캐시", isOn: $s.diskShaderCache)
-                Toggle("오른쪽 눈 렌더링 끄기", isOn: $s.disableRightEyeRender)
+                Toggle("오른쪽 눈 렌더링 끄기", isOn: Binding(
+                    get: { s.disableRightEyeRender },
+                    set: { s.disableRightEyeRender = $0; s.markCustomPresetIfNeeded() }
+                ))
                 Toggle("GPU 타이밍 시뮬레이션", isOn: $s.simulateGPUTimings)
                 Stepper("렌더 스레드 지연 \(s.delayGameRenderThreadUs) µs", value: $s.delayGameRenderThreadUs, in: 0...5000, step: 250)
             } header: { Text("셰이더 및 고급 렌더링") } footer: {
@@ -403,15 +469,26 @@ private struct GraphicsSettings: View {
             } header: { Text("입체 3D") }
 
             Section {
-                Toggle("커스텀 텍스처 사용", isOn: $s.customTextures)
-                Toggle("커스텀 텍스처 미리 불러오기", isOn: $s.preloadTextures)
+                Toggle("커스텀 텍스처 사용", isOn: proToggle(\.customTextures))
+                Toggle("커스텀 텍스처 미리 불러오기", isOn: proToggle(\.preloadTextures))
                 Toggle("비동기 커스텀 텍스처 로드", isOn: $s.asyncCustomLoading)
-                Toggle("텍스처 덤프", isOn: $s.dumpTextures)
-            } header: { Text("커스텀 텍스처") } footer: {
+                Toggle("텍스처 덤프", isOn: proToggle(\.dumpTextures))
+            } header: {
+                HStack {
+                    Text("커스텀 텍스처")
+                    if !store.isUnlocked(.advancedGraphics) {
+                        Spacer()
+                        ProLockBadge()
+                    }
+                }
+            } footer: {
                 Text("커스텀 텍스처는 파일 › PIEMU › Core › load/textures/<TitleID> 폴더를 사용합니다.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("화면 및 그래픽")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.graphics)
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView(highlightedFeature: .advancedGraphics)
+        }
     }
 }
 
@@ -422,10 +499,12 @@ private struct PerformanceSettings: View {
             Section {
                 Stepper("배속 속도 \(s.fastForwardSpeed)%", value: $s.fastForwardSpeed, in: 150...1000, step: 50)
                 Stepper(s.frameLimit == 0 ? "프레임 제한 없음 (무제한)" : "프레임 제한 \(s.frameLimit)%",
-                        value: $s.frameLimit, in: 0...400, step: 25)
-                Toggle("자동 CPU 클럭", isOn: $s.cpuClockAuto)
+                        value: Binding(get: { s.frameLimit }, set: { s.frameLimit = $0; s.markCustomPresetIfNeeded() }),
+                        in: 0...400, step: 25)
+                Toggle("자동 CPU 클럭", isOn: Binding(get: { s.cpuClockAuto }, set: { s.cpuClockAuto = $0; s.markCustomPresetIfNeeded() }))
                 Stepper(s.cpuClockAuto ? "CPU 클럭 자동 (\(s.effectiveCPUClock)%)" : "CPU 클럭 \(s.cpuClock)%",
-                        value: $s.cpuClock, in: 5...400, step: 5)
+                        value: Binding(get: { s.cpuClock }, set: { s.cpuClock = $0; s.markCustomPresetIfNeeded() }),
+                        in: 5...400, step: 5)
                     .disabled(s.cpuClockAuto)
             } header: { Text("속도 및 클럭") } footer: {
                 Text("자동 모드는 대부분의 게임에서 안정적인 50% 클럭으로 동작합니다. 수동으로 낮추면 빠를 수 있지만 로딩 시 멈출 수 있고, 높이면 프레임이 개선될 수 있으나 발열이 늘어날 수 있습니다.")
@@ -437,7 +516,7 @@ private struct PerformanceSettings: View {
                 Toggle("CIA 설치 시 압축 (ZCIA)", isOn: $s.compressCIAInstalls)
             } header: { Text("동기화 및 저장 공간") }
         }
-        .tint(Theme.accent).themedList().navigationTitle("성능 및 저장")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.performanceAndSaves)
     }
 }
 
@@ -457,7 +536,7 @@ private struct DeveloperSettings: View {
                 """)
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("개발자 옵션")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.developerOptions)
     }
 }
 
@@ -508,7 +587,7 @@ private struct AudioSettings: View {
                 Text("일부 게임에서 마이크 불기가 필요하면 '정적 노이즈' 또는 '실제 마이크(OpenAL)'를 선택하세요. 출력/입력 엔진 변경은 게임 재시작 후 적용됩니다.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("소리 및 마이크")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.soundAndMicrophone)
     }
 }
 
@@ -549,7 +628,7 @@ private struct ControlSettings: View {
                 Toggle("컨트롤러 연결 시 가상 버튼 숨기기", isOn: $s.hideControllerWithGamepad)
             } footer: { Text("MFi, Xbox, PlayStation 등 블루투스 게임패드를 지원합니다.") }
         }
-        .tint(Theme.accent).themedList().navigationTitle("조작 및 컨트롤러")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.controlsAndControllers)
     }
 }
 
@@ -623,7 +702,7 @@ private struct SystemSettings: View {
                 }
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("본체 및 시스템 파일")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.systemFiles)
         .onAppear {
             core.syncConsoleUsername()
             if let p = az_get_console_username() { username = String(cString: p); az_free(p) }
@@ -680,7 +759,7 @@ private struct MultiplayerSettings: View {
                 Text("공개 방 목록을 불러오는 데 사용되며 Server/README.md를 참고해 직접 구축할 수 있습니다. Azahar 로비 프로토콜은 http://만 지원합니다. 공개 로비는 임의의 토큰을 허용하고, 비공개 로비는 관리자가 발급한 토큰이 필요합니다.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("멀티플레이")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.multiplayer)
         .onDisappear { EmulatorCore.shared.syncConsoleUsername() }
     }
 }
@@ -695,7 +774,7 @@ private struct ImportSettings: View {
                 Text("PIEMU 폴더에 넣은 .cia(게임 본편, 업데이트, DLC)는 자동으로 설치됩니다. 기본값은 Games › 설치된 CIA 폴더에 원본을 보관하며, 이 옵션을 켜면 설치 후 바로 삭제해 용량을 절약합니다. 암호화된 CIA는 설치할 수 없습니다.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("가져오기 및 설치")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.importAndInstall)
     }
 }
 
@@ -720,12 +799,12 @@ private struct AboutView: View {
             Section {
                 Link("Bifold 소스 코드", destination: URL(string: "https://github.com/Bifold-Emu/Bifold")!)
                 Link("Azahar 프로젝트", destination: URL(string: "https://github.com/azahar-emu/azahar")!)
-                NavigationLink("오픈소스 라이선스") { LicensesView() }
+                NavigationLink(L10n.Settings.licenses) { LicensesView() }
             } footer: {
                 Text("PIEMU는 Azahar 에뮬레이터 코어를 사용하는 Bifold 기반 파생 프로젝트이며 GNU GPL v3 이상 라이선스로 배포됩니다. 오픈소스 무료 홈브류 게임을 제외하고 PIEMU에는 상용 게임, 시스템 펌웨어 또는 암호화 키가 포함되어 있지 않습니다. 합법적으로 보유한 파일만 사용해 주세요.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("PIEMU 정보")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.about)
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
         }
@@ -802,7 +881,7 @@ private struct LicensesView: View {
                 Text("기본 탑재 홈브류 게임 라이선스는 설정 › 기본 탑재 홈브류 게임에서 확인할 수 있습니다.")
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("오픈소스 라이선스")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.licenses)
     }
 }
 
@@ -864,7 +943,7 @@ private struct BundledGamesView: View {
                 }
             }
         }
-        .tint(Theme.accent).themedList().navigationTitle("기본 탑재 홈브류 게임")
+        .tint(Theme.accent).themedList().navigationTitle(L10n.Library.bundledGames)
         .onAppear { hidden = BundledCatalog.hidden }
     }
 }

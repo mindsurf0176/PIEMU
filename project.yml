@@ -101,5 +101,6 @@ schemes:
         PIEMU: all
     run:
       config: Debug
+      storeKitConfiguration: App/Resources/PIEMU.storekit
     archive:
       config: Release

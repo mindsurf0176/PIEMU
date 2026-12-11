@@ -82,6 +82,7 @@
 "pro.cloudBackup" = "iCloud 세이브 백업";
 "pro.advancedGraphics" = "세부 그래픽 설정";
 "pro.cheats" = "치트 코드";
+"pro.customCovers" = "커스텀 게임 표지";
 
 "error.couldNotLaunch" = "게임을 실행할 수 없어요";
 "error.importFailed" = "게임을 가져올 수 없어요";

@@ -8,8 +8,8 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $selection) {
-                page(title: "PIEMU에 오신 것을 환영해요",
-                     summary: "iPhone과 iPad에서 게임 화면과 터치 화면을 함께 즐기세요.") {
+                page(title: L10n.Onboarding.welcome,
+                     summary: L10n.Onboarding.welcomeMessage) {
                     VStack(spacing: 0) {
                         RoundedRectangle(cornerRadius: Theme.tileRadius)
                             .fill(Theme.raised)
@@ -26,8 +26,8 @@ struct OnboardingView: View {
                 }
                 .tag(0)
 
-                page(title: "게임 파일 추가하기",
-                     summary: "파일 앱에서 ‘나의 iPhone’ 또는 ‘나의 iPad’의 PIEMU 폴더에 복사하거나, 보관함의 + 버튼을 눌러 가져오세요.") {
+                page(title: L10n.Onboarding.importTitle,
+                     summary: L10n.Onboarding.importMessage) {
                     Image(systemName: "folder.badge.plus")
                         .font(.largeTitle)
                         .accessibilityHidden(true)
@@ -40,8 +40,8 @@ struct OnboardingView: View {
                 }
                 .tag(1)
 
-                page(title: "내 방식으로 플레이",
-                     summary: "게임을 시작한 뒤 메뉴에서 빠른 저장과 화면 설정을 찾을 수 있어요.") {
+                page(title: L10n.Onboarding.controlsTitle,
+                     summary: L10n.Onboarding.controlsMessage) {
                     Image(systemName: "gamecontroller")
                         .font(.largeTitle)
                         .accessibilityHidden(true)
@@ -68,12 +68,20 @@ struct OnboardingView: View {
             .accessibilityLabel("3페이지 중 \(selection + 1)페이지")
             .padding(.vertical, 12)
 
-            Button(selection == 2 ? "시작하기" : "다음") {
+            Button(selection == 2 ? L10n.Onboarding.getStarted : L10n.Onboarding.next) {
                 if selection == 2 { onComplete() } else { selection += 1 }
             }
             .buttonStyle(PrimaryButtonStyle())
             .frame(maxWidth: 420)
-            .padding([.horizontal, .bottom], 24)
+            .padding(.horizontal, 24)
+            .padding(.bottom, selection < 2 ? 8 : 24)
+
+            if selection < 2 {
+                Button(L10n.Onboarding.skip, action: onComplete)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.bottom, 18)
+            }
         }
         .pageBackground()
     }
