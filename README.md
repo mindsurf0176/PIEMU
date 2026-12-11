@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/License-GPL%20v3%2B-18181B?style=flat-square&labelColor=09090B" alt="License: GPL v3+" /></a>
   <a href="#build"><img src="https://img.shields.io/badge/Platform-iOS%2016%2B%20%7C%20iPadOS%2016%2B-18181B?style=flat-square&labelColor=09090B" alt="Platform: iOS 16+ | iPadOS 16+" /></a>
   <a href="#supported-systems"><img src="https://img.shields.io/badge/Systems-3DS%20%C2%B7%20DS%20%C2%B7%20GBA%20%C2%B7%20GBC%20%C2%B7%20GB-18181B?style=flat-square&labelColor=09090B" alt="Systems: 3DS · DS · GBA · GBC · GB" /></a>
@@ -11,76 +15,74 @@
 </p>
 
 <p align="center">
-  <a href="#supported-systems">지원 기종</a> ·
-  <a href="#controllers">터치 컨트롤러</a> ·
-  <a href="#benchmarks">비-JIT 성능</a> ·
-  <a href="#architecture">아키텍처</a> ·
-  <a href="#build">빌드 방법</a> ·
-  <a href="https://mindsurf0176.github.io/PIEMU/support.html">지원</a> ·
-  <a href="https://mindsurf0176.github.io/PIEMU/privacy.html">개인정보 처리방침</a>
+  <a href="#supported-systems">Systems</a> ·
+  <a href="#controllers">Controllers</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#build">Build</a> ·
+  <a href="https://mindsurf0176.github.io/PIEMU/support.html">Support</a> ·
+  <a href="https://mindsurf0176.github.io/PIEMU/privacy.html">Privacy Policy</a>
 </p>
 
 ---
 
-**PIEMU**는 **3DS (`Azahar 2126.2`)**, **DS (`melonDS 1.0`)**, **GBA / GBC / GB (`mGBA 0.10.5`)** 3개 네이티브 코어를 [Bifold](https://github.com/Bifold-Emu/Bifold) 기반의 모노크롬 미니멀 SwiftUI 앱 하나로 통합한 **App Store 독립 배포(비-JIT)** 오픈소스 iOS/iPadOS 휴대용 에뮬레이터입니다.
-
-**PIEMU** is an open-source, all-in-one handheld emulator for iPhone and iPad combining **Azahar 2126.2 (3DS)**, **melonDS 1.0 (DS, built-in FreeBIOS)**, and **mGBA 0.10.5 (GBA / GBC / GB)** inside a monochrome OLED SwiftUI interface engineered for standalone App Store distribution without JIT.
+**PIEMU** is an open-source, all-in-one handheld emulator for iPhone and iPad that unifies **Azahar 2126.2 (3DS)**, **melonDS 1.0 (DS, built-in FreeBIOS)**, and **mGBA 0.10.5 (GBA / GBC / GB)** inside a pure-OLED monochrome SwiftUI app based on [Bifold](https://github.com/Bifold-Emu/Bifold). Engineered for standalone App Store distribution with zero JIT requirements.
 
 <a id="supported-systems"></a>
 
-## 지원 기종 · Supported Systems
+## Supported Systems
 
 | System | Core | License | BIOS | Formats | Highlights |
 |---|---|---|---|---|---|
-| **3DS** | [Azahar](https://github.com/azahar-emu/azahar) `2126.2` | `GPL-2.0+` / `GPL-3.0+` | Not required | `.3ds`, `.cci`, `.cxi`, `.cia`, `.3dsx` | DynCom 비-JIT 극한 최적화, Vulkan → Metal(`MoltenVK`), 로컬 Wi-Fi 멀티플레이 |
-| **Nintendo DS** | [melonDS](https://github.com/melonDS-emu/melonDS) `1.0` | `GPL-3.0-or-later` | **FreeBIOS built-in** | `.nds`, `.zip` | 별도 BIOS 없이 즉시 실행, 256×192 듀얼 스크린 터치, `59.8261 Hz` 페이싱 |
-| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | Not required | `.gba`, `.gbc`, `.gb`, `.zip` | 순수 C 코어 풀스피드, `59.7275 Hz` 페이싱, LCD 격자·선명/부드럽게 필터 |
+| **3DS** | [Azahar](https://github.com/azahar-emu/azahar) `2126.2` | `GPL-2.0+` / `GPL-3.0+` | Not required | `.3ds`, `.cci`, `.cxi`, `.cia`, `.3dsx` | Extreme non-JIT DynCom optimization, Vulkan → Metal (`MoltenVK`), local Wi-Fi multiplayer |
+| **Nintendo DS** | [melonDS](https://github.com/melonDS-emu/melonDS) `1.0` | `GPL-3.0-or-later` | **FreeBIOS built-in** | `.nds`, `.zip` | Zero-setup boot without external BIOS files, 256×192 dual-screen touch, native `59.8261 Hz` pacing |
+| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | Not required | `.gba`, `.gbc`, `.gb`, `.zip` | Pure-C full-speed core, native `59.7275 Hz` pacing, Sharp / LCD Grid / Smooth filters |
 
-> `.zip` 압축 ROM은 `+` 가져오기 및 파일 앱 "PIEMU로 열기" 시 자동 압축 해제됩니다.
+> `.zip` ROM archives are automatically extracted on import (`+` picker) and when opened from the iOS Files app.
 
 <a id="controllers"></a>
 
-## 인체공학 OLED 컨트롤러 · Ergonomic Controllers
+## Ergonomic OLED Controllers
 
 <p align="center">
   <img src="docs/images/controller-showcase.png" alt="PIEMU 3DS Portrait, GBA Portrait, and 3DS Asymmetric Landscape OLED Controllers" width="100%" />
 </p>
 
-- **순수 UIKit 멀티터치 오버레이**: 방향키와 페이스 버튼 동시 입력, 버튼 간 자연스러운 슬라이드, `12pt` 히트 여유와 정확한 영역 우선 판정으로 인접 버튼 오터치를 방지합니다.
-- **자체 제작 벡터 스킨 2종 (12개 레이아웃 무겹침 검증)**: `piemu-classic`(순수 OLED 블랙) 및 `piemu-minimal-flex`(반투명 플렉스)를 iPhone Edge-to-Edge, Standard, iPad 세로/가로에 맞춰 제공합니다.
-- **통일된 아이콘 유틸리티 바**: 3DS·DS·GBA/GBC/GB 전 기종에서 **퀵세이브 · 퀵로드**를 나란히 배치하고 저장(↓)·불러오기(↑)·배속(▶▶)·메뉴(≡) 벡터 아이콘으로 통일했습니다.
-- **물리 게임패드 풀지원**: MFi, Xbox, PlayStation, Nintendo Switch Pro/Joy-Con 연결 시 가상 컨트롤러 자동 숨김(풀스크린 전환) 및 핫키(`R2` 배속, `L2` 퀵세이브, `L2+R2`/`Home` 메뉴)를 지원합니다.
+- **Native UIKit Multi-Touch Engine**: Simultaneous D-Pad + face-button presses, fluid thumb-slide input across face buttons, forgiving `12pt` hit slack, and exact-frame-first hit resolution so adjacent pills never misfire.
+- **2 Custom Vector Skins (12 Zero-Overlap Layouts)**: `piemu-classic` (pure OLED black) and `piemu-minimal-flex` (translucent overlay) tailored for iPhone Edge-to-Edge, iPhone Standard, and iPad in both portrait and landscape.
+- **Unified Icon Utility Bar**: Quick Save and Quick Load sit side-by-side across all 5 systems alongside Fast-Forward and Menu using matching crisp vector icons (`↓` `↑` `▶▶` `≡`).
+- **Full Hardware Gamepad Support**: MFi, Xbox, PlayStation, and Nintendo Switch controllers with automatic full-screen virtual control hiding and hardware hotkeys (`R2` Fast-Forward, `L2` Quick Save, `L2+R2` / `Home` Menu).
 
-## 주요 기능 · Highlights
+## Highlights
 
-- **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약 / 균형 / 고성능 / 최고 화질 / 사용자 지정 5종 프리셋과 발열(`ProcessInfo.thermalState`)·메모리 압박 시 세션 한정 해상도 자동 조정.
-- **자동 이어하기 & 10슬롯 세이브스테이트**: 앱 전환·일시정지 시 자동 저장(슬롯 0), 하단 원터치 퀵세이브/퀵로드, 스크린샷 썸네일이 포함된 10개 슬롯 관리.
-- **무료 ZIP / iCloud Drive 세이브 백업**: 3DS·DS·GBA/GBC/GB 전체 배터리 세이브(`saves/`)와 세이브스테이트를 표준 ZIP으로 백업·복원합니다.
-- **모노크롬 보관함 & 편의 기능**: 기종 필터, 즐겨찾기, 정렬, 커스텀 표지, GBA/GBC/GB 카트리지 모노그램 자동 표지, Gateway 치트 실시간 반영(`az_reload_cheats`), 한국어·영어(`ko`/`en`) 현지화.
-- **광고 없음 · 추적 없음 · 구독 없음**: 모든 플레이·저장·백업·기본 스킨은 무료이며, 선택형 1회 구매 `PIEMU Pro` (`com.minseo.piemu.pro`, StoreKit 2)로 커스텀 스킨·고급 그래픽·치트·커스텀 표지를 영구 해제할 수 있습니다.
+- **Non-JIT Performance Presets & Auto-Protection**: 5 presets (`Battery Saver`, `Balanced`, `Performance`, `Quality`, `Custom`) with automatic session-only resolution throttling under thermal (`ProcessInfo.thermalState`) or memory pressure.
+- **Auto-Resume & 10-Slot Save States**: Automatic slot-0 state saving on pause or backgrounding, one-tap bottom Quick Save / Quick Load with toast confirmation, and 10 thumbnail-backed save slots.
+- **Free ZIP & iCloud Drive Save Backups**: Standard ZIP export/import and iCloud Drive backup covering 3DS, DS, and GBA/GBC/GB battery saves (`saves/`) and save states.
+- **Monochrome Editorial Library**: System filter pills, favorites, sorting, custom cover art, Braun/Analogue-inspired cartridge monogram covers for GBA/GBC/GB, live Gateway cheat reloading (`az_reload_cheats`), and English / Korean (`en` / `ko`) localization.
+- **No Ads · No Tracking · No Subscriptions**: Playing, saving, backups, and default skins are completely free. Optional one-time `PIEMU Pro` (`com.minseo.piemu.pro`, StoreKit 2) permanently unlocks custom skins, advanced graphics, cheats, and custom cover art.
 
 <a id="benchmarks"></a>
 
-## 비-JIT 인터프리터 성능 · Non-JIT Performance
+## Non-JIT Interpreter Performance
 
 <p align="center">
   <img src="docs/images/benchmark-chart.png" alt="PIEMU vs Bifold Non-JIT DynCom Interpreter Benchmark Chart" width="100%" />
 </p>
 
-Apple Silicon arm64 헤드리스 호스트(`azios_test`, 소프트웨어 렌더러, `AZ_TEST_UNLIMITED=1`, 비-JIT 인터프리터)에서 기존 Bifold 베이스라인 대비 실측한 결과입니다. `alu.elf`는 `specialized == generic == loop == JIT` 비트 일치를 검증했습니다.
+Measured on an Apple Silicon arm64 headless host (`azios_test`, software renderer, `AZ_TEST_UNLIMITED=1`, non-JIT interpreter) against the upstream Bifold baseline. `alu.elf` was verified bit-exact (`specialized == generic == loop == JIT`).
 
-| 벤치마크 | Bifold Baseline | PIEMU (`24d066b`) | 향상폭 |
+| Benchmark | Bifold Baseline | PIEMU (`24d066b`) | Gain |
 |---|---:|---:|---:|
-| `spin.elf` | 평균 `507.2` / 최고 `547.6` FPS | **평균 `850.0` / 최고 `877.1` FPS** | **+67.6% / +60.2%** |
-| `alu.elf` (t=1~4s) | 평균 `436.2` / 최고 `446.7` FPS | **평균 `710.6` / 최고 `712.8` FPS** | **+62.9% / +59.6%** |
-| `StarCruiser7.3dsx` (3D) | 평균 `300.5` / 최고 `323.7` FPS | **평균 `454.7` / 최고 `512.3` FPS** | **+51.3% / +58.3%** |
-| `Anarch.3dsx` (3D FPS) | 평균 `318.0` / 최고 `341.7` FPS | **평균 `469.2` / 최고 `479.9` FPS** | **+47.5% / +40.4%** |
+| `spin.elf` | `507.2` avg / `547.6` peak FPS | **`850.0` avg / `877.1` peak FPS** | **+67.6% / +60.2%** |
+| `alu.elf` (t=1–4s) | `436.2` avg / `446.7` peak FPS | **`710.6` avg / `712.8` peak FPS** | **+62.9% / +59.6%** |
+| `StarCruiser7.3dsx` (3D) | `300.5` avg / `323.7` peak FPS | **`454.7` avg / `512.3` peak FPS** | **+51.3% / +58.3%** |
+| `Anarch.3dsx` (3D FPS) | `318.0` avg / `341.7` peak FPS | **`469.2` avg / `479.9` peak FPS** | **+47.5% / +40.4%** |
 
-> 참고: 위 수치는 macOS arm64 호스트 측정치이며, iPhone/iPad 실기기 성능은 기기 세대·발열 상태·Vulkan 셰이더 컴파일에 따라 달라집니다.
+> Note: Figures above are macOS arm64 host measurements. Real iPhone/iPad frame rates vary by device generation, thermal state, and Vulkan shader compilation.
 
 <a id="architecture"></a>
 
-## 아키텍처 · Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -90,58 +92,58 @@ flowchart LR
     Router -->|"GBA / GBC / GB"| MGBA["MGBACore (C)\nmGBA 0.10.5 · MPL-2.0"]
 
     AZ --> MVK["MoltenVK → Metal"]
-    NDS --> AUD["AVAudioEngine\nLock-Free Stereo Ring"]
+    NDS --> AUD["AVAudioEngine\nStereo Frame Ring"]
     MGBA --> AUD
     UI --> IO["UIKit Multi-Touch · GameController\nZIP / iCloud Backup · StoreKit 2"]
 ```
 
-## 디렉터리 구조 · Repository Layout
+## Repository Layout
 
 ```text
-App/          SwiftUI 앱 (보관함, 3DS·DS·GBA 에뮬레이션, 자체 벡터 스킨, 설정, StoreKit 2, 다국어, 라이선스)
-Core/         AzaharCore C/C++ 브리지 (세션, 입력, 치트, 멀티플레이, App Store 비-JIT 가드)
+App/          SwiftUI app (Library, 3DS/DS/GBA emulation, vector skins, Settings, StoreKit 2, L10n, Licenses)
+Core/         AzaharCore C/C++ bridge (session, input, cheats, multiplayer, App Store non-JIT guards)
 Cores/
-  melonDS/    melonDS 1.0 iOS arm64 정적 코어 C/C++ 브리지 및 모듈맵
-  mGBA/       mGBA 0.10.5 iOS arm64 정적 코어 C 브리지 및 모듈맵
-patches/      Azahar 2126.2 / dynarmic / oaknut 패치 (0001~0003)
-scripts/      bootstrap.sh, build-core-ios.sh, build-melonds-ios.sh, build-mgba-ios.sh, 스킨/에셋 생성기
-docs/         GitHub Pages 랜딩, 개인정보 처리방침, 지원 페이지, App Store 메타데이터 및 제출 체크리스트
-Server/       선택형 자가 호스팅 멀티플레이 로비·룸 서버 (Docker Compose)
-project.yml   XcodeGen 프로젝트 명세
+  melonDS/    melonDS 1.0 iOS arm64 static core C/C++ bridge & modulemap
+  mGBA/       mGBA 0.10.5 iOS arm64 static core C bridge & modulemap
+patches/      Azahar 2126.2 / dynarmic / oaknut patches (0001–0003)
+scripts/      bootstrap.sh, build-core-ios.sh, build-melonds-ios.sh, build-mgba-ios.sh, skin/asset generators
+docs/         GitHub Pages site (EN & KO), Privacy Policy, Support, App Store metadata & checklist
+Server/       Optional self-hosted multiplayer lobby & room server (Docker Compose)
+project.yml   XcodeGen project specification
 ```
 
 <a id="build"></a>
 
-## 빌드 방법 · Build Instructions (macOS)
+## Build Instructions (macOS)
 
-요구 사항: Xcode 16+ (iOS 16+ SDK), `brew install cmake ninja xcodegen`
+Requirements: Xcode 16+ (iOS 16+ SDK), `brew install cmake ninja xcodegen`
 
 ```bash
-# 1. Azahar 2126.2 소스 및 서브모듈을 받아 패치(0001~0003) 적용
+# 1. Fetch Azahar 2126.2 sources & submodules and apply patches (0001–0003)
 ./scripts/bootstrap.sh
 
-# 2. App Store용 비-JIT 3DS 코어 빌드 (ThinLTO, arm64, libAzaharCore.a + MoltenVK)
+# 2. Build standalone non-JIT 3DS core (ThinLTO, arm64, libAzaharCore.a + MoltenVK)
 ./scripts/build-core-ios.sh --flavor appstore
 
-# 3. Nintendo DS (melonDS 1.0) 및 GBA/GBC/GB (mGBA 0.10.5) iOS arm64 정적 코어 빌드
+# 3. Build Nintendo DS (melonDS 1.0) and GBA/GBC/GB (mGBA 0.10.5) iOS arm64 static cores
 ./scripts/build-melonds-ios.sh
 ./scripts/build-mgba-ios.sh
 
-# 4. Xcode 프로젝트 생성 및 열기
+# 4. Generate and open the Xcode project
 xcodegen generate
 open PIEMU.xcodeproj
 ```
 
-- Xcode에서 본인의 Development Team과 Bundle ID를 설정한 뒤 실기기(iPhone/iPad)에 빌드할 수 있습니다.
-- 인터프리터 핸들러를 수정한 경우 아래 명령으로 tail-call 코드를 재생성합니다:
+- Select your own Development Team and Bundle Identifier in Xcode to build and deploy to an iPhone or iPad.
+- If you modify DynCom interpreter handlers, regenerate the tail-call dispatch code:
   ```bash
   python3 scripts/tools/gen_dyncom_tailcall.py external/azahar/src/core/arm external/azahar/src/core/arm/dyncom/arm_dyncom_interpreter_tc.inc
   ```
 
 ---
 
-## 법적 고지 및 라이선스 · Legal & License
+## Legal & License
 
-- **게임·펌웨어·키 미포함**: 기본 탑재 게임, 상용 게임, 시스템 펌웨어, 암호화 키(`ENABLE_BUILTIN_KEYBLOB=OFF`)는 일절 포함하지 않습니다. 사용자가 합법적으로 보유한 복호화 파일만 사용해야 합니다.
-- **GNU GPL v3.0 or later**: PIEMU는 [Bifold](https://github.com/Bifold-Emu/Bifold), [Azahar](https://github.com/azahar-emu/azahar) 2126.2, [melonDS](https://github.com/melonDS-emu/melonDS) 1.0, [mGBA](https://github.com/mgba-emu/mgba) 0.10.5(`MPL-2.0`)를 기반으로 **GNU General Public License v3.0 이상**으로 배포됩니다. 본 저장소는 패치(`patches/`), 빌드 스크립트(`scripts/`), 앱 및 코어 브리지 소스(`App/`, `Core/`, `Cores/`)를 포함해 대응 소스(Corresponding Source)를 제공합니다.
-- 제3자 구성 요소 및 라이선스 전문은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)와 `App/Licenses/texts/`에서 확인할 수 있습니다.
+- **No Games, Firmware, or Keys Included**: PIEMU does not bundle any games, system firmware, or encryption keys (`ENABLE_BUILTIN_KEYBLOB=OFF`). Use only decrypted files that you legally own.
+- **GNU GPL v3.0 or later**: PIEMU is derived from [Bifold](https://github.com/Bifold-Emu/Bifold), [Azahar](https://github.com/azahar-emu/azahar) 2126.2, [melonDS](https://github.com/melonDS-emu/melonDS) 1.0, and [mGBA](https://github.com/mgba-emu/mgba) 0.10.5 (`MPL-2.0`), and is distributed under the **GNU General Public License v3.0 or later** ([LICENSE.txt](LICENSE.txt)). This repository provides the full Corresponding Source including patches (`patches/`), build scripts (`scripts/`), and app/core sources (`App/`, `Core/`, `Cores/`).
+- Full third-party notices and license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and `App/Licenses/texts/`.

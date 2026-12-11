@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,7 +26,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
       background: var(--bg);
       color: var(--fg);
       line-height: 1.65;
@@ -50,9 +50,15 @@
       flex-wrap: wrap;
     }
     .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 1.15rem; text-decoration: none; color: var(--fg); }
-    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; }
     .nav-links a { color: var(--dim); text-decoration: none; }
     .nav-links a:hover { color: var(--fg); }
+    .lang-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
     section { margin-top: 44px; }
     .eyebrow {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -115,6 +121,7 @@
         <a href="./support.html">Support</a>
         <a href="./privacy.html">Privacy</a>
         <a href="https://github.com/mindsurf0176/PIEMU">GitHub</a>
+        <a class="lang-pill" href="./ko/">한국어</a>
       </div>
     </nav>
 
@@ -123,41 +130,41 @@
     <section>
       <div class="grid">
         <a class="card" href="https://github.com/mindsurf0176/PIEMU">
-          <strong>GitHub 소스 코드 (GPL-3.0)</strong>
-          <span>3DS·DS·GBA 코어 패치, 빌드 스크립트, 릴리스 v1.0.0 대응 소스</span>
+          <strong>GitHub Source (GPL-3.0)</strong>
+          <span>3DS, DS, and GBA core patches, build scripts, and v1.0.0 Corresponding Source</span>
         </a>
         <a class="card" href="./support.html">
-          <strong>지원 및 문의 · Support</strong>
-          <span>게임(.zip 포함) 가져오기, 게임패드, 세이브 백업, Pro 복원 FAQ</span>
+          <strong>Support &amp; FAQ</strong>
+          <span>Importing games (.zip included), controllers, save backups, and Pro restore</span>
         </a>
         <a class="card" href="./privacy.html">
-          <strong>개인정보 처리방침 · Privacy Policy</strong>
-          <span>광고·추적 없음, 100% 기기 내 저장 및 권한 안내</span>
+          <strong>Privacy Policy</strong>
+          <span>Zero ads, zero tracking, 100% on-device storage and permissions</span>
         </a>
       </div>
     </section>
 
     <section>
       <div class="eyebrow">Ergonomic Multi-Touch</div>
-      <h2>순수 OLED 블랙 · 엄지 중심 컨트롤러</h2>
-      <p class="lead">UIKit 멀티터치 오버레이, 12종 무겹침 벡터 스킨, 나란히 배치된 퀵세이브·퀵로드·배속 아이콘 유틸리티 바를 제공합니다.</p>
+      <h2>Pure OLED Black. Tuned for Thumbs.</h2>
+      <p class="lead">Native UIKit multi-touch controls, 12 zero-overlap vector skin layouts, and a unified icon utility bar placing Quick Save and Quick Load side-by-side.</p>
       <img class="showcase-img" src="./images/controller-showcase.png" alt="PIEMU OLED Controller Showcase" loading="lazy" />
     </section>
 
     <section>
       <div class="eyebrow">Non-JIT DynCom Performance</div>
-      <h2>App Store 비-JIT 극한 최적화</h2>
-      <p class="lead">Apple Silicon arm64 헤드리스 호스트 측정 기준, 기존 베이스라인 대비 비-JIT 인터프리터 처리량을 최대 +67.6% 끌어올렸습니다.</p>
+      <h2>Engineered for Standalone iOS</h2>
+      <p class="lead">Up to +67.6% non-JIT interpreter throughput over the upstream Bifold baseline on Apple Silicon arm64 headless host benchmarks.</p>
       <img class="showcase-img" src="./images/benchmark-chart.png" alt="PIEMU Non-JIT Interpreter Benchmark Chart" loading="lazy" />
     </section>
 
     <div class="legal">
-      PIEMU는 <a href="https://github.com/azahar-emu/azahar">Azahar</a> 2126.2(3DS), <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> 1.0(DS), <a href="https://github.com/mgba-emu/mgba">mGBA</a> 0.10.5(GBA/GBC/GB) 및 <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a>를 기반으로 GNU GPL v3.0 이상 라이선스로 배포됩니다. 게임 파일, 시스템 펌웨어 또는 암호화 키를 일절 포함하지 않습니다.
+      PIEMU is built on <a href="https://github.com/azahar-emu/azahar">Azahar</a> 2126.2 (3DS), <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> 1.0 (DS), <a href="https://github.com/mgba-emu/mgba">mGBA</a> 0.10.5 (GBA/GBC/GB), and <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a>, and distributed under the GNU GPL v3.0 or later. No games, system firmware, or encryption keys are included.
     </div>
 
     <footer>
       <span>PIEMU · Open-Source Handheld Emulator for iOS &amp; iPadOS</span>
-      <span>문의 · Contact: <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a></span>
+      <span>Contact: <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a></span>
     </footer>
   </main>
 </body>
