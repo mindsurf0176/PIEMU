@@ -447,10 +447,18 @@ private final class HandheldMultiTouchUIView: UIView {
         var frame: CGRect = .zero
         let shape = CAShapeLayer()
         let text = CATextLayer()
+        let icon = CAShapeLayer()
         let activeArms = CAShapeLayer()
         let dpadMarks = CAShapeLayer()
         var pressed = false
         var dpadKeys: HandheldKey = []
+
+        var usesIcon: Bool {
+            switch kind {
+            case .quickSave, .quickLoad, .fastForward, .menu: return true
+            default: return false
+            }
+        }
 
         init(kind: ControlKind, label: String, isRound: Bool = false) {
             self.kind = kind; self.label = label; self.isRound = isRound
@@ -459,6 +467,10 @@ private final class HandheldMultiTouchUIView: UIView {
             text.contentsScale = UIScreen.main.scale
             text.string = label
             text.font = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+            icon.lineWidth = 1.75
+            icon.lineCap = .round
+            icon.lineJoin = .round
+            icon.fillColor = UIColor.clear.cgColor
             dpadMarks.strokeColor = UIColor(white: 1, alpha: 0.36).cgColor
             dpadMarks.fillColor = UIColor.clear.cgColor
             dpadMarks.lineWidth = 1.6
@@ -475,9 +487,19 @@ private final class HandheldMultiTouchUIView: UIView {
                 dpadMarks.frame = frame
                 dpadMarks.path = Self.chevronsPath(in: bounds)
                 text.isHidden = true
+                icon.isHidden = true
+            } else if usesIcon {
+                let radius = min(bounds.height / 2, 13)
+                shape.path = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
+                text.isHidden = true
+                icon.isHidden = false
+                icon.frame = frame
+                icon.path = Self.iconPath(for: kind, in: bounds)
             } else {
                 let radius = isRound ? min(bounds.width, bounds.height) / 2 : min(bounds.height / 2, 13)
                 shape.path = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
+                text.isHidden = false
+                icon.isHidden = true
                 let fontSize: CGFloat = label.count == 1 ? 18 : (label.count <= 2 ? 11 : 9.5)
                 text.fontSize = fontSize
                 text.font = UIFont.monospacedSystemFont(ofSize: fontSize, weight: .semibold)
@@ -497,11 +519,69 @@ private final class HandheldMultiTouchUIView: UIView {
                 activeArms.path = Self.armsPath(dpadKeys, in: CGRect(origin: .zero, size: frame.size))
             } else {
                 let lit = pressed || activeHighlight
+                let fg = (lit ? UIColor(hex: 0x09090B) : UIColor(hex: 0xECECF0)).cgColor
                 shape.fillColor = (lit ? UIColor(hex: 0xF5F5F7, alpha: 0.95) : UIColor(hex: 0x1A1A20, alpha: 0.88)).cgColor
                 shape.strokeColor = UIColor(white: 1, alpha: lit ? 0.58 : 0.18).cgColor
-                text.foregroundColor = (lit ? UIColor(hex: 0x09090B) : UIColor(hex: 0xECECF0)).cgColor
+                text.foregroundColor = fg
+                if kind == .fastForward {
+                    icon.fillColor = fg
+                    icon.strokeColor = fg
+                    icon.lineWidth = 1.1
+                } else {
+                    icon.fillColor = UIColor.clear.cgColor
+                    icon.strokeColor = fg
+                    icon.lineWidth = 1.75
+                }
             }
             CATransaction.commit()
+        }
+
+        static func iconPath(for kind: ControlKind, in r: CGRect) -> CGPath {
+            let cx = r.midX, cy = r.midY
+            let p = CGMutablePath()
+            switch kind {
+            case .quickSave:
+                // Down arrow into tray (Save)
+                p.move(to: CGPoint(x: cx, y: cy - 6.5))
+                p.addLine(to: CGPoint(x: cx, y: cy + 2.0))
+                p.move(to: CGPoint(x: cx - 3.5, y: cy - 1.3))
+                p.addLine(to: CGPoint(x: cx, y: cy + 2.2))
+                p.addLine(to: CGPoint(x: cx + 3.5, y: cy - 1.3))
+                p.move(to: CGPoint(x: cx - 6.0, y: cy + 2.8))
+                p.addLine(to: CGPoint(x: cx - 6.0, y: cy + 6.3))
+                p.addLine(to: CGPoint(x: cx + 6.0, y: cy + 6.3))
+                p.addLine(to: CGPoint(x: cx + 6.0, y: cy + 2.8))
+            case .quickLoad:
+                // Up arrow out of tray (Load)
+                p.move(to: CGPoint(x: cx, y: cy + 2.2))
+                p.addLine(to: CGPoint(x: cx, y: cy - 6.3))
+                p.move(to: CGPoint(x: cx - 3.5, y: cy - 2.8))
+                p.addLine(to: CGPoint(x: cx, y: cy - 6.3))
+                p.addLine(to: CGPoint(x: cx + 3.5, y: cy - 2.8))
+                p.move(to: CGPoint(x: cx - 6.0, y: cy + 2.8))
+                p.addLine(to: CGPoint(x: cx - 6.0, y: cy + 6.3))
+                p.addLine(to: CGPoint(x: cx + 6.0, y: cy + 6.3))
+                p.addLine(to: CGPoint(x: cx + 6.0, y: cy + 2.8))
+            case .fastForward:
+                // Double play triangles (Fast-Forward)
+                p.move(to: CGPoint(x: cx - 7.5, y: cy - 4.8))
+                p.addLine(to: CGPoint(x: cx - 0.5, y: cy))
+                p.addLine(to: CGPoint(x: cx - 7.5, y: cy + 4.8))
+                p.closeSubpath()
+                p.move(to: CGPoint(x: cx + 0.5, y: cy - 4.8))
+                p.addLine(to: CGPoint(x: cx + 7.5, y: cy))
+                p.addLine(to: CGPoint(x: cx + 0.5, y: cy + 4.8))
+                p.closeSubpath()
+            case .menu:
+                // Crisp 3-bar menu icon
+                for dy: CGFloat in [-4.0, 0.0, 4.0] {
+                    p.move(to: CGPoint(x: cx - 6.5, y: cy + dy))
+                    p.addLine(to: CGPoint(x: cx + 6.5, y: cy + dy))
+                }
+            default:
+                break
+            }
+            return p
         }
 
         static func chevronsPath(in r: CGRect) -> CGPath {
@@ -570,7 +650,6 @@ private final class HandheldMultiTouchUIView: UIView {
     var isFastForward = false {
         didSet {
             if let ff = controls.first(where: { $0.kind == .fastForward }) {
-                ff.label = isFastForward ? "2×" : "FF"
                 ff.refresh(activeHighlight: isFastForward)
             }
         }
@@ -615,10 +694,10 @@ private final class HandheldMultiTouchUIView: UIView {
             controls.append(Control(kind: .key(.r), label: "R"))
         }
         controls.append(Control(kind: .key(.select), label: "SELECT"))
-        controls.append(Control(kind: .quickSave, label: "QS"))
-        controls.append(Control(kind: .menu, label: "MENU"))
-        controls.append(Control(kind: .quickLoad, label: "QL"))
-        controls.append(Control(kind: .fastForward, label: "FF"))
+        controls.append(Control(kind: .quickSave, label: ""))
+        controls.append(Control(kind: .quickLoad, label: ""))
+        controls.append(Control(kind: .fastForward, label: ""))
+        controls.append(Control(kind: .menu, label: ""))
         controls.append(Control(kind: .key(.start), label: "START"))
 
         for c in controls {
@@ -628,6 +707,9 @@ private final class HandheldMultiTouchUIView: UIView {
                 layer.addSublayer(c.dpadMarks)
             }
             layer.addSublayer(c.text)
+            if c.usesIcon {
+                layer.addSublayer(c.icon)
+            }
         }
     }
 
@@ -641,10 +723,13 @@ private final class HandheldMultiTouchUIView: UIView {
             if let c = controls.first(where: { $0.kind == kind }) {
                 c.frame = rect.integral
                 c.layout()
+                if c.kind == .fastForward && isFastForward {
+                    c.refresh(activeHighlight: true)
+                }
             }
         }
 
-        let utilKinds: [ControlKind] = [.key(.select), .quickSave, .menu, .quickLoad, .fastForward, .key(.start)]
+        let utilKinds: [ControlKind] = [.key(.select), .quickSave, .quickLoad, .fastForward, .menu, .key(.start)]
 
         if landscape {
             // Ergonomic horizontal layout: controls sit in the natural lower-half thumb arc (~62% down),
@@ -747,8 +832,8 @@ private final class HandheldMultiTouchUIView: UIView {
                 place(.key(.select), CGRect(x: bounds.midX - ssGap / 2 - ssW, y: startSelectY, width: ssW, height: ssH))
                 place(.key(.start), CGRect(x: bounds.midX + ssGap / 2, y: startSelectY, width: ssW, height: ssH))
 
-                // Clean 4-pill utility strip at the bottom (QS · MENU · QL · FF)
-                let singleUtils: [ControlKind] = [.quickSave, .menu, .quickLoad, .fastForward]
+                // Clean 4-pill icon utility strip at the bottom (Save · Load · Fast-Forward · Menu)
+                let singleUtils: [ControlKind] = [.quickSave, .quickLoad, .fastForward, .menu]
                 let gap: CGFloat = 10
                 let uw: CGFloat = 64, uh: CGFloat = 31
                 let total = uw * CGFloat(singleUtils.count) + gap * CGFloat(singleUtils.count - 1)
@@ -761,10 +846,21 @@ private final class HandheldMultiTouchUIView: UIView {
     }
 
     private func hitControlIndex(at point: CGPoint, slack: CGFloat = 12) -> Int? {
-        for (i, c) in controls.enumerated() where c.frame.insetBy(dx: -slack, dy: -slack).contains(point) {
+        for (i, c) in controls.enumerated() where c.frame.contains(point) {
             return i
         }
-        return nil
+        var bestIdx: Int?
+        var bestDist = CGFloat.greatestFiniteMagnitude
+        for (i, c) in controls.enumerated() where c.frame.insetBy(dx: -slack, dy: -slack).contains(point) {
+            let clampedX = min(max(point.x, c.frame.minX), c.frame.maxX)
+            let clampedY = min(max(point.y, c.frame.minY), c.frame.maxY)
+            let d = hypot(point.x - clampedX, point.y - clampedY)
+            if d < bestDist {
+                bestDist = d
+                bestIdx = i
+            }
+        }
+        return bestIdx
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {

@@ -114,14 +114,14 @@ CONTROL_LABELS = {
 }
 FACE_NAMES = ("a", "b", "x", "y")
 SHOULDER_NAMES = ("l", "r", "zl", "zr")
-SHORTCUT_NAMES = ("select", "quickload", "menu", "quicksave", "fastforward", "start")
+SHORTCUT_NAMES = ("select", "quicksave", "quickload", "fastforward", "menu", "start")
 ACTION_ICONS = {
     "menu": [[(20, 10.5), (32, 10.5)], [(20, 14), (32, 14)], [(20, 17.5), (32, 17.5)]],
     "quicksave": [[(26, 7.5), (26, 16)], [(22.8, 12.8), (26, 16), (29.2, 12.8)],
                   [(20.5, 17), (20.5, 20.5), (31.5, 20.5), (31.5, 17)]],
     "quickload": [[(26, 16.5), (26, 8)], [(22.8, 11.2), (26, 8), (29.2, 11.2)],
                   [(20.5, 17), (20.5, 20.5), (31.5, 20.5), (31.5, 17)]],
-    "fastforward": [[(19.5, 9.5), (25.5, 14), (19.5, 18.5)], [(26.5, 9.5), (32.5, 14), (26.5, 18.5)]],
+    "fastforward": [[(18.5, 9.2), (25.5, 14), (18.5, 18.8)], [(26.5, 9.2), (33.5, 14), (26.5, 18.8)]],
 }
 
 
@@ -164,8 +164,11 @@ def draw_controls(folder, flex):
             d.pdf.setFillColor(HexColor(LABEL_WHITE if face else LABEL_MUTED), alpha=0.94 if face else 0.88)
             d.pdf.drawCentredString(width / 2, height / 2 - size * 0.35, label)
         else:
+            filled = name == "fastforward"
             for points in ACTION_ICONS[name]:
-                d.line(points, LABEL_WHITE, 1.55, alpha=0.90)
+                d.line(points, LABEL_WHITE, 1.1 if filled else 1.55,
+                       close=filled, fill=filled, alpha=0.92,
+                       stroke_color=LABEL_WHITE if filled else None)
         d.save()
 
     # Precision flat minimal D-Pad
