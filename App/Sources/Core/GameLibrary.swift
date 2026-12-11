@@ -16,10 +16,7 @@ struct Game: Identifiable, Hashable {
     var updateVersion: UInt16?
     /// Installed add-on content (0004008C…) for this game.
     var hasDLC = false
-    /// Set for the free games that ship inside the app (see BundledCatalog).
-    var bundled: BundledGame?
 
-    var isBundled: Bool { bundled != nil }
     /// Azahar's .3dsx loader reports no title ID, so all homebrew has ID 0. Play history and
     /// pictures are keyed by file name for those, or every homebrew game would share one entry.
     var historyKey: String {
@@ -120,7 +117,6 @@ final class GameLibrary: ObservableObject {
         let canInstall = !az_is_running()
         let deleteAfterInstall = AppSettings.shared.deleteCIAAfterInstall
         let known = Dictionary(games.map { ($0.uniqueID, $0.title) }, uniquingKeysWith: { a, _ in a })
-        let hiddenBundled = BundledCatalog.hidden
         Task.detached(priority: .userInitiated) {
             let report = await GameLibrary.autoImport(canInstall: canInstall, deleteAfterInstall: deleteAfterInstall,
                                                       knownTitles: known)
@@ -157,13 +153,6 @@ final class GameLibrary: ObservableObject {
                     found[i].updateVersion = a.update
                     found[i].hasDLC = a.dlc
                 }
-            }
-            // Free games inside the app bundle, unless the player removed them from the library.
-            for b in BundledCatalog.all where !hiddenBundled.contains(b.file) {
-                guard let url = BundledCatalog.url(of: b), var g = GameLibrary.loadInfo(url, installed: false) else { continue }
-                g = Game(url: g.url, title: b.title, publisher: b.author, titleID: g.titleID, fileType: g.fileType,
-                         encrypted: false, icon: g.icon, isInstalledTitle: false, bundled: b)
-                found.append(g)
             }
             found.sort { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
             let result = found
@@ -445,19 +434,7 @@ final class GameLibrary: ObservableObject {
 
     func delete(_ game: Game) {
         guard !game.isInstalledTitle else { return }
-        if let b = game.bundled {
-            // Part of the signed app: hide it instead (Settings can show it again).
-            BundledCatalog.setHidden(BundledCatalog.hidden.union([b.file]))
-            games.removeAll { $0.url == game.url }
-            post("보관함에서 \(game.title)을(를) 숨겼습니다. 설정 › 기본 탑재 홈브류 게임에서 다시 표시할 수 있습니다.")
-        } else {
-            try? FileManager.default.removeItem(at: game.url)
-        }
-        refresh()
-    }
-
-    func restoreBundledGames() {
-        BundledCatalog.setHidden([])
+        try? FileManager.default.removeItem(at: game.url)
         refresh()
     }
 

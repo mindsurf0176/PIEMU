@@ -46,14 +46,12 @@ enum AutoTest {
         log("autoboot requested: \(file); jit=\(JITHelper.statusText)")
         Task { @MainActor in
             for _ in 0..<60 {
-                // "bundled:<file>" picks the copy inside the app over one in Documents/Games.
-                let wantBundled = file.hasPrefix("bundled:")
-                let name = wantBundled ? String(file.dropFirst("bundled:".count)) : file
+                let name = file.hasPrefix("bundled:") ? String(file.dropFirst("bundled:".count)) : file
                 if let g = library.games.first(where: {
-                    $0.isBundled == wantBundled && ($0.url.lastPathComponent == name || $0.titleIDString == name.uppercased())
+                    $0.url.lastPathComponent == name || $0.titleIDString == name.uppercased()
                 }) {
                     for x in library.games {
-                        log("library: \(x.title) [\(x.titleIDString)] installed=\(x.isInstalledTitle) bundled=\(x.isBundled) update=\(x.updateVersion.map { Game.versionString($0) } ?? "-") dlc=\(x.hasDLC)")
+                        log("library: \(x.title) [\(x.titleIDString)] installed=\(x.isInstalledTitle) update=\(x.updateVersion.map { Game.versionString($0) } ?? "-") dlc=\(x.hasDLC)")
                     }
                     log("boot path: \(g.url.path)")
                     if let m = library.notice { log("import notice: \(m.replacingOccurrences(of: "\n", with: " | "))") }

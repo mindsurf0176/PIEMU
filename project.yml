@@ -31,9 +31,6 @@ targets:
       - path: App/Skins
         type: folder
       - path: App/Config/PrivacyInfo.xcprivacy
-      # Free homebrew games shipped with the app, kept as a folder (Bundled/ in the app bundle).
-      - path: App/Bundled
-        type: folder
       # Open-source notices for PIEMU, Bifold, Azahar and bundled libraries.
       - path: App/Licenses
         type: folder

@@ -1,8 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// PIEMU 2.0 Spatial Handheld tokens: obsidian/alabaster canvas with subtle top light,
-/// hairline glass surfaces, electric cobalt action accent, and warm amber hardware LED.
+/// PIEMU minimal design tokens: calm neutral surfaces, crisp hierarchy, zero decorative clutter.
 enum Theme {
     private static func dynamic(_ light: UInt32, _ dark: UInt32,
                                 lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
@@ -13,35 +12,27 @@ enum Theme {
         })
     }
 
-    static let background = dynamic(0xF3F5F9, 0x090B10)
-    static let surface = dynamic(0xFFFFFF, 0x131720)
-    static let surfaceElevated = dynamic(0xFFFFFF, 0x191F2C)
-    static let raised = dynamic(0xE9EDF5, 0x1E2534)
-    static let separator = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.09)
-    static let hairline = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.07, darkAlpha: 0.10)
-    static let specular = dynamic(0xFFFFFF, 0xFFFFFF, lightAlpha: 0.85, darkAlpha: 0.14)
+    static let background = dynamic(0xF5F6F8, 0x0B0C0E)
+    static let surface = dynamic(0xFFFFFF, 0x16171B)
+    static let surfaceElevated = dynamic(0xFFFFFF, 0x1C1E24)
+    static let raised = dynamic(0xECEEF2, 0x22242B)
+    static let separator = dynamic(0x000000, 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.10)
+    static let hairline = dynamic(0x000000, 0xFFFFFF, lightAlpha: 0.06, darkAlpha: 0.09)
 
-    static let accent = dynamic(0x1D5FF2, 0x4E8BFF)
+    static let accent = dynamic(0x007AFF, 0x0A84FF)
     static let onAccent = Color.white
-    static let actionFill = dynamic(0x1652D8, 0x2E6BFF)
-    static let actionFillTop = dynamic(0x2D70FA, 0x4D8BFF)
+    static let actionFill = accent
 
-    static let led = dynamic(0xF59E0B, 0xFBBF24)
+    static let led = dynamic(0xD97706, 0xF59E0B)
     static let pro = led
-    static let positive = dynamic(0x16A34A, 0x22C55E)
-    static let danger = dynamic(0xDC2626, 0xF87171)
-    static let secondaryText = dynamic(0x526075, 0x95A3BA)
-    static let tertiaryText = dynamic(0x7B889E, 0x66748B)
+    static let positive = dynamic(0x16A34A, 0x30D158)
+    static let danger = dynamic(0xDC2626, 0xFF453A)
+    static let secondaryText = dynamic(0x6B7280, 0x9CA3AF)
+    static let tertiaryText = dynamic(0x9CA3AF, 0x6B7280)
 
-    static let hingeTop = dynamic(0xCBD5E4, 0x303B4E)
-    static let hingeBottom = dynamic(0xA6B3C7, 0x18202D)
-    static let knuckleTop = dynamic(0xF4F6FA, 0x667792)
-    static let knuckleBottom = dynamic(0xBBC8DA, 0x415069)
-
-    static let cardRadius: CGFloat = 24
-    static let tileRadius: CGFloat = 16
-    static let buttonRadius: CGFloat = 15
-    static let dockClearance: CGFloat = 96
+    static let cardRadius: CGFloat = 16
+    static let tileRadius: CGFloat = 14
+    static let buttonRadius: CGFloat = 12
 }
 
 extension UIColor {
@@ -66,138 +57,82 @@ enum Haptics {
     }
 }
 
-/// Subtle architectural top-light canvas that replaces flat stock backgrounds.
-struct SpatialCanvas: View {
-    var accentGlow: Color = Theme.accent
-
-    var body: some View {
-        ZStack {
-            Theme.background
-            RadialGradient(
-                colors: [accentGlow.opacity(0.11), accentGlow.opacity(0.03), .clear],
-                center: .top,
-                startRadius: 20,
-                endRadius: 420
-            )
-        }
-        .ignoresSafeArea()
-    }
-}
-
-struct Hinge: View {
-    var height: CGFloat = 10
-    var knuckleInset: CGFloat = 0.18
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                LinearGradient(colors: [Theme.hingeTop, Theme.hingeBottom], startPoint: .top, endPoint: .bottom)
-                let w = min(46, geo.size.width * 0.13)
-                ForEach([knuckleInset, 1 - knuckleInset], id: \.self) { f in
-                    Capsule()
-                        .fill(LinearGradient(colors: [Theme.knuckleTop, Theme.knuckleBottom], startPoint: .top, endPoint: .bottom))
-                        .frame(width: w, height: height * 0.62)
-                        .position(x: geo.size.width * f, y: height / 2)
-                }
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-}
-
 struct PrimaryButtonStyle: ButtonStyle {
-    var height: CGFloat = 50
+    var height: CGFloat = 48
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Theme.onAccent)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(
-                LinearGradient(colors: [Theme.actionFillTop, Theme.actionFill],
-                               startPoint: .top, endPoint: .bottom),
-                in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.22), lineWidth: 0.6)
-            }
-            .shadow(color: Theme.actionFill.opacity(configuration.isPressed ? 0.08 : 0.28),
-                    radius: configuration.isPressed ? 4 : 12, y: configuration.isPressed ? 2 : 6)
-            .opacity(configuration.isPressed ? 0.92 : 1)
-            .scaleEffect(configuration.isPressed ? 0.972 : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
+            .background(Theme.actionFill, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
+            .opacity(configuration.isPressed ? 0.84 : 1)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {
-    var height: CGFloat = 50
+    var height: CGFloat = 48
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(Theme.raised, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous)
-                    .strokeBorder(Theme.hairline, lineWidth: 0.75)
-            }
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.972 : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct TactileCardButtonStyle: ButtonStyle {
-    var pressedScale: CGFloat = 0.965
+    var pressedScale: CGFloat = 0.975
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? pressedScale : 1)
-            .opacity(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.76), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct IconTile: View {
     let systemName: String
     let color: Color
-    var size: CGFloat = 32
+    var size: CGFloat = 30
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: size * 0.45, weight: .semibold))
+            .font(.system(size: size * 0.46, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: size, height: size)
-            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
     }
 }
 
 struct StatusLight: View {
-    var color: Color = Theme.led
+    var color: Color = Theme.positive
     var body: some View {
         Circle()
             .fill(color)
-            .frame(width: 7.5, height: 7.5)
-            .shadow(color: color.opacity(0.55), radius: 3.5)
+            .frame(width: 7, height: 7)
     }
 }
 
 extension View {
     func pageBackground() -> some View {
-        background(SpatialCanvas())
+        background(Theme.background.ignoresSafeArea())
     }
 
     func themedList() -> some View {
-        scrollContentBackground(.hidden).background(SpatialCanvas())
+        scrollContentBackground(.hidden).background(Theme.background.ignoresSafeArea())
     }
 
-    func bentoSurface(radius: CGFloat = Theme.cardRadius, highlighted: Bool = false, tint: Color = Theme.accent) -> some View {
+    func cleanSurface(radius: CGFloat = Theme.cardRadius, highlighted: Bool = false, tint: Color = Theme.accent) -> some View {
         self
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(highlighted ? tint : Theme.hairline, lineWidth: highlighted ? 1.8 : 0.75)
+                    .strokeBorder(highlighted ? tint : Theme.hairline, lineWidth: highlighted ? 1.5 : 0.6)
             }
-            .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
     }
 }
 

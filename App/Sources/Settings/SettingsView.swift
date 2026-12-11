@@ -2,121 +2,125 @@ import AzaharCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Bento Control Studio: modular live control tiles replacing legacy iOS Settings list.
+/// Clean, scannable settings grouped by player priority.
 struct SettingsView: View {
     var isTab = false
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var core = EmulatorCore.shared
-    @ObservedObject private var performance = PerformanceManager.shared
     @ObservedObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var paywallFeature: ProFeature?
     @State private var showProPaywall = false
-    @State private var demoBundled = UserDefaults.standard.string(forKey: "uiDemo") == "bundled"
     @State private var demoLicenses = ["licenses", "licensedetail"].contains(UserDefaults.standard.string(forKey: "uiDemo") ?? "")
 
-    private let bentoColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                if isTab {
-                    studioHeader
+        List {
+            Section {
+                row("성능 프리셋", icon: "gauge.with.dots.needle.67percent", value: s.performancePreset.title) {
+                    PerformancePresetView()
                 }
-
-                // 2x2 Live Control Bento Grid
-                LazyVGrid(columns: bentoColumns, spacing: 12) {
-                    bentoTile(
-                        title: "성능 프리셋",
-                        value: s.performancePreset.title,
-                        meta: "클럭 \(s.effectiveCPUClock)%",
-                        icon: "gauge.with.dots.needle.67percent",
-                        tint: Theme.led
-                    ) { PerformancePresetView() }
-
-                    bentoTile(
-                        title: "스킨 · 레이아웃",
-                        value: catalog.displayName(for: s.skinID),
-                        meta: "터치 컨트롤러",
-                        icon: "ipad.landscape",
-                        tint: Theme.accent
-                    ) { SkinLayoutSettings() }
-
-                    bentoTile(
-                        title: "그래픽",
-                        value: s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×",
-                        meta: s.asyncShaders ? "비동기 셰이더" : "동기 셰이더",
-                        icon: "sparkles.tv.fill",
-                        tint: Theme.accent
-                    ) { GraphicsSettings() }
-
-                    bentoTile(
-                        title: "조작 · 컨트롤러",
-                        value: "게임패드",
-                        meta: "터치 · 자이로",
-                        icon: "gamecontroller.fill",
-                        tint: Theme.positive
-                    ) { ControlSettings() }
+                row("스킨 및 레이아웃", icon: "ipad.landscape", value: catalog.displayName(for: s.skinID)) {
+                    SkinLayoutSettings()
                 }
-
-                // Signature PIEMU Pro Hero Banner
-                proHeroCard
-
-                // Modular Studio Sections
-                studioGroup("에뮬레이션 · 오디오") {
-                    studioRow(L10n.Settings.performanceAndSaves, "bolt.fill", Theme.led, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
-                    groupDivider
-                    studioRow(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", Theme.accent, "\(Int(s.volume * 100))%") { AudioSettings() }
-                    groupDivider
-                    studioRow(L10n.Settings.systemFiles, "cpu", Theme.secondaryText, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
+                row("그래픽", icon: "sparkles.tv", value: s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") {
+                    GraphicsSettings()
                 }
+                row("컨트롤러 및 조작", icon: "gamecontroller") {
+                    ControlSettings()
+                }
+            } header: {
+                Text("플레이")
+            }
 
-                studioGroup("데이터 · 라이브러리") {
-                    if store.isUnlocked(.icloudBackup) {
-                        studioRow(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", Theme.accent, "ZIP · iCloud") { SaveBackupView() }
-                    } else {
-                        Button {
-                            Haptics.tap(.light)
-                            paywallFeature = .icloudBackup
-                        } label: {
-                            HStack(spacing: 12) {
-                                IconTile(systemName: "icloud.and.arrow.up.fill", color: Theme.led)
-                                Text(L10n.Pro.cloudBackup).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                Spacer()
-                                ProLockBadge()
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                            .contentShape(Rectangle())
+            Section {
+                row("성능 및 빠른 저장", icon: "bolt", value: "클럭 \(s.effectiveCPUClock)%") {
+                    PerformanceSettings()
+                }
+                row("오디오", icon: "speaker.wave.2", value: "\(Int(s.volume * 100))%") {
+                    AudioSettings()
+                }
+                row("시스템", icon: "cpu", value: s.isNew3DS ? "확장 모델" : "기본 모델") {
+                    SystemSettings()
+                }
+            } header: {
+                Text("에뮬레이션")
+            }
+
+            Section {
+                if store.isUnlocked(.icloudBackup) {
+                    row("세이브 백업 및 복원", icon: "icloud.and.arrow.up") {
+                        SaveBackupView()
+                    }
+                } else {
+                    Button {
+                        Haptics.tap(.light)
+                        paywallFeature = .icloudBackup
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "icloud.and.arrow.up")
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundStyle(Theme.accent)
+                                .frame(width: 24)
+                            Text("세이브 백업 및 복원").foregroundStyle(.primary)
+                            Spacer()
+                            ProLockBadge()
                         }
-                        .buttonStyle(.plain)
-                    }
-                    groupDivider
-                    studioRow(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", Theme.secondaryText, s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") { ImportSettings() }
-                    groupDivider
-                    studioRow(L10n.Settings.multiplayer, "dot.radiowaves.left.and.right", Theme.accent, s.nickname) { MultiplayerSettings() }
-                    if !BundledCatalog.all.isEmpty {
-                        groupDivider
-                        studioRow(L10n.Library.bundledGames, "gift.fill", Theme.secondaryText, bundledSummary) { BundledGamesView() }
                     }
                 }
+                row("멀티플레이", icon: "wifi", value: s.nickname) {
+                    MultiplayerSettings()
+                }
+                row("가져오기 및 설치", icon: "tray.and.arrow.down",
+                    value: s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") {
+                    ImportSettings()
+                }
+            } header: {
+                Text("데이터 및 네트워크")
+            }
 
-                studioGroup("개발자 · 정보") {
-                    studioRow(L10n.Settings.developerOptions, "hammer.fill", Theme.secondaryText, s.perfOverlay.shortTitle) { DeveloperSettings() }
-                    groupDivider
-                    studioRow(L10n.Settings.about, "info.circle.fill", Theme.secondaryText, "v1.0.0") { AboutView() }
+            Section {
+                Button {
+                    Haptics.tap(.light)
+                    showProPaywall = true
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: store.isPro ? "checkmark.seal.fill" : "crown")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(store.isPro ? Theme.positive : Theme.led)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.isPro ? "PIEMU Pro 사용 중" : "PIEMU Pro")
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(.primary)
+                            Text(store.isPro ? "모든 프리미엄 기능이 활성화되었습니다" : "추가 스킨 · 고급 그래픽 · 치트 · 백업 (1회 구매)")
+                                .font(.caption)
+                                .foregroundStyle(Theme.secondaryText)
+                        }
+                        Spacer()
+                        if !store.isPro {
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.tertiaryText)
+                        }
+                    }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, isTab ? 10 : 14)
-            .padding(.bottom, isTab ? Theme.dockClearance : 28)
+
+            Section {
+                row("개발자 옵션", icon: "hammer", value: s.perfOverlay.shortTitle) {
+                    DeveloperSettings()
+                }
+                row("정보 및 라이선스", icon: "info.circle", value: "v1.0.0") {
+                    AboutView()
+                }
+            }
         }
-        .pageBackground()
-        .toolbar(isTab ? .hidden : .visible, for: .navigationBar)
+        .listStyle(.insetGrouped)
+        .tint(Theme.accent)
+        .themedList()
         .navigationTitle(L10n.Settings.title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented: $demoBundled) { BundledGamesView() }
         .navigationDestination(isPresented: $demoLicenses) {
             if UserDefaults.standard.string(forKey: "uiDemo") == "licensedetail",
                let azahar = LicenseCatalog.all.first(where: { $0.name == "Azahar" }) {
@@ -139,168 +143,28 @@ struct SettingsView: View {
         }
     }
 
-    private var studioHeader: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("스튜디오")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
-                    .tracking(-0.5)
-                Text("\(core.coreVersion) · 비-JIT 최적화 엔진")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
-            }
-            Spacer(minLength: 0)
-            PIEMUStatusPill(
-                title: performance.thermalState == .critical ? "고온" : (performance.thermalState == .serious ? "발열" : "정상"),
-                color: performance.thermalState == .critical ? Theme.danger : (performance.thermalState == .serious ? Theme.led : Theme.positive)
-            )
-        }
-        .padding(.horizontal, 2)
-        .padding(.bottom, 2)
-    }
-
-    private func bentoTile<D: View>(title: String, value: String, meta: String, icon: String, tint: Color,
-                                    @ViewBuilder destination: @escaping () -> D) -> some View {
-        NavigationLink {
-            destination().onDisappear { core.reloadSettings() }
-        } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    IconTile(systemName: icon, color: tint, size: 36)
-                    Spacer()
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Theme.tertiaryText)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.secondaryText)
-                    Text(value)
-                        .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    Text(meta)
-                        .font(.caption2)
-                        .foregroundStyle(Theme.tertiaryText)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .bentoSurface(radius: 20)
-        }
-        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
-    }
-
-    private var proHeroCard: some View {
-        Button {
-            Haptics.tap(.light)
-            showProPaywall = true
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(Theme.led.opacity(0.22))
-                        .frame(width: 46, height: 46)
-                    Image(systemName: store.isPro ? "checkmark.seal.fill" : "crown.fill")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(Theme.led)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(store.isPro ? "PIEMU Pro 활성화됨" : "PIEMU Pro 업그레이드")
-                            .font(.system(.subheadline, design: .rounded, weight: .bold))
-                            .foregroundStyle(.white)
-                        if !store.isPro {
-                            Text("1회 구매")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(Color(UIColor(hex: 0x0B0D12)))
-                                .padding(.horizontal, 7).padding(.vertical, 2.5)
-                                .background(Theme.led, in: Capsule())
-                        }
-                    }
-                    Text(store.isPro ? "모든 스킨 · 고급 그래픽 · 치트 · 백업 사용 가능" : "추가 스킨 · 고급 그래픽 · 치트 · 백업 · 구독 없음")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.75))
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.white.opacity(0.55))
-            }
-            .padding(16)
-            .background {
-                ZStack {
-                    LinearGradient(
-                        colors: [Color(UIColor(hex: 0x1A2133)), Color(UIColor(hex: 0x10141F))],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    )
-                    RadialGradient(
-                        colors: [Theme.led.opacity(0.24), .clear],
-                        center: .topLeading, startRadius: 5, endRadius: 200
-                    )
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Theme.led.opacity(0.32), lineWidth: 0.9)
-            }
-            .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
-        }
-        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.975))
-    }
-
-    private func studioGroup<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.leading, 6)
-            VStack(spacing: 0) {
-                content()
-            }
-            .bentoSurface(radius: 20)
-        }
-    }
-
-    private var groupDivider: some View {
-        Divider().overlay(Theme.separator).padding(.leading, 56)
-    }
-
-    private func studioRow<D: View>(_ title: String, _ icon: String, _ color: Color, _ value: String?,
-                                    @ViewBuilder destination: @escaping () -> D) -> some View {
+    private func row<D: View>(_ title: String, icon: String, value: String? = nil,
+                              @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink {
             destination().onDisappear { core.reloadSettings() }
         } label: {
             HStack(spacing: 12) {
-                IconTile(systemName: icon, color: color)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 24)
+                Text(title)
                 Spacer()
                 if let value {
                     Text(value)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Theme.secondaryText)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Theme.tertiaryText)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-    }
-
-    private var bundledSummary: String {
-        let hidden = BundledCatalog.all.filter { BundledCatalog.hidden.contains($0.file) }.count
-        return hidden == 0 ? "\(BundledCatalog.all.count)개" : "\(hidden)개 숨김"
+        .listRowBackground(Theme.surface)
     }
 }
 
@@ -1079,73 +943,6 @@ private struct LicenseDetail: View {
             }
         }
         .tint(Theme.accent).themedList().navigationTitle(entry.name)
-    }
-}
-
-// MARK: - Bundled homebrew
-
-/// The free games inside the app: who made them, their licenses and sources (which their licenses
-/// ask us to show), and a way to bring back the ones removed from the library.
-private struct BundledGamesView: View {
-    @ObservedObject private var library = GameLibrary.shared
-    @State private var hidden = BundledCatalog.hidden
-
-    var body: some View {
-        ThemedForm {
-            Section {
-                ForEach(BundledCatalog.all) { g in
-                    NavigationLink { BundledGameDetail(game: g) } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack {
-                                Text(g.title).font(.body.weight(.semibold))
-                                if hidden.contains(g.file) {
-                                    Text("숨겨짐").font(.caption2.weight(.bold)).foregroundStyle(Theme.secondaryText)
-                                        .padding(.horizontal, 6).padding(.vertical, 2)
-                                        .background(Theme.raised, in: Capsule())
-                                }
-                            }
-                            Text("\(g.author) · \(g.license)").font(.footnote).foregroundStyle(Theme.secondaryText)
-                        }
-                    }
-                }
-            } footer: {
-                Text("이 게임들은 각 제작자가 오픈소스 라이선스로 공개한 무료 홈브류 게임을 PIEMU에 기본 포함한 것입니다. 보관함에서 길게 눌러 숨길 수 있으며, 앱 내부 파일이므로 완전히 삭제되지는 않고 표시만 숨겨집니다.")
-            }
-            if !hidden.isEmpty {
-                Section {
-                    Button("보관함에 모두 다시 표시 (\(hidden.count)개)") {
-                        library.restoreBundledGames()
-                        hidden = []
-                    }
-                }
-            }
-        }
-        .tint(Theme.accent).themedList().navigationTitle(L10n.Library.bundledGames)
-        .onAppear { hidden = BundledCatalog.hidden }
-    }
-}
-
-private struct BundledGameDetail: View {
-    let game: BundledGame
-    var body: some View {
-        ThemedForm {
-            Section {
-                LabeledContent("제작자", value: game.author)
-                LabeledContent("라이선스", value: game.license)
-                if let url = URL(string: game.source) { Link("소스 코드", destination: url) }
-            } footer: {
-                Text(game.about)
-            }
-            if let notes = game.notes {
-                Section("에셋 및 기타 안내") { Text(notes).font(.footnote) }
-            }
-            Section("라이선스 전문") {
-                Text(reflowLicense(BundledCatalog.licenseText(of: game)))
-                    .font(.footnote)
-                    .textSelection(.enabled)
-            }
-        }
-        .tint(Theme.accent).themedList().navigationTitle(game.title)
     }
 }
 

@@ -2,8 +2,6 @@
 
 **PIEMU**는 GNU General Public License v3.0 이상으로 배포됩니다([LICENSE.txt](LICENSE.txt)). 본 앱은 [Bifold](https://github.com/Bifold-Emu/Bifold)와 [Azahar](https://github.com/azahar-emu/azahar) 2126.2를 기반으로 하며, 컴파일된 앱에는 아래 오픈소스 구성 요소가 포함됩니다. 각 구성 요소의 라이선스 전문은 `App/Licenses/texts/`와 앱 내 **설정 › PIEMU 정보 › 오픈소스 라이선스**에서 확인할 수 있습니다.
 
-기본 탑재된 무료 오픈소스 홈브류 게임 6종의 출처와 라이선스는 `App/Bundled/catalog.json` 및 `App/Bundled/licenses/`에 별도로 표기되어 있습니다.
-
 | 구성 요소 | 라이선스 | 용도 | 소스 코드 | 전문 |
 |---|---|---|---|---|
 | PIEMU | GPL-3.0-or-later | 본 앱 (Bifold 기반 파생 프로젝트, 비-JIT 성능 최적화 및 자체 UI/스킨) | <https://github.com/mindsurf0176/PIEMU> | `App/Licenses/texts/GPL-3.0.txt` |

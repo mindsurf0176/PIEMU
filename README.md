@@ -76,6 +76,6 @@ open PIEMU.xcodeproj
 
 ## 법적 고지 및 라이선스 · Legal & License
 
-- **게임·펌웨어·키 미포함**: 기본 탑재된 오픈소스 홈브류 6종(`App/Bundled/`) 외에 상용 게임, 시스템 펌웨어, 암호화 키(`ENABLE_BUILTIN_KEYBLOB=OFF`)는 일절 포함하지 않습니다. 사용자가 합법적으로 보유한 복호화 파일만 사용해야 합니다.
+- **게임·펌웨어·키 미포함**: 기본 탑재 게임, 상용 게임, 시스템 펌웨어, 암호화 키(`ENABLE_BUILTIN_KEYBLOB=OFF`)는 일절 포함하지 않습니다. 사용자가 합법적으로 보유한 복호화 파일만 사용해야 합니다.
 - **GNU GPL v3.0 or later**: PIEMU는 [Bifold](https://github.com/Bifold-Emu/Bifold)와 [Azahar](https://github.com/azahar-emu/azahar) 2126.2의 파생 프로젝트이며 GNU General Public License v3.0 이상으로 배포됩니다. 본 저장소는 패치(`patches/`), 빌드 스크립트(`scripts/`), 앱 소스(`App/`, `Core/`)를 포함해 대응 소스(Corresponding Source)를 제공합니다.
 - 제3자 구성 요소와 라이선스 전문은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 및 `App/Licenses/texts/`에서 확인할 수 있습니다.
