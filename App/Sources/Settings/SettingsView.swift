@@ -797,6 +797,9 @@ private struct AboutView: View {
                 Button("시작 가이드 다시 보기") { showOnboarding = true }
             }
             Section {
+                Link("PIEMU 소스 코드 (GPL-3.0)", destination: URL(string: "https://github.com/mindsurf0176/PIEMU")!)
+                Link("개인정보 처리방침", destination: URL(string: "https://mindsurf0176.github.io/PIEMU/privacy.html")!)
+                Link("지원 및 문의", destination: URL(string: "https://mindsurf0176.github.io/PIEMU/support.html")!)
                 Link("Bifold 소스 코드", destination: URL(string: "https://github.com/Bifold-Emu/Bifold")!)
                 Link("Azahar 프로젝트", destination: URL(string: "https://github.com/azahar-emu/azahar")!)
                 NavigationLink(L10n.Settings.licenses) { LicensesView() }

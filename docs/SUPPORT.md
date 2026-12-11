@@ -10,9 +10,9 @@
 
 **Pro를 다른 기기에서 복원할 수 있나요?** 구매에 사용한 Apple 계정으로 App Store에 로그인하고 PIEMU Pro 화면의 **구매 복원**을 누르세요. 복원은 앱의 Pro 사용 권한에 적용됩니다. 세이브 파일은 위의 백업에서 복원해 주세요.
 
-**소스 코드는 어디서 보나요?** PIEMU의 라이선스는 GPL-3.0-or-later입니다. 이 버전의 소스와 빌드 안내는 `[PIEMU 공개 릴리스 URL]`에서 제공됩니다. [GPL 라이선스](../LICENSE.txt), [제3자 공지](../THIRD_PARTY_NOTICES.md), [Azahar 코어 소스](https://github.com/azahar-emu/azahar)
+**소스 코드는 어디서 보나요?** PIEMU의 라이선스는 GPL-3.0-or-later입니다. 이 버전의 소스와 빌드 안내는 <https://github.com/mindsurf0176/PIEMU>에서 제공됩니다. [GPL 라이선스](../LICENSE.txt), [제3자 공지](../THIRD_PARTY_NOTICES.md), [Azahar 코어 소스](https://github.com/azahar-emu/azahar)
 
-지원 문의는 `[지원 이메일]`로 보내 주세요. 앱 버전, 기기 모델, iOS/iPadOS 버전, 문제가 발생한 순서를 함께 적어 주세요.
+지원 문의는 `mindsurf0176@gmail.com`으로 보내 주세요. 앱 버전, 기기 모델, iOS/iPadOS 버전, 문제가 발생한 순서를 함께 적어 주세요.
 
 ## English
 
@@ -24,6 +24,6 @@
 
 **How do I restore Pro on another device?** Sign in to the App Store with the Apple Account used to buy Pro. Open the PIEMU Pro screen and tap **Restore Purchases** (`구매 복원`). This restores access to Pro. Recover your save files separately from your backup.
 
-**Where can I find the source code?** PIEMU is licensed under GPL-3.0-or-later. The source and build instructions for this version are available at `[public PIEMU release URL]`. [GPL license](../LICENSE.txt), [Third-party notices](../THIRD_PARTY_NOTICES.md), [Azahar core source](https://github.com/azahar-emu/azahar)
+**Where can I find the source code?** PIEMU is licensed under GPL-3.0-or-later. The source and build instructions for this version are available at <https://github.com/mindsurf0176/PIEMU>. [GPL license](../LICENSE.txt), [Third-party notices](../THIRD_PARTY_NOTICES.md), [Azahar core source](https://github.com/azahar-emu/azahar)
 
-For help, email `[support email]` with the app version, device model, iOS or iPadOS version, and steps to reproduce the issue.
+For help, email `mindsurf0176@gmail.com` with the app version, device model, iOS or iPadOS version, and steps to reproduce the issue.

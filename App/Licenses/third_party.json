@@ -2,7 +2,7 @@
  {
   "name": "PIEMU",
   "license": "GPL-3.0-or-later",
-  "source": "https://github.com/Bifold-Emu/Bifold",
+  "source": "https://github.com/mindsurf0176/PIEMU",
   "file": "GPL-3.0.txt",
   "about": "본 앱 (Bifold 기반 파생 프로젝트). GNU GPL v3 이상으로 배포됩니다"
  },

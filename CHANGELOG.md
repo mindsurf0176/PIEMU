@@ -1,8 +1,26 @@
 # Changelog
 
-本文件格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+Keep a Changelog 및 Semantic Versioning 형식을 따릅니다.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-11 (PIEMU App Store Release Baseline)
+
+### Added
+- **PIEMU 독립 브랜드 & App Store 빌드**: `com.minseo.piemu`, `AZIOS_APPSTORE`에서 `csops`/`mprotect(PROT_EXEC)`/JIT UI 완전 배제, `PrivacyInfo.xcprivacy` 추가.
+- **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약·균형·고성능·최고 화질·사용자 지정 5종 프리셋, 발열(`thermalState`)/메모리 압박 시 세션 한정 해상도 조정, 최근 30초 끊김 통계 및 성능 프리셋 화면.
+- **자체 디자인 시스템 & 오리지널 벡터 스킨**: `PIEMUDesignSystem`, 자체 제작 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 앱 아이콘, 한·영(`ko`/`en`) 현지화.
+- **보관함·백업·치트·온보딩**: 정렬/즐겨찾기/커스텀 표지, ZIP 세이브 백업·복원 및 iCloud Drive 백업 지원, Gateway 치트 관리 및 실행 중 즉시 리로드(`az_reload_cheats`), 3단계 온보딩.
+- **StoreKit 2 PIEMU Pro**: 1회성 비소모성 `com.minseo.piemu.pro` 권한·구매·복원 UI, 개인정보 처리방침 및 지원 페이지(GitHub Pages).
+
+### Changed
+- **비-JIT DynCom 인터프리터 극한 최적화 (`patches/azahar/0003-piemu-extreme-interpreter-perf.patch`)**:
+  - 직접 스레딩(`arm_inst::tc_fn`), `preserve_none` 6레지스터 고정(`cpu, inst_base, remaining, cache_base, tc_pages, tc_pc`), `ARMul_State` 캐시라인 0 재배치, `TC_DISPATCH`/`TC_END` `noinline`, AArch64 `ADDS`/`SUBS` 네이티브 플래그, `std::countl_zero`.
+  - `RefreshPagePointers()` 기반 little-endian 무분기 패스트패스, `S==0` 분리, `B_COND` + 20종 ARM32 명령어 추가 특수화, `CMP/SUBS/TST + B.cond` 루프 슈퍼인스트럭션 융합.
+  - 인터프리터 `-fno-stack-protector`, iOS 코어 ThinLTO (`-flto=thin -mtune=apple-a15 -fno-math-errno -fomit-frame-pointer`), MoltenVK Release `MVK_CONFIG_LOG_LEVEL=1`.
+  - 호스트 arm64 비제한 실측: `spin.elf` +67.6%, `alu.elf` +62.9%, `Anarch.3dsx` +47.5%, `StarCruiser7.3dsx` +51.3% (평균 FPS 기준).
+
+---
+
+## [Upstream Bifold History]
 
 ### Added
 - 基于 Azahar 2126.2 的 iOS 前端：SwiftUI 界面、Vulkan（MoltenVK）渲染、虚拟手柄、实体手柄、陀螺仪。

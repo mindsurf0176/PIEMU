@@ -16,7 +16,7 @@
 
 **결제.** PIEMU Pro는 1회 구매 상품입니다. Apple이 StoreKit을 통해 결제와 환불을 처리하며, PIEMU는 Apple이 제공하는 거래 정보를 기기에서 확인해 Pro를 활성화하거나 복원합니다. PIEMU는 카드 번호나 Apple 계정 비밀번호를 받지 않습니다. [Apple 개인정보 처리방침](https://www.apple.com/kr/legal/privacy/)
 
-**삭제 및 문의.** 앱이나 파일 앱에서 관리할 수 있는 파일은 직접 삭제할 수 있습니다. 앱을 삭제하면 기기에 저장된 앱 데이터도 삭제되므로 필요한 세이브를 먼저 복사해 주세요. 별도로 내보냈거나 iCloud에 보관한 파일은 해당 위치에서 관리할 수 있습니다. 문의는 `[지원 이메일]`로 보내 주세요.
+**삭제 및 문의.** 앱이나 파일 앱에서 관리할 수 있는 파일은 직접 삭제할 수 있습니다. 앱을 삭제하면 기기에 저장된 앱 데이터도 삭제되므로 필요한 세이브를 먼저 복사해 주세요. 별도로 내보냈거나 iCloud에 보관한 파일은 해당 위치에서 관리할 수 있습니다. 문의는 `mindsurf0176@gmail.com`으로 보내 주세요.
 
 ## English
 
@@ -34,4 +34,4 @@ You can play games that do not require these features without granting the permi
 
 **Payments.** PIEMU Pro is a one-time purchase. Apple processes payments and refunds through StoreKit. PIEMU checks Apple transaction information on your device to activate or restore Pro. PIEMU does not receive card numbers or Apple Account passwords. [Apple Privacy Policy](https://www.apple.com/legal/privacy/)
 
-**Deletion and contact.** You can remove files available in PIEMU or the Files app. Removing the app deletes its local data, so copy any saves you want to keep first. Manage separately exported files and iCloud copies in the location where you saved them. For privacy questions, email `[support email]`.
+**Deletion and contact.** You can remove files available in PIEMU or the Files app. Removing the app deletes its local data, so copy any saves you want to keep first. Manage separately exported files and iCloud copies in the location where you saved them. For privacy questions, email `mindsurf0176@gmail.com`.
