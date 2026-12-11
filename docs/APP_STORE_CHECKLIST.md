@@ -8,7 +8,7 @@ PIEMU는 무료로 다운로드할 수 있는 iPhone/iPad용 듀얼 스크린 �
 - [ ] App ID의 **Increased Memory Limit**을 활성화하고, 배포 프로파일과 서명된 앱의 `com.apple.developer.kernel.increased-memory-limit` 값을 확인한다.
 - [ ] App ID가 **In-App Purchase**를 지원하는지 확인한다. Xcode의 배포 대상에도 해당 capability를 확인하고, 앱 ID와 App Store Connect 레코드의 Bundle ID가 일치하는지 확인한다.
 - [ ] iCloud 세이브 백업을 출시할 때만 **iCloud** capability와 백업 방식에 필요한 컨테이너 및 권한을 구성한다. 서명된 빌드에서 컨테이너 접근과 계정 미로그인 시 동작을 확인한다.
-- [ ] App Store용 코어로 일반 Release Archive를 생성한다. 서명, 기기 지원, 메모리 제한 권한, 개인정보 매니페스트, 라이선스 리소스와 데모 게임이 아카이브에 포함됐는지 확인하고 Organizer에서 검증한다.
+- [ ] App Store용 코어로 일반 Release Archive를 생성한다. 서명, 기기 지원, 메모리 제한 권한, 개인정보 매니페스트와 라이선스 리소스가 아카이브에 포함됐는지 확인하고 Organizer에서 검증한다.
 
 [iOS 지원 capability](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) · [Increased Memory Limit](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.increased-memory-limit)
 
@@ -23,23 +23,23 @@ PIEMU는 무료로 다운로드할 수 있는 iPhone/iPad용 듀얼 스크린 �
 
 [IAP 구성](https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/overview-for-configuring-in-app-purchases/) · [스토어별 가격 설정](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase/) · [IAP 제출](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase)
 
-## 3. 심사 노트 및 데모 홈브류
+## 3. 심사 노트 및 테스트 파일
 
-- [ ] 심사 노트에 로컬 가져오기 방식, 설치되는 형식, 합법적으로 배포하는 기본 홈브류 목록과 출처, 무료 게임 플레이, 일반 iOS 환경에서 동작하는 App Store 코어, Pro 진입 경로 및 구매 복원을 설명한다.
+- [ ] 심사 노트에 로컬 가져오기 방식, 설치되는 형식, 기본 게임 미포함 안내, 무료 게임 플레이, 일반 iOS 환경에서 동작하는 App Store 코어, Pro 진입 경로 및 구매 복원을 설명한다.
 - [ ] 심사 빌드의 기능을 기준으로 Guideline 4.7.1–4.7.5의 적용 범위를 확인한다. 외부 배포 콘텐츠를 제공하는 경우 콘텐츠 목록과 유니버설 링크, 연령 제한, 콘텐츠 신고 및 차단, 데이터 공유 동의와 네이티브 API 사용 조건을 점검한다. 기존 멀티플레이의 방 이름과 채팅이 있다면 Guideline 1.2의 신고, 차단, 필터, 연락 수단 요건도 별도로 확인한다.
 - [ ] Guideline 4.10에 따라 iCloud 저장소 자체에 요금을 부과할 수 없으므로 iCloud 백업의 제공 방식과 Pro가 판매하는 앱 자체의 기능을 심사 전에 검토한다. 출시 빌드에서 이 기능을 유료로 제공할 수 없다면 상품 설명과 Pro 화면도 실제 제공 범위에 맞춘다.
-- [ ] 내장 데모의 저작권 및 배포 조건을 `App/Bundled/catalog.json`과 `App/Bundled/licenses/`에서 확인한다. App Store 스크린샷과 심사용 파일은 배포 권한이 있는 콘텐츠만 사용한다.
+- [ ] App Store 스크린샷과 심사용 테스트 파일은 배포 권한이 있는 오픈소스 홈브류 등 합법적 콘텐츠만 사용한다.
 
 [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
 
 ### App Review Notes에 넣을 영문 테스트 절차
 
-심사 빌드에서 아래 경로를 직접 확인하고, Pro 진입점이나 데모 구성이 달라지면 문구를 고친다.
+심사 빌드에서 아래 경로를 직접 확인하고, Pro 진입점이나 테스트 구성이 달라지면 문구를 고친다.
 
-> 1. Launch PIEMU and open the Games tab (게임). Under Bundled Homebrew Games (기본 탑재 홈브류 게임), select 2048 and start playing with the on-screen directional pad. No account, separately downloaded game file, or purchase is required for this demo.
-> 2. Return to Games, open StarCruiser7, and rotate your device to check the dual-screen layout. Bundled homebrew details include attribution and source information.
+> 1. Launch PIEMU. No account or purchase is required. Tap the + button (or place a decrypted `.3dsx` homebrew test file in `On My iPhone/iPad > PIEMU > Games` via Files) to import and launch a title.
+> 2. Rotate the device during gameplay to verify the portrait and side-by-side landscape dual-screen layouts and touch controls.
 > 3. Open Settings (설정) and select PIEMU Pro. Buy the non-consumable product `com.minseo.piemu.pro` in the review environment to activate Pro. Tap Restore Purchases (구매 복원) to verify recovery with the same Apple Account.
-> 4. Imported titles are supplied by the user as decrypted files. To verify import, use the Games tab’s Files picker with a separately authorized `.3dsx` test file.
+> 4. Open Settings > About > Open-Source Licenses to inspect GPL-3.0-or-later attribution and third-party license texts.
 
 ## 4. GPL 릴리스 및 공지
 

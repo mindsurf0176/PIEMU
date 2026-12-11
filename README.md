@@ -17,8 +17,8 @@
 
 - **비-JIT DynCom 인터프리터 극한 최적화**: 직접 스레딩(`arm_inst::tc_fn`), `preserve_none` 6레지스터 고정, 캐시라인 재배치, AArch64 네이티브 `ADDS`/`SUBS` 플래그, `S==0` 분리, 20종 ARM32 명령어 추가 특수화, `CMP/SUBS/TST + B.cond` 기본블록 루프 융합, ThinLTO (`patches/azahar/0003-piemu-extreme-interpreter-perf.patch`).
 - **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약 / 균형 / 고성능 / 최고 화질 / 사용자 지정 프리셋 5종, 발열(`ProcessInfo.thermalState`)·메모리 압박 시 세션 한정 해상도 자동 조정, 실시간 프레임·끊김 모니터.
-- **오리지널 디자인 시스템 & 자체 벡터 스킨**: PIEMU 전용 디자인 토큰, 세로/가로/iPad 대응 자체 제작 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 한국어·영어(`ko`/`en`) 현지화.
-- **보관함 & 편의 기능**: 정렬·필터·즐겨찾기·커스텀 표지, 세이브 ZIP 백업/복원(및 iCloud Drive 백업 지원), Gateway 치트 관리 및 실행 중 실시간 반영(`az_reload_cheats`), 3단계 온보딩, 기본 탑재 오픈소스 홈브류 6종.
+- **오리지널 디자인 시스템 & 자체 벡터 스킨**: 모노크롬 미니멀 단일 화면 UI, 순수 OLED 블랙 기반 인체공학 세로·가로 비대칭 듀얼 스크린 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 한국어·영어(`ko`/`en`) 현지화.
+- **보관함 & 편의 기능**: 정렬·즐겨찾기·그리드/리스트 전환·커스텀 표지, 세이브 ZIP 백업/복원(및 iCloud Drive 백업 지원), Gateway 치트 관리 및 실행 중 실시간 반영(`az_reload_cheats`).
 - **Vulkan → Metal 렌더링 & 입력**: MoltenVK 렌더링, MFi/Xbox/PlayStation/Switch 게임패드, 블루투스 키보드, 자이로/모션, 로컬 Wi-Fi(Bonjour) 및 Azahar 호환 멀티플레이.
 - **무료 플레이 + 1회성 Pro**: 모든 게임 플레이·저장·스킨 기본 기능은 무료이며, 선택형 1회 구매 `PIEMU Pro` (`com.minseo.piemu.pro`, StoreKit 2)는 광고·구독 없이 추가 편의 기능을 제공합니다.
 

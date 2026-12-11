@@ -7,8 +7,8 @@ Keep a Changelog 및 Semantic Versioning 형식을 따릅니다.
 ### Added
 - **PIEMU 독립 브랜드 & App Store 빌드**: `com.minseo.piemu`, `AZIOS_APPSTORE`에서 `csops`/`mprotect(PROT_EXEC)`/JIT UI 완전 배제, `PrivacyInfo.xcprivacy` 추가.
 - **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약·균형·고성능·최고 화질·사용자 지정 5종 프리셋, 발열(`thermalState`)/메모리 압박 시 세션 한정 해상도 조정, 최근 30초 끊김 통계 및 성능 프리셋 화면.
-- **자체 디자인 시스템 & 오리지널 벡터 스킨**: `PIEMUDesignSystem`, 자체 제작 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 앱 아이콘, 한·영(`ko`/`en`) 현지화.
-- **보관함·백업·치트·온보딩**: 정렬/즐겨찾기/커스텀 표지, ZIP 세이브 백업·복원 및 iCloud Drive 백업 지원, Gateway 치트 관리 및 실행 중 즉시 리로드(`az_reload_cheats`), 3단계 온보딩.
+- **자체 디자인 시스템 & 오리지널 OLED 벡터 스킨**: 모노크롬 잉크-페이퍼 디자인 시스템, 보관함 중심 단일 화면 레이아웃, 순수 OLED 블랙 기반 인체공학 세로(서클패드 상단·측면 L/R/ZL/ZR) 및 가로 비대칭 좌우 듀얼 스크린 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 매트 가상 컨트롤러, 모노크롬 앱 아이콘, 한·영(`ko`/`en`) 현지화.
+- **보관함·백업·치트**: 정렬/즐겨찾기/그리드·리스트 전환/커스텀 표지, ZIP 세이브 백업·복원 및 iCloud Drive 백업 지원, Gateway 치트 관리 및 실행 중 즉시 리로드(`az_reload_cheats`). 기본 탑재 홈브류 게임은 번들에서 제외해 사용자가 보유한 파일만 깔끔하게 관리하도록 구성.
 - **StoreKit 2 PIEMU Pro**: 1회성 비소모성 `com.minseo.piemu.pro` 권한·구매·복원 UI, 개인정보 처리방침 및 지원 페이지(GitHub Pages).
 
 ### Changed

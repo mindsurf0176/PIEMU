@@ -2,7 +2,7 @@
 
 ## 한국어
 
-**어떤 게임을 불러올 수 있나요?** 직접 이용할 권리가 있는 복호화된 게임 파일과 홈브류를 사용할 수 있습니다. `게임` 탭에서 파일을 선택하거나 파일 앱의 `나의 iPhone/iPad › PIEMU` 폴더로 복사하세요. 라이브러리는 `.3ds`, `.cci`, `.cxi`, `.3dsx`, `.app`, `.elf`, `.axf`, `.zcci`, `.zcxi`, `.z3dsx`를 인식하고 `.cia`와 `.zcia`는 설치합니다. `.axf` 파일은 파일 앱에서 PIEMU 폴더로 복사하세요. 파일 확장자를 바꿔도 복호화되지는 않습니다. 처음 실행할 때는 무료 기본 탑재 홈브류로 확인할 수 있습니다.
+**어떤 게임을 불러올 수 있나요?** 직접 이용할 권리가 있는 복호화된 게임 파일과 홈브류를 사용할 수 있습니다. 보관함 상단의 `+` 버튼으로 파일을 선택하거나 파일 앱의 `나의 iPhone/iPad › PIEMU › Games` 폴더로 복사하세요. 라이브러리는 `.3ds`, `.cci`, `.cxi`, `.3dsx`, `.app`, `.elf`, `.axf`, `.zcci`, `.zcxi`, `.z3dsx`를 인식하고 `.cia`와 `.zcia`는 설치합니다. `.axf` 파일은 파일 앱에서 PIEMU 폴더로 복사하세요. 파일 확장자를 바꿔도 복호화되지는 않습니다.
 
 **게임패드는 어떻게 연결하나요?** iOS/iPadOS가 지원하는 MFi, Xbox, PlayStation 등의 컨트롤러를 기기 Bluetooth 설정에서 페어링하거나 호환 유선 컨트롤러를 연결하세요. PIEMU에서 게임을 열고 버튼을 눌러 확인하세요.
 
@@ -16,7 +16,7 @@
 
 ## English
 
-**Which game files can I import?** Use decrypted game files and homebrew you have the right to use. Import through the Games tab, or copy files to `On My iPhone/iPad › PIEMU` in Files. The library recognizes `.3ds`, `.cci`, `.cxi`, `.3dsx`, `.app`, `.elf`, `.axf`, `.zcci`, `.zcxi`, and `.z3dsx`, and installs `.cia` and `.zcia` packages. For `.axf`, copy the file through Files. Renaming an encrypted file does not decrypt it. You can try PIEMU with the free bundled homebrew games.
+**Which game files can I import?** Use decrypted game files and homebrew you have the right to use. Tap the `+` button in the library, or copy files to `On My iPhone/iPad › PIEMU › Games` in Files. The library recognizes `.3ds`, `.cci`, `.cxi`, `.3dsx`, `.app`, `.elf`, `.axf`, `.zcci`, `.zcxi`, and `.z3dsx`, and installs `.cia` and `.zcia` packages. For `.axf`, copy the file through Files. Renaming an encrypted file does not decrypt it.
 
 **How do I connect a gamepad?** Pair a controller supported by iOS or iPadOS, such as an MFi, Xbox, or PlayStation controller, in Bluetooth settings, or plug in a compatible wired controller. Launch a game and press a button to check input.
 
