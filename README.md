@@ -1,11 +1,11 @@
-# PIEMU — iOS Dual-Screen Emulator
+# PIEMU — iOS All-in-One Handheld Emulator (3DS · DS · GBA · GBC · GB)
 
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE.txt)
 [![Platform: iOS 16+](https://img.shields.io/badge/Platform-iOS%2016%2B%20%7C%20iPadOS%2016%2B-black.svg)](#build)
 
-**PIEMU**는 [Azahar](https://github.com/azahar-emu/azahar) 2126.2 코어와 [Bifold](https://github.com/Bifold-Emu/Bifold) iOS 프론트엔드를 기반으로, App Store 독립 배포(비-JIT) 환경에 맞춰 성능·UI·편의 기능을 전면 개선한 iOS/iPadOS 듀얼 스크린 에뮬레이터입니다.
+**PIEMU**는 [Azahar](https://github.com/azahar-emu/azahar) 2126.2 (3DS), [melonDS](https://github.com/melonDS-emu/melonDS) 1.0 (NDS), [mGBA](https://github.com/mgba-emu/mgba) 0.10.5 (GBA/GBC/GB) 코어를 [Bifold](https://github.com/Bifold-Emu/Bifold) 기반의 모노크롬 미니멀 SwiftUI 앱으로 통합한 App Store 독립 배포(비-JIT) iOS/iPadOS 멀티 휴대용 에뮬레이터입니다.
 
-**PIEMU** is an open-source iOS/iPadOS dual-screen emulator derived from [Bifold](https://github.com/Bifold-Emu/Bifold) and powered by the [Azahar](https://github.com/azahar-emu/azahar) 2126.2 core, engineered specifically for standalone App Store distribution (non-JIT interpreter) with major DynCom CPU interpreter optimizations, original vector skins, a refreshed SwiftUI interface, save backup, cheat management, and native StoreKit 2 Pro support.
+**PIEMU** is an open-source all-in-one iOS/iPadOS handheld emulator combining [Azahar](https://github.com/azahar-emu/azahar) 2126.2 (3DS), [melonDS](https://github.com/melonDS-emu/melonDS) 1.0 (DS, built-in FreeBIOS), and [mGBA](https://github.com/mgba-emu/mgba) 0.10.5 (GBA/GBC/GB) in a clean monochrome SwiftUI interface engineered for standalone App Store distribution (non-JIT).
 
 - **Privacy Policy**: <https://mindsurf0176.github.io/PIEMU/privacy.html> ([docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md))
 - **Support**: <https://mindsurf0176.github.io/PIEMU/support.html> ([docs/SUPPORT.md](docs/SUPPORT.md))
@@ -15,7 +15,10 @@
 
 ## 주요 기능 · Features
 
-- **비-JIT DynCom 인터프리터 극한 최적화**: 직접 스레딩(`arm_inst::tc_fn`), `preserve_none` 6레지스터 고정, 캐시라인 재배치, AArch64 네이티브 `ADDS`/`SUBS` 플래그, `S==0` 분리, 20종 ARM32 명령어 추가 특수화, `CMP/SUBS/TST + B.cond` 기본블록 루프 융합, ThinLTO (`patches/azahar/0003-piemu-extreme-interpreter-perf.patch`).
+- **올인원 휴대용 콘솔 지원 (3DS · DS · GBA · GBC · GB)**:
+  - **3DS (`Azahar 2126.2`)**: 비-JIT DynCom 인터프리터 극한 최적화(`patches/azahar/0003-piemu-extreme-interpreter-perf.patch`), Vulkan → Metal 렌더링, 세로/가로 OLED 스킨.
+  - **DS (`melonDS 1.0`)**: FreeBIOS 내장(별도 BIOS 파일 없이 실행), 256×192 듀얼 스크린 터치, 세이브스테이트, `AVAudioEngine` 실시간 오디오.
+  - **GBA / GBC / GB (`mGBA 0.10.5`)**: 순수 C 인터프리터 60 FPS 풀스피드, 픽셀 선명화(Nearest/Linear), 배속, 배터리 세이브 및 10슬롯 세이브스테이트.
 - **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약 / 균형 / 고성능 / 최고 화질 / 사용자 지정 프리셋 5종, 발열(`ProcessInfo.thermalState`)·메모리 압박 시 세션 한정 해상도 자동 조정, 실시간 프레임·끊김 모니터.
 - **오리지널 디자인 시스템 & 자체 벡터 스킨**: 모노크롬 미니멀 단일 화면 UI, 순수 OLED 블랙 기반 인체공학 세로·가로 비대칭 듀얼 스크린 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 한국어·영어(`ko`/`en`) 현지화.
 - **보관함 & 편의 기능**: 정렬·즐겨찾기·그리드/리스트 전환·커스텀 표지, 세이브 ZIP 백업/복원(및 iCloud Drive 백업 지원), Gateway 치트 관리 및 실행 중 실시간 반영(`az_reload_cheats`).

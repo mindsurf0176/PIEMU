@@ -36,6 +36,10 @@ targets:
         type: folder
       - path: Core/include
         buildPhase: none
+      - path: Cores/mGBA/include
+        buildPhase: none
+      - path: Cores/melonDS/include
+        buildPhase: none
     settings:
       base:
         INFOPLIST_FILE: App/Config/Info.plist
@@ -50,14 +54,26 @@ targets:
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
         ONLY_ACTIVE_ARCH: NO
         ENABLE_BITCODE: NO
-        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Core/include
-        HEADER_SEARCH_PATHS: $(SRCROOT)/Core/include
+        SWIFT_INCLUDE_PATHS:
+          - $(SRCROOT)/Core/include
+          - $(SRCROOT)/Cores/mGBA/include
+          - $(SRCROOT)/Cores/melonDS/include
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Core/include
+          - $(SRCROOT)/Cores/mGBA/include
+          - $(SRCROOT)/Cores/melonDS/include
         AZ_FLAVOR: appstore
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
-        LIBRARY_SEARCH_PATHS: $(SRCROOT)/build/ios-$(AZ_FLAVOR)/lib
-        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(SRCROOT)/build/ios-sim-$(AZ_FLAVOR)/lib
+        LIBRARY_SEARCH_PATHS:
+          - $(SRCROOT)/build/ios-$(AZ_FLAVOR)/lib
+          - $(SRCROOT)/build/ios-cores
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]:
+          - $(SRCROOT)/build/ios-sim-$(AZ_FLAVOR)/lib
+          - $(SRCROOT)/build/ios-cores
         OTHER_LDFLAGS:
           - -lAzaharCore
+          - -lMGBACore
+          - -lMelonDSCore
           - -lc++
           - -lz
           - -liconv

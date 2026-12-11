@@ -19,11 +19,11 @@
 ## 2. 한국어 스토어 문구 (ko)
 
 - **앱 이름 (30자 이내)**: `PIEMU`
-- **부제목 (30자 이내)**: `듀얼 스크린 게임 에뮬레이터`
+- **부제목 (30자 이내)**: `3DS · DS · GBA 올인원 에뮬레이터`
 - **프로모션 텍스트 (170자 이내)**:
-  > iPhone과 iPad에서 듀얼 스크린 게임을 쾌적하게. 비-JIT 최적화 엔진, OLED 인체공학 벡터 스킨, 게임패드, 세이브 백업을 하나의 미니멀 앱으로 만나보세요.
+  > 3DS, DS, GBA, GBC, GB를 하나의 미니멀 앱으로. 비-JIT 최적화 엔진, OLED 인체공학 스킨, 게임패드, 세이브 백업을 iPhone과 iPad에서 즐겨보세요.
 - **키워드 (100자 이내)**:
-  `에뮬레이터,듀얼스크린,레트로게임,게임패드,컨트롤러,세이브,스킨,오픈소스,iPad,휴대용`
+  `에뮬레이터,듀얼스크린,GBA,DS,레트로게임,게임패드,컨트롤러,세이브,스킨,오픈소스`
 - **설명**:
   ```text
   PIEMU는 iPhone과 iPad를 위해 설계된 오픈소스 듀얼 스크린 에뮬레이터입니다.
@@ -56,9 +56,9 @@
 ## 3. 영어 스토어 문구 (en-US)
 
 - **App Name**: `PIEMU`
-- **Subtitle**: `Dual-Screen Game Emulator`
+- **Subtitle**: `3DS · DS · GBA Emulator`
 - **Promotional Text**:
-  > Clean, fast dual-screen emulation for iPhone and iPad. Non-JIT optimized core, ergonomic OLED vector skins, gamepad support, and save backups in a minimal interface.
+  > 3DS, DS, GBA, GBC, and GB in one minimal app. Non-JIT optimized cores, ergonomic OLED skins, gamepad support, and save backups for iPhone and iPad.
 - **Keywords**:
   `emulator,dual screen,retro,gamepad,controller,saves,skins,open source,ipad,handheld`
 - **Description**:

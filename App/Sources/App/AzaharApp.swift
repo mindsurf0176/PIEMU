@@ -11,6 +11,12 @@ struct AzaharApp: App {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         EmulatorCore.shared.initialize()
+        HandheldBackendRegistry.makeMGBABackend = { system in
+            MGBABackend(system: system)
+        }
+        HandheldBackendRegistry.makeMelonDSBackend = { userDir in
+            MelonDSBackend(userDirectory: userDir)
+        }
     }
 
     var body: some Scene {

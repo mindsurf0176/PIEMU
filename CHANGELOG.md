@@ -5,6 +5,10 @@ Keep a Changelog 및 Semantic Versioning 형식을 따릅니다.
 ## [1.0.0] - 2026-12-11 (PIEMU App Store Release Baseline)
 
 ### Added
+- **올인원 휴대용 멀티 코어 통합**:
+  - **Nintendo DS (`melonDS 1.0`, GPL-3.0-or-later)**: 비-JIT 인터프리터 + FreeBIOS 내장 iOS `arm64` 정적 코어(`Cores/melonDS`, `scripts/build-melonds-ios.sh`), `.nds` 헤더·UTF-16 제목·32×32 아이콘 파싱, 듀얼 스크린 터치·세이브스테이트 지원.
+  - **GBA / GBC / GB (`mGBA 0.10.5`, MPL-2.0)**: iOS `arm64` 정적 코어(`Cores/mGBA`, `scripts/build-mgba-ios.sh`), 48kHz 스테레오 `AVAudioEngine` 출력, 단일 화면 OLED 터치 컨트롤러, 배터리 세이브·10슬롯 세이브스테이트 지원.
+  - **멀티 시스템 보관함 & 런타임**: `GameSystem` 모델, 기종별 필터 필(`3DS`·`DS`·`GBA`·`GBC`·`GB`), `HandheldSessionHost` 공용 런타임 및 물리 게임패드 지원.
 - **PIEMU 독립 브랜드 & App Store 빌드**: `com.minseo.piemu`, `AZIOS_APPSTORE`에서 `csops`/`mprotect(PROT_EXEC)`/JIT UI 완전 배제, `PrivacyInfo.xcprivacy` 추가.
 - **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약·균형·고성능·최고 화질·사용자 지정 5종 프리셋, 발열(`thermalState`)/메모리 압박 시 세션 한정 해상도 조정, 최근 30초 끊김 통계 및 성능 프리셋 화면.
 - **자체 디자인 시스템 & 오리지널 OLED 벡터 스킨**: 모노크롬 잉크-페이퍼 디자인 시스템, 보관함 중심 단일 화면 레이아웃, 순수 OLED 블랙 기반 인체공학 세로(서클패드 상단·측면 L/R/ZL/ZR) 및 가로 비대칭 좌우 듀얼 스크린 벡터 스킨 2종(`piemu-classic`, `piemu-minimal-flex`), 매트 가상 컨트롤러, 모노크롬 앱 아이콘, 한·영(`ko`/`en`) 현지화.

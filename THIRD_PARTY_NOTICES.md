@@ -6,7 +6,9 @@
 |---|---|---|---|---|
 | PIEMU | GPL-3.0-or-later | 본 앱 (Bifold 기반 파생 프로젝트, 비-JIT 성능 최적화 및 자체 UI/스킨) | <https://github.com/mindsurf0176/PIEMU> | `App/Licenses/texts/GPL-3.0.txt` |
 | Bifold | GPL-3.0-or-later | 기반 iOS 프론트엔드 | <https://github.com/Bifold-Emu/Bifold> | `App/Licenses/texts/GPL-3.0.txt` |
-| Azahar | GPL-3.0-or-later (일부 파일 GPL-2.0-or-later) | 에뮬레이터 코어 (Citra 후속 프로젝트) | <https://github.com/azahar-emu/azahar> | `App/Licenses/texts/GPL-3.0.txt` |
+| Azahar | GPL-3.0-or-later (일부 파일 GPL-2.0-or-later) | 3DS 에뮬레이터 코어 (2126.2, Citra 후속) | <https://github.com/azahar-emu/azahar> | `App/Licenses/texts/GPL-3.0.txt` |
+| melonDS | GPL-3.0-or-later | Nintendo DS 에뮬레이터 코어 (1.0, FreeBIOS 내장) | <https://github.com/melonDS-emu/melonDS> | `App/Licenses/texts/GPL-3.0.txt` |
+| mGBA | MPL-2.0 | Game Boy Advance / Color / Game Boy 에뮬레이터 코어 (0.10.5) | <https://github.com/mgba-emu/mgba> | `App/Licenses/texts/MPL-2.0.txt` |
 | MoltenVK | Apache-2.0 | Vulkan → Metal 변환 레이어 | <https://github.com/KhronosGroup/MoltenVK> | `App/Licenses/texts/MoltenVK.txt` |
 | SPIRV-Cross (MoltenVK 내장) | Apache-2.0 | 셰이더 변환 | <https://github.com/KhronosGroup/SPIRV-Cross> | `App/Licenses/texts/SPIRV-Cross.txt` |
 | cereal (MoltenVK 내장) | BSD-3-Clause | 직렬화 | <https://github.com/USCiLab/cereal> | `App/Licenses/texts/cereal.txt` |

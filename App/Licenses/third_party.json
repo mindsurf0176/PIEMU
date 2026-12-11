@@ -18,7 +18,21 @@
   "license": "GPL-3.0-or-later (일부 파일 GPL-2.0-or-later)",
   "source": "https://github.com/azahar-emu/azahar",
   "file": "GPL-3.0.txt",
-  "about": "Citra의 후속 에뮬레이터 코어"
+  "about": "3DS 에뮬레이터 코어 (Citra 후속)"
+ },
+ {
+  "name": "melonDS",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/melonDS-emu/melonDS",
+  "file": "GPL-3.0.txt",
+  "about": "Nintendo DS 에뮬레이터 코어 (FreeBIOS 내장, 비-JIT 인터프리터)"
+ },
+ {
+  "name": "mGBA",
+  "license": "MPL-2.0",
+  "source": "https://github.com/mgba-emu/mgba",
+  "file": "MPL-2.0.txt",
+  "about": "Game Boy Advance / Color / Game Boy 에뮬레이터 코어"
  },
  {
   "name": "MoltenVK",
