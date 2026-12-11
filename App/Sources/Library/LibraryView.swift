@@ -49,7 +49,11 @@ struct RootView: View {
             }
         }
         .fullScreenCover(item: $playing, onDismiss: { library.refresh() }) { req in
-            EmulationScreen(game: req.game, loadSlot: req.loadSlot)
+            if req.game.system == .n3ds {
+                EmulationScreen(game: req.game, loadSlot: req.loadSlot)
+            } else {
+                HandheldEmulationScreen(game: req.game, loadSlot: req.loadSlot)
+            }
         }
         .onAppear {
             #if DEBUG
@@ -86,6 +90,11 @@ struct LibraryView: View {
     @State private var showSearch = false
     @State private var search = ""
     @State private var favoritesOnly = false
+    @State private var selectedSystem: GameSystem?
+
+    private var presentSystems: [GameSystem] {
+        GameSystem.allCases.filter { system in library.games.contains { $0.system == system } }
+    }
 
     private var gridColumns: [GridItem] {
         let count = horizontalSizeClass == .regular ? 4 : 2
@@ -101,6 +110,7 @@ struct LibraryView: View {
         if favoritesOnly && hasFavorites {
             list = list.filter { meta.isFavorite($0) }
         }
+        if let selectedSystem { list = list.filter { $0.system == selectedSystem } }
         if !search.isEmpty {
             list = list.filter { $0.title.localizedCaseInsensitiveContains(search) }
         }
@@ -109,7 +119,7 @@ struct LibraryView: View {
 
     private var recentGame: Game? {
         guard search.isEmpty, !favoritesOnly else { return nil }
-        return history.mostRecent(in: library.games)
+        return history.mostRecent(in: library.games.filter { selectedSystem == nil || $0.system == selectedSystem })
     }
 
     var body: some View {
@@ -133,6 +143,7 @@ struct LibraryView: View {
                         }
                     }
 
+                    if presentSystems.count > 1 || hasFavorites { systemFilters }
                     shelfControls
 
                     if displayedGames.isEmpty {
@@ -169,6 +180,10 @@ struct LibraryView: View {
         }
         .pageBackground()
         .refreshable { library.refresh() }
+        .onChange(of: presentSystems) { systems in
+            if let selectedSystem, !systems.contains(selectedSystem) { self.selectedSystem = nil }
+        }
+        .onChange(of: hasFavorites) { if !$0 { favoritesOnly = false } }
         .toolbar(.hidden, for: .navigationBar)
         .overlay(alignment: .bottom) { banners }
         .fileImporter(isPresented: $showCoverImporter, allowedContentTypes: [.image],
@@ -308,7 +323,7 @@ struct LibraryView: View {
                 }
 
                 HStack(spacing: 6) {
-                    ForEach([".3ds", ".cci", ".cxi", ".cia"], id: \.self) { ext in
+                    ForEach([".3ds", ".nds", ".gba", ".gbc", ".gb"], id: \.self) { ext in
                         Text(ext)
                             .font(.system(size: 11, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.secondaryText)
@@ -386,22 +401,23 @@ struct LibraryView: View {
 
     // MARK: - Shelf Controls & Unified List
 
+    private var systemFilters: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                PIEMUFilterChip(title: "전체", isSelected: selectedSystem == nil && !favoritesOnly) { selectedSystem = nil; favoritesOnly = false }
+                if hasFavorites {
+                    PIEMUFilterChip(title: "즐겨찾기", isSelected: favoritesOnly) { favoritesOnly.toggle() }
+                }
+                ForEach(presentSystems) { system in
+                    PIEMUFilterChip(title: system.displayName, isSelected: selectedSystem == system) { selectedSystem = system }
+                }
+            }
+        }
+    }
+
     private var shelfControls: some View {
         HStack(spacing: 8) {
-            if hasFavorites && search.isEmpty {
-                PIEMUFilterChip(title: "전체", count: library.games.count, isSelected: !favoritesOnly) {
-                    withAnimation(.easeOut(duration: 0.16)) { favoritesOnly = false }
-                }
-                PIEMUFilterChip(
-                    title: "즐겨찾기",
-                    count: library.games.filter { meta.isFavorite($0) }.count,
-                    isSelected: favoritesOnly
-                ) {
-                    withAnimation(.easeOut(duration: 0.16)) { favoritesOnly = true }
-                }
-            } else {
-                PIEMUSectionHeader(title: "보관함", trailing: "\(displayedGames.count)개")
-            }
+            PIEMUSectionHeader(title: "보관함", trailing: "\(displayedGames.count)개")
 
             Spacer(minLength: 0)
 
@@ -488,7 +504,7 @@ struct LibraryView: View {
                 Label("기본 아이콘으로 복원", systemImage: "arrow.uturn.backward")
             }
         }
-        if game.supportsSaveStates {
+        if game.system == .n3ds && game.supportsSaveStates {
             Button {
                 if store.isUnlocked(.cheats) {
                     cheatTargetGame = game
@@ -501,7 +517,7 @@ struct LibraryView: View {
             }
         }
         Divider()
-        Text(game.titleIDString)
+        Text(game.system == .n3ds ? game.titleIDString : game.system.fullName)
         if let v = game.updateVersion { Text("업데이트 \(Game.versionString(v))") }
         if game.hasDLC { Text("DLC 설치됨") }
         if !game.isInstalledTitle {
@@ -653,13 +669,12 @@ private struct CartridgeSleeveTile: View {
                     .strokeBorder(Theme.hairline, lineWidth: 0.6)
             }
             .overlay(alignment: .bottomLeading) {
-                if customCover == nil {
-                    Text(game.fileType)
-                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(Theme.tertiaryText)
-                        .padding(.horizontal, 11)
-                        .padding(.bottom, 9)
-                }
+                Text(game.system.displayName)
+                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 7).padding(.vertical, 4)
+                    .background(Theme.background.opacity(0.94), in: Capsule())
+                    .padding(8)
             }
             .overlay(alignment: .topTrailing) {
                 if game.encrypted {
@@ -739,7 +754,7 @@ private struct GameListRow: View {
                     }
                 }
                 HStack(spacing: 6) {
-                    Text(game.fileType)
+                    Text(game.system.displayName)
                     if let entry = history.entry(for: game), entry.seconds > 60 {
                         Text("·")
                         Text(entry.seconds.playTimeText).monospacedDigit()
@@ -768,7 +783,7 @@ struct GameIcon: View {
     var body: some View {
         Group {
             if let img = game.icon {
-                Image(uiImage: img).resizable().interpolation(.high).scaledToFill()
+                Image(uiImage: img).resizable().interpolation(game.system == .nds ? .none : .high).scaledToFill()
             } else {
                 ZStack {
                     Theme.raised

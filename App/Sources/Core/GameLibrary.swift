@@ -1,5 +1,6 @@
 import AzaharCore
 import Foundation
+import CryptoKit
 import UIKit
 import UniformTypeIdentifiers
 
@@ -12,19 +13,36 @@ struct Game: Identifiable, Hashable {
     let encrypted: Bool
     let icon: UIImage?
     let isInstalledTitle: Bool
+    let system: GameSystem
     /// Installed update (0004000E…) for this game, applied automatically when it boots.
     var updateVersion: UInt16?
     /// Installed add-on content (0004008C…) for this game.
     var hasDLC = false
 
+    init(url: URL, title: String, publisher: String, titleID: UInt64, fileType: String,
+         encrypted: Bool, icon: UIImage?, isInstalledTitle: Bool, system: GameSystem = .n3ds,
+         updateVersion: UInt16? = nil, hasDLC: Bool = false) {
+        self.url = url; self.title = title; self.publisher = publisher; self.titleID = titleID
+        self.fileType = fileType; self.encrypted = encrypted; self.icon = icon
+        self.isInstalledTitle = isInstalledTitle; self.system = system
+        self.updateVersion = updateVersion; self.hasDLC = hasDLC
+    }
+
     /// Azahar's .3dsx loader reports no title ID, so all homebrew has ID 0. Play history and
     /// pictures are keyed by file name for those, or every homebrew game would share one entry.
     var historyKey: String {
-        titleID != 0 ? titleIDString : "3DSX-" + url.deletingPathExtension().lastPathComponent
+        system != .n3ds ? system.rawValue + "-" + storageHash : titleID != 0 ? titleIDString : "3DSX-" + url.deletingPathExtension().lastPathComponent
     }
     /// The core names save-state files by title ID, so with ID 0 every homebrew game would read
     /// and overwrite the same files (and could load another game's state). Off for those.
-    var supportsSaveStates: Bool { titleID != 0 }
+    var supportsSaveStates: Bool { system != .n3ds || titleID != 0 }
+
+    /// Stable within Games/ even when iOS changes the sandbox container path.
+    var storageHash: String {
+        let path = url.standardizedFileURL.path
+        let relative = path.components(separatedBy: "/Games/").last ?? url.lastPathComponent
+        return SHA256.hash(data: Data((system.rawValue + "/" + relative).utf8)).map { String(format: "%02x", $0) }.joined()
+    }
 
     var id: String { url.path }
     var titleIDString: String { String(format: "%016llX", titleID) }
@@ -61,13 +79,13 @@ final class GameLibrary: ObservableObject {
     @Published var installProgress: Double?
     @Published private(set) var installingName: String?
 
-    static let romExtensions: Set<String> = ["3ds", "cci", "cxi", "3dsx", "app", "elf", "axf", "zcci", "zcxi", "z3dsx"]
-    static let ciaExtensions: Set<String> = ["cia", "zcia"]
-    static let installedFolderName = "설치된 CIA"
-    static let failedFolderName = "설치 실패"
+    nonisolated static let romExtensions: Set<String> = Set(GameSystem.allCases.flatMap { $0.fileExtensions })
+    nonisolated static let ciaExtensions: Set<String> = ["cia", "zcia"]
+    nonisolated static let installedFolderName = "설치된 CIA"
+    nonisolated static let failedFolderName = "설치 실패"
     static let importTypes: [UTType] = {
         var types: [UTType] = [.data]
-        for ext in ["3ds", "cci", "cxi", "cia", "3dsx", "app", "elf", "zcci", "zcxi", "z3dsx", "zcia"] {
+        for ext in romExtensions.union(ciaExtensions).sorted() {
             if let t = UTType(filenameExtension: ext) { types.append(t) }
         }
         return types
@@ -338,6 +356,12 @@ final class GameLibrary: ObservableObject {
     }
 
     nonisolated static func loadInfo(_ url: URL, installed: Bool) -> Game? {
+        if let info = HandheldRomProbe.probe(url) {
+            return Game(url: url, title: info.title.isEmpty ? url.deletingPathExtension().lastPathComponent : info.title,
+                        publisher: info.gameCode, titleID: 0, fileType: info.system.displayName,
+                        encrypted: false, icon: info.icon, isInstalledTitle: false, system: info.system)
+        }
+        guard GameSystem.from(extension: url.pathExtension) == .n3ds || installed else { return nil }
         var info = AZGameInfo()
         let language = preferredSMDHLanguage()
         guard az_get_game_info(url.path, language, &info) else { return nil }

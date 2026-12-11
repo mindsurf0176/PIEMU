@@ -85,6 +85,10 @@ final class PlayHistory: ObservableObject {
         store(image, at: Self.slotURL(game.historyKey, slot))
     }
 
+    func storeHandheldScene(_ image: UIImage, game: Game) {
+        store(image, at: Self.lastSceneURL(game.historyKey))
+    }
+
     private func store(_ image: UIImage, at url: URL) {
         try? FileManager.default.createDirectory(at: Self.thumbsDirectory, withIntermediateDirectories: true)
         if let data = image.pngData() { try? data.write(to: url, options: .atomic) }
@@ -115,6 +119,13 @@ final class PlayHistory: ObservableObject {
 
     /// Save states of `game` from <user>/states/<TITLEID>.<NN>.cst, newest first.
     func saveStates(of game: Game) -> [SlotInfo] {
+        if game.system != .n3ds {
+            return (1...10).compactMap { slot in
+                let url = HandheldSessionHost.stateURL(for: game, slot: slot)
+                guard let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate else { return nil }
+                return SlotInfo(slot: slot, date: date)
+            }.sorted { $0.date > $1.date }
+        }
         let dir = EmulatorCore.shared.userDirectory.appendingPathComponent("states", isDirectory: true)
         let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         guard game.supportsSaveStates else { return [] }
