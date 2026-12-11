@@ -215,44 +215,44 @@ def build_portrait(folder, device, style, flex):
         width, height = 393, 852
         top_w, top_y = 385, 60
         bot_w, gap = 264, 10
-        stick_pos = (74, 578)
-        dpad_pos = (74, 682)
-        abxy_center = (314, 602)
-        abxy_step, abxy_size = 45, 44
-        cstick_pos = (212, 686)
-        shortcut_y = 782
-        stick_size, stick_cap = 74, 44
-        dpad_size = 84
-        cstick_size, cstick_cap = 44, 24
-        shoulder_w, shoulder_h = 46, 42
+        stick_pos = (78, 578)
+        dpad_pos = (78, 690)
+        abxy_center = (304, 608)
+        abxy_step, abxy_size = 48, 46
+        cstick_pos = (206, 696)
+        shortcut_y = 796
+        stick_size, stick_cap = 78, 46
+        dpad_size = 90
+        cstick_size, cstick_cap = 48, 26
+        shoulder_w, shoulder_h = 50, 48
     elif (device, style) == ("iphone", "standard"):
         width, height = 375, 667
         top_w, top_y = 340, 14
         bot_w, gap = 228, 8
-        stick_pos = (68, 446)
-        dpad_pos = (68, 540)
-        abxy_center = (304, 474)
-        abxy_step, abxy_size = 41, 40
-        cstick_pos = (204, 548)
-        shortcut_y = 626
-        stick_size, stick_cap = 66, 38
-        dpad_size = 76
-        cstick_size, cstick_cap = 40, 22
-        shoulder_w, shoulder_h = 44, 36
+        stick_pos = (70, 448)
+        dpad_pos = (70, 542)
+        abxy_center = (296, 474)
+        abxy_step, abxy_size = 43, 42
+        cstick_pos = (198, 550)
+        shortcut_y = 630
+        stick_size, stick_cap = 70, 40
+        dpad_size = 80
+        cstick_size, cstick_cap = 44, 24
+        shoulder_w, shoulder_h = 50, 40
     else:  # ipad standard
         width, height = 768, 1024
         top_w, top_y = 600, 36
         bot_w, gap = 416, 14
-        stick_pos = (112, 744)
-        dpad_pos = (112, 858)
-        abxy_center = (652, 772)
-        abxy_step, abxy_size = 50, 48
-        cstick_pos = (526, 868)
-        shortcut_y = 966
-        stick_size, stick_cap = 84, 50
-        dpad_size = 94
-        cstick_size, cstick_cap = 52, 28
-        shoulder_w, shoulder_h = 60, 46
+        stick_pos = (114, 766)
+        dpad_pos = (114, 876)
+        abxy_center = (644, 790)
+        abxy_step, abxy_size = 52, 50
+        cstick_pos = (516, 882)
+        shortcut_y = 974
+        stick_size, stick_cap = 88, 52
+        dpad_size = 96
+        cstick_size, cstick_cap = 54, 30
+        shoulder_w, shoulder_h = 68, 52
 
     top = screen_rect((width - top_w) / 2, top_y, top_w, False)
     bot_y = top_y + top["outputFrame"]["height"] + gap
@@ -279,7 +279,7 @@ def build_portrait(folder, device, style, flex):
     bot_mid_y = bot_y + bottom["outputFrame"]["height"] / 2
     left_margin_x = (width - bot_w) / 4
     right_margin_x = width - left_margin_x
-    tab_offset = min(38, bottom["outputFrame"]["height"] * 0.24)
+    tab_offset = min(54 if width >= 700 else 44, bottom["outputFrame"]["height"] * 0.24)
     button("l", left_margin_x, bot_mid_y - tab_offset, shoulder_w, shoulder_h)
     button("zl", left_margin_x, bot_mid_y + tab_offset, shoulder_w, shoulder_h)
     button("r", right_margin_x, bot_mid_y - tab_offset, shoulder_w, shoulder_h)
@@ -296,8 +296,8 @@ def build_portrait(folder, device, style, flex):
     stick("cstick", cstick_pos[0], cstick_pos[1], cstick_size, cstick_cap, "rightThumbstick")
 
     # Bottom slim utility bar
-    sw = 50 if width < 400 else 64
-    sh = 28
+    sw = 52 if width < 400 else 68
+    sh = 30 if width >= 390 else 28
     for idx, name in enumerate(SHORTCUT_NAMES):
         x = width / 2 + (idx - 2.5) * (sw + 6)
         button(name, x, shortcut_y, sw, sh)
@@ -315,55 +315,55 @@ def build_landscape(folder, device, style, flex):
     """Side-by-side asymmetric dual-screen landscape for massively larger gameplay area."""
     if (device, style) == ("iphone", "edgeToEdge"):
         width, height = 852, 393
-        # Center canvas x=150..704 (554pt): Top 370x222 + 10pt gap + Bottom 174x130.5
-        top_x, top_y, top_w = 150, 56, 370
-        bot_x, bot_y, bot_w = 530, 102, 174
-        left_x, right_x = 80, 772
-        shoulder_y = 48
-        stick_pos = (left_x, 152)
+        # Symmetric 158pt control wings around center dual-screen canvas (x=158..694)
+        top_x, top_y, top_w = 158, 42, 356
+        bot_x, bot_y, bot_w = 524, 84, 170
+        left_x, right_x = 84, 768
+        shoulder_y = 50
+        stick_pos = (left_x, 162)
+        dpad_pos = (left_x, 274)
+        abxy_center = (right_x, 180)
+        abxy_step, abxy_size = 44, 42
+        cstick_pos = (right_x, 294)
+        shortcut_y = 338
+        stick_size, stick_cap = 74, 44
+        dpad_size = 84
+        cstick_size, cstick_cap = 46, 26
+        shoulder_w, shoulder_h = 52, 34
+    elif (device, style) == ("iphone", "standard"):
+        width, height = 667, 375
+        # Symmetric 136pt control wings around center dual-screen canvas (x=136..531)
+        top_x, top_y, top_w = 136, 54, 260
+        bot_x, bot_y, bot_w = 404, 86, 127
+        left_x, right_x = 68, 599
+        shoulder_y = 44
+        stick_pos = (left_x, 150)
         dpad_pos = (left_x, 256)
         abxy_center = (right_x, 168)
         abxy_step, abxy_size = 40, 38
-        cstick_pos = (right_x, 276)
-        shortcut_y = 338
-        stick_size, stick_cap = 68, 40
-        dpad_size = 78
-        cstick_size, cstick_cap = 44, 24
+        cstick_pos = (right_x, 274)
+        shortcut_y = 332
+        stick_size, stick_cap = 66, 38
+        dpad_size = 76
+        cstick_size, cstick_cap = 42, 22
         shoulder_w, shoulder_h = 46, 32
-    elif (device, style) == ("iphone", "standard"):
-        width, height = 667, 375
-        # Center canvas x=132..535 (403pt): Top 266x160 + 8pt gap + Bottom 128x96
-        top_x, top_y, top_w = 132, 68, 266
-        bot_x, bot_y, bot_w = 406, 100, 128
-        left_x, right_x = 64, 603
-        shoulder_y = 42
-        stick_pos = (left_x, 142)
-        dpad_pos = (left_x, 240)
-        abxy_center = (right_x, 158)
-        abxy_step, abxy_size = 38, 36
-        cstick_pos = (right_x, 260)
-        shortcut_y = 328
-        stick_size, stick_cap = 62, 36
-        dpad_size = 72
-        cstick_size, cstick_cap = 40, 22
-        shoulder_w, shoulder_h = 44, 30
     else:  # ipad standard
         width, height = 1024, 768
-        # Side-by-side center canvas x=166..858 (692pt): Top 460x276 + 12pt gap + Bottom 220x165
-        top_x, top_y, top_w = 166, 174, 460
-        bot_x, bot_y, bot_w = 638, 230, 220
-        left_x, right_x = 84, 940
-        shoulder_y = 148
-        stick_pos = (left_x, 310)
-        dpad_pos = (left_x, 444)
-        abxy_center = (right_x, 328)
-        abxy_step, abxy_size = 46, 44
-        cstick_pos = (right_x, 460)
+        # Symmetric 176pt control wings around center dual-screen canvas (x=176..848)
+        top_x, top_y, top_w = 176, 174, 446
+        bot_x, bot_y, bot_w = 634, 228, 214
+        left_x, right_x = 88, 936
+        shoulder_y = 152
+        stick_pos = (left_x, 330)
+        dpad_pos = (left_x, 466)
+        abxy_center = (right_x, 356)
+        abxy_step, abxy_size = 48, 46
+        cstick_pos = (right_x, 488)
         shortcut_y = 696
-        stick_size, stick_cap = 78, 46
-        dpad_size = 88
-        cstick_size, cstick_cap = 48, 26
-        shoulder_w, shoulder_h = 54, 38
+        stick_size, stick_cap = 84, 50
+        dpad_size = 94
+        cstick_size, cstick_cap = 52, 28
+        shoulder_w, shoulder_h = 60, 42
 
     top = screen_rect(top_x, top_y, top_w, False)
     bottom = screen_rect(bot_x, bot_y, bot_w, True)
@@ -400,8 +400,8 @@ def build_landscape(folder, device, style, flex):
         button(name, cx + dx * abxy_step, cy + dy * abxy_step, abxy_size, abxy_size)
     stick("cstick", cstick_pos[0], cstick_pos[1], cstick_size, cstick_cap, "rightThumbstick")
 
-    sw = 52 if device == "iphone" else 64
-    sh = 28
+    sw = 52 if width < 700 else (56 if width < 900 else 68)
+    sh = 30 if width >= 700 else 28
     for idx, name in enumerate(SHORTCUT_NAMES):
         x = width / 2 + (idx - 2.5) * (sw + 6)
         button(name, x, shortcut_y, sw, sh)

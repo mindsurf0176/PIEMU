@@ -181,38 +181,39 @@ struct HandheldEmulationScreen: View {
             }
         } else if landscape {
             HStack(spacing: 0) {
-                Spacer(minLength: 144)
+                Spacer(minLength: 158)
                 if game.system.isDualScreen {
                     HStack(spacing: 10) {
                         screen(bottom: swapped)
                         screen(bottom: !swapped)
                     }
-                    .padding(.vertical, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 40)
                 } else {
                     screen(bottom: false)
-                        .padding(.vertical, 14)
+                        .padding(.top, 8)
+                        .padding(.bottom, 40)
                 }
-                Spacer(minLength: 144)
+                Spacer(minLength: 158)
             }
-            .padding(.bottom, 34)
         } else {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 if game.system.isDualScreen {
                     screen(bottom: swapped)
                         .frame(maxWidth: .infinity)
-                        .frame(height: min(size.width * 0.75, size.height * 0.36))
+                        .frame(height: min(size.width * 0.75, size.height * 0.33))
                     screen(bottom: !swapped)
-                        .frame(maxWidth: max(180, size.width - 124))
-                        .frame(height: min((size.width - 124) * 0.75, size.height * 0.25))
+                        .frame(maxWidth: max(180, size.width - 132))
+                        .frame(height: min((size.width - 132) * 0.75, size.height * 0.24))
                 } else {
                     screen(bottom: false)
                         .frame(maxWidth: .infinity)
-                        .frame(height: min(size.width / 1.45, size.height * 0.44))
+                        .frame(height: min(size.width / 1.42, size.height * 0.40))
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 6)
-            .padding(.top, 8)
+            .padding(.top, 10)
         }
     }
 
@@ -447,6 +448,7 @@ private final class HandheldMultiTouchUIView: UIView {
         let shape = CAShapeLayer()
         let text = CATextLayer()
         let activeArms = CAShapeLayer()
+        let dpadMarks = CAShapeLayer()
         var pressed = false
         var dpadKeys: HandheldKey = []
 
@@ -457,6 +459,11 @@ private final class HandheldMultiTouchUIView: UIView {
             text.contentsScale = UIScreen.main.scale
             text.string = label
             text.font = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+            dpadMarks.strokeColor = UIColor(white: 1, alpha: 0.36).cgColor
+            dpadMarks.fillColor = UIColor.clear.cgColor
+            dpadMarks.lineWidth = 1.6
+            dpadMarks.lineCap = .round
+            dpadMarks.lineJoin = .round
         }
 
         func layout() {
@@ -465,11 +472,13 @@ private final class HandheldMultiTouchUIView: UIView {
             if kind == .dpad {
                 shape.path = Self.crossPath(in: bounds)
                 activeArms.frame = frame
+                dpadMarks.frame = frame
+                dpadMarks.path = Self.chevronsPath(in: bounds)
                 text.isHidden = true
             } else {
-                let radius = isRound ? min(bounds.width, bounds.height) / 2 : min(bounds.height / 2, 12)
+                let radius = isRound ? min(bounds.width, bounds.height) / 2 : min(bounds.height / 2, 13)
                 shape.path = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
-                let fontSize: CGFloat = label.count == 1 ? 16 : (label.count <= 2 ? 10.5 : 9.0)
+                let fontSize: CGFloat = label.count == 1 ? 18 : (label.count <= 2 ? 11 : 9.5)
                 text.fontSize = fontSize
                 text.font = UIFont.monospacedSystemFont(ofSize: fontSize, weight: .semibold)
                 text.frame = CGRect(x: frame.minX, y: frame.midY - fontSize * 0.65, width: frame.width, height: fontSize * 1.3)
@@ -482,17 +491,44 @@ private final class HandheldMultiTouchUIView: UIView {
             CATransaction.setDisableActions(true)
             text.string = label
             if kind == .dpad {
-                shape.fillColor = UIColor(hex: 0x1A1A20, alpha: 0.88).cgColor
-                shape.strokeColor = UIColor(white: 1, alpha: 0.16).cgColor
+                shape.fillColor = UIColor(hex: 0x1A1A20, alpha: 0.90).cgColor
+                shape.strokeColor = UIColor(white: 1, alpha: 0.18).cgColor
                 activeArms.fillColor = UIColor(white: 1, alpha: 0.30).cgColor
                 activeArms.path = Self.armsPath(dpadKeys, in: CGRect(origin: .zero, size: frame.size))
             } else {
                 let lit = pressed || activeHighlight
-                shape.fillColor = (lit ? UIColor(hex: 0xF5F5F7, alpha: 0.95) : UIColor(hex: 0x1A1A20, alpha: 0.86)).cgColor
-                shape.strokeColor = UIColor(white: 1, alpha: lit ? 0.55 : 0.16).cgColor
-                text.foregroundColor = (lit ? UIColor(hex: 0x09090B) : UIColor(hex: 0xE5E5EA)).cgColor
+                shape.fillColor = (lit ? UIColor(hex: 0xF5F5F7, alpha: 0.95) : UIColor(hex: 0x1A1A20, alpha: 0.88)).cgColor
+                shape.strokeColor = UIColor(white: 1, alpha: lit ? 0.58 : 0.18).cgColor
+                text.foregroundColor = (lit ? UIColor(hex: 0x09090B) : UIColor(hex: 0xECECF0)).cgColor
             }
             CATransaction.commit()
+        }
+
+        static func chevronsPath(in r: CGRect) -> CGPath {
+            let t = r.width / 3
+            let cx = r.midX, cy = r.midY
+            let s = t * 0.16, d = t * 1.12
+            let p = CGMutablePath()
+            // Up
+            p.move(to: CGPoint(x: cx - s, y: cy - d + s))
+            p.addLine(to: CGPoint(x: cx, y: cy - d))
+            p.addLine(to: CGPoint(x: cx + s, y: cy - d + s))
+            // Down
+            p.move(to: CGPoint(x: cx - s, y: cy + d - s))
+            p.addLine(to: CGPoint(x: cx, y: cy + d))
+            p.addLine(to: CGPoint(x: cx + s, y: cy + d - s))
+            // Left
+            p.move(to: CGPoint(x: cx - d + s, y: cy - s))
+            p.addLine(to: CGPoint(x: cx - d, y: cy))
+            p.addLine(to: CGPoint(x: cx - d + s, y: cy + s))
+            // Right
+            p.move(to: CGPoint(x: cx + d - s, y: cy - s))
+            p.addLine(to: CGPoint(x: cx + d, y: cy))
+            p.addLine(to: CGPoint(x: cx + d - s, y: cy + s))
+            // Subtle center pivot circle
+            let cr = t * 0.20
+            p.addEllipse(in: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2))
+            return p
         }
 
         static func crossPath(in r: CGRect) -> CGPath {
@@ -587,7 +623,10 @@ private final class HandheldMultiTouchUIView: UIView {
 
         for c in controls {
             layer.addSublayer(c.shape)
-            if c.kind == .dpad { layer.addSublayer(c.activeArms) }
+            if c.kind == .dpad {
+                layer.addSublayer(c.activeArms)
+                layer.addSublayer(c.dpadMarks)
+            }
             layer.addSublayer(c.text)
         }
     }
@@ -608,82 +647,120 @@ private final class HandheldMultiTouchUIView: UIView {
         let utilKinds: [ControlKind] = [.key(.select), .quickSave, .menu, .quickLoad, .fastForward, .key(.start)]
 
         if landscape {
-            let leftX = safe.minX + 12
-            let rightX = safe.maxX - 12
-            let midY = bounds.midY - 6
-            let dpadSize: CGFloat = min(116, safe.height * 0.36)
-            place(.dpad, CGRect(x: leftX, y: midY - dpadSize / 2, width: dpadSize, height: dpadSize))
+            // Ergonomic horizontal layout: controls sit in the natural lower-half thumb arc (~62% down),
+            // with generous top corner shoulder paddles.
+            let leftX = safe.minX + 16
+            let rightX = safe.maxX - 16
+            let dpadSize: CGFloat = min(134, safe.height * 0.40)
+            let thumbY = safe.maxY - max(108, dpadSize * 0.58 + 26)
+
+            place(.dpad, CGRect(x: leftX, y: thumbY - dpadSize / 2, width: dpadSize, height: dpadSize))
 
             if system.hasXYButtons {
-                let s: CGFloat = 44, step: CGFloat = 40
-                let cx = rightX - 66
-                place(.key(.x), CGRect(x: cx - s / 2, y: midY - step - s / 2, width: s, height: s))
-                place(.key(.b), CGRect(x: cx - s / 2, y: midY + step - s / 2, width: s, height: s))
-                place(.key(.y), CGRect(x: cx - step - s / 2, y: midY - s / 2, width: s, height: s))
-                place(.key(.a), CGRect(x: cx + step - s / 2, y: midY - s / 2, width: s, height: s))
+                let s: CGFloat = 46, step: CGFloat = 44
+                let cx = rightX - 72
+                place(.key(.x), CGRect(x: cx - s / 2, y: thumbY - step - s / 2, width: s, height: s))
+                place(.key(.b), CGRect(x: cx - s / 2, y: thumbY + step - s / 2, width: s, height: s))
+                place(.key(.y), CGRect(x: cx - step - s / 2, y: thumbY - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + step - s / 2, y: thumbY - s / 2, width: s, height: s))
             } else {
-                let s: CGFloat = 54
-                let cx = rightX - 64
-                place(.key(.b), CGRect(x: cx - 32 - s / 2, y: midY + 14 - s / 2, width: s, height: s))
-                place(.key(.a), CGRect(x: cx + 30 - s / 2, y: midY - 14 - s / 2, width: s, height: s))
+                let s: CGFloat = 62
+                let cx = rightX - 70
+                place(.key(.b), CGRect(x: cx - 35 - s / 2, y: thumbY + 15 - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + 33 - s / 2, y: thumbY - 15 - s / 2, width: s, height: s))
             }
 
             if system.hasShoulderButtons {
-                place(.key(.l), CGRect(x: leftX, y: safe.minY + 8, width: 64, height: 34))
-                place(.key(.r), CGRect(x: rightX - 64, y: safe.minY + 8, width: 64, height: 34))
+                place(.key(.l), CGRect(x: leftX, y: safe.minY + 10, width: 92, height: 40))
+                place(.key(.r), CGRect(x: rightX - 92, y: safe.minY + 10, width: 92, height: 40))
             }
 
-            let utilY = safe.maxY - 30
-            let uw: CGFloat = 54, uh: CGFloat = 28, gap: CGFloat = 6
+            let utilY = safe.maxY - 32
+            let uw: CGFloat = 56, uh: CGFloat = 30, gap: CGFloat = 7
             let total = uw * CGFloat(utilKinds.count) + gap * CGFloat(utilKinds.count - 1)
             let ux = bounds.midX - total / 2
             for (idx, kind) in utilKinds.enumerated() {
                 place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
             }
         } else {
+            // Ergonomic portrait layout: comfortable mid-lower thumb zone (no bottom-edge cramping!),
+            // spacious D-Pad & oversized face buttons, and well-spaced Select/Start + utility strip.
             let padW = safe.width
             let utilY = safe.maxY - 36
-            let dpadSize: CGFloat = min(132, padW * 0.34)
-            let thumbCenterY = utilY - 96
 
-            place(.dpad, CGRect(x: safe.minX + 18, y: thumbCenterY - dpadSize / 2, width: dpadSize, height: dpadSize))
+            if system.isDualScreen {
+                let dpadSize: CGFloat = min(136, padW * 0.35)
+                let screenBottom = safe.minY + 10
+                    + min(safe.width * 0.75, safe.height * 0.33) + 8
+                    + min((safe.width - 132) * 0.75, safe.height * 0.24)
+                let thumbY = (screenBottom + (utilY - 10)) / 2
 
-            if system.hasXYButtons {
-                let s: CGFloat = 48, step: CGFloat = 45
-                let cx = safe.maxX - 78
-                place(.key(.x), CGRect(x: cx - s / 2, y: thumbCenterY - step - s / 2, width: s, height: s))
-                place(.key(.b), CGRect(x: cx - s / 2, y: thumbCenterY + step - s / 2, width: s, height: s))
-                place(.key(.y), CGRect(x: cx - step - s / 2, y: thumbCenterY - s / 2, width: s, height: s))
-                place(.key(.a), CGRect(x: cx + step - s / 2, y: thumbCenterY - s / 2, width: s, height: s))
+                place(.dpad, CGRect(x: safe.minX + 20, y: thumbY - dpadSize / 2, width: dpadSize, height: dpadSize))
+
+                let s: CGFloat = 50, step: CGFloat = 47
+                let cx = safe.maxX - 84
+                place(.key(.x), CGRect(x: cx - s / 2, y: thumbY - step - s / 2, width: s, height: s))
+                place(.key(.b), CGRect(x: cx - s / 2, y: thumbY + step - s / 2, width: s, height: s))
+                place(.key(.y), CGRect(x: cx - step - s / 2, y: thumbY - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + step - s / 2, y: thumbY - s / 2, width: s, height: s))
+
+                // Ergonomic L / R side paddles flanking the DS bottom touch screen
+                let topH = min(safe.width * 0.75, safe.height * 0.33)
+                let botH = min((safe.width - 132) * 0.75, safe.height * 0.24)
+                let botMidY = safe.minY + 10 + topH + 8 + botH / 2
+                let sw: CGFloat = 50, sh: CGFloat = 54
+                place(.key(.l), CGRect(x: safe.minX + 8, y: botMidY - sh / 2, width: sw, height: sh))
+                place(.key(.r), CGRect(x: safe.maxX - sw - 8, y: botMidY - sh / 2, width: sw, height: sh))
+
+                let gap: CGFloat = 6
+                let uw: CGFloat = min(56, (safe.width - 24 - gap * CGFloat(utilKinds.count - 1)) / CGFloat(utilKinds.count))
+                let uh: CGFloat = 31
+                let total = uw * CGFloat(utilKinds.count) + gap * CGFloat(utilKinds.count - 1)
+                let ux = bounds.midX - total / 2
+                for (idx, kind) in utilKinds.enumerated() {
+                    place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
+                }
             } else {
-                let s: CGFloat = 58
-                let cx = safe.maxX - 78
-                place(.key(.b), CGRect(x: cx - 34 - s / 2, y: thumbCenterY + 16 - s / 2, width: s, height: s))
-                place(.key(.a), CGRect(x: cx + 32 - s / 2, y: thumbCenterY - 16 - s / 2, width: s, height: s))
-            }
+                // Single-screen handheld (GBA / GBC / GB): generous ergonomic thumb deck right in the sweet spot!
+                let screenBottom = safe.minY + 10 + min(safe.width / 1.42, safe.height * 0.40)
+                let deckTop = screenBottom + (system.hasShoulderButtons ? 62 : 24)
+                let startSelectY = utilY - 48
+                let thumbY = (deckTop + startSelectY) / 2
+                let dpadSize: CGFloat = min(146, padW * 0.37)
 
-            if system.hasShoulderButtons {
-                let shoulderY: CGFloat = system.isDualScreen
-                    ? safe.minY + min(safe.width * 0.75, safe.height * 0.36) + 52
-                    : thumbCenterY - dpadSize / 2 - 58
-                let sw: CGFloat = system.isDualScreen ? 48 : 76
-                let sh: CGFloat = 38
-                place(.key(.l), CGRect(x: safe.minX + 8, y: shoulderY, width: sw, height: sh))
-                place(.key(.r), CGRect(x: safe.maxX - sw - 8, y: shoulderY, width: sw, height: sh))
-            }
+                place(.dpad, CGRect(x: safe.minX + 24, y: thumbY - dpadSize / 2, width: dpadSize, height: dpadSize))
 
-            let gap: CGFloat = 6
-            let uw: CGFloat = min(56, (safe.width - 24 - gap * CGFloat(utilKinds.count - 1)) / CGFloat(utilKinds.count))
-            let uh: CGFloat = 29
-            let total = uw * CGFloat(utilKinds.count) + gap * CGFloat(utilKinds.count - 1)
-            let ux = bounds.midX - total / 2
-            for (idx, kind) in utilKinds.enumerated() {
-                place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
+                let s: CGFloat = 66
+                let cx = safe.maxX - 88
+                place(.key(.b), CGRect(x: cx - 37 - s / 2, y: thumbY + 17 - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + 35 - s / 2, y: thumbY - 17 - s / 2, width: s, height: s))
+
+                if system.hasShoulderButtons {
+                    let sw: CGFloat = 94, sh: CGFloat = 40
+                    let sy = screenBottom + 14
+                    place(.key(.l), CGRect(x: safe.minX + 18, y: sy, width: sw, height: sh))
+                    place(.key(.r), CGRect(x: safe.maxX - sw - 18, y: sy, width: sw, height: sh))
+                }
+
+                // Dedicated comfortable SELECT & START pills right under the thumb arc
+                let ssW: CGFloat = 78, ssH: CGFloat = 32, ssGap: CGFloat = 18
+                place(.key(.select), CGRect(x: bounds.midX - ssGap / 2 - ssW, y: startSelectY, width: ssW, height: ssH))
+                place(.key(.start), CGRect(x: bounds.midX + ssGap / 2, y: startSelectY, width: ssW, height: ssH))
+
+                // Clean 4-pill utility strip at the bottom (QS · MENU · QL · FF)
+                let singleUtils: [ControlKind] = [.quickSave, .menu, .quickLoad, .fastForward]
+                let gap: CGFloat = 10
+                let uw: CGFloat = 64, uh: CGFloat = 31
+                let total = uw * CGFloat(singleUtils.count) + gap * CGFloat(singleUtils.count - 1)
+                let ux = bounds.midX - total / 2
+                for (idx, kind) in singleUtils.enumerated() {
+                    place(kind, CGRect(x: ux + CGFloat(idx) * (uw + gap), y: utilY, width: uw, height: uh))
+                }
             }
         }
     }
 
-    private func hitControlIndex(at point: CGPoint, slack: CGFloat = 7) -> Int? {
+    private func hitControlIndex(at point: CGPoint, slack: CGFloat = 12) -> Int? {
         for (i, c) in controls.enumerated() where c.frame.insetBy(dx: -slack, dy: -slack).contains(point) {
             return i
         }
