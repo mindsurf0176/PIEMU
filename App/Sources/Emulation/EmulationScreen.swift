@@ -316,10 +316,10 @@ struct EmulationScreen: View {
 
     private func pill<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         HStack(spacing: 5, content: content)
-            .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 0.5))
+            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+            .padding(.horizontal, 9).padding(.vertical, 4.5)
+            .background(Color.black.opacity(0.65), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
     }
 
     // MARK: Pause panel
@@ -605,7 +605,7 @@ private struct PausePanel: View {
             .padding(.top, landscape ? 16 : 2)
         }
         .frame(maxHeight: landscape ? 420 : 580)
-        .background(Color(UIColor(hex: 0x16171B)).opacity(0.96))
+        .background(Color(UIColor(hex: 0x111114)).opacity(0.97))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -621,23 +621,23 @@ private struct PausePanel: View {
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 15, weight: .medium))
                 Text(title)
                     .font(.caption2.weight(.medium))
                     .lineLimit(1)
             }
-            .foregroundStyle(active ? Theme.onAccent : .white.opacity(0.9))
+            .foregroundStyle(active ? Color(UIColor(hex: 0x09090B)) : .white.opacity(0.9))
             .frame(maxWidth: .infinity, minHeight: 58)
-            .background(active ? Theme.accent : .white.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(active ? Color.white : .white.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.95))
     }
 
     private func toolButton(_ title: String, icon: String, active: Bool = false,
                             destructive: Bool = false, action: @escaping () -> Void) -> some View {
-        let fg: Color = destructive ? Theme.danger : (active ? Theme.accent : .white.opacity(0.85))
-        let bg: Color = destructive ? Theme.danger.opacity(0.14) : .white.opacity(0.07)
+        let fg: Color = destructive ? Theme.danger : (active ? .white : .white.opacity(0.84))
+        let bg: Color = destructive ? Theme.danger.opacity(0.14) : (active ? .white.opacity(0.16) : .white.opacity(0.07))
         return Button {
             Haptics.tap(.light)
             action()
@@ -648,7 +648,7 @@ private struct PausePanel: View {
             }
             .foregroundStyle(fg)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(bg, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.95))
     }
@@ -664,9 +664,13 @@ private struct PausePanel: View {
                 Image(systemName: "plus").font(.system(size: 18, weight: .semibold))
                 Text("슬롯 \(target) 저장").font(.caption.weight(.semibold))
             }
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.white)
             .frame(width: 124, height: 96)
-            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(.white.opacity(0.24), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            }
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
     }

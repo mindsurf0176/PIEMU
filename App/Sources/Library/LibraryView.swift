@@ -8,7 +8,7 @@ struct PlayRequest: Identifiable {
     var id: String { game.id + "#\(loadSlot ?? 0)" }
 }
 
-/// App root: single-screen Library-first architecture (zero tab clutter, zero launch friction).
+/// App root: clean single-screen library architecture with instant sheets for settings/tools.
 struct RootView: View {
     @ObservedObject private var library = GameLibrary.shared
     @State private var playing: PlayRequest?
@@ -27,7 +27,7 @@ struct RootView: View {
                 openBackup: { showBackup = true }
             )
         }
-        .tint(Theme.accent)
+        .tint(Theme.ink)
         .fileImporter(isPresented: $showImporter, allowedContentTypes: GameLibrary.importTypes,
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { library.importFiles(urls) }
@@ -43,7 +43,7 @@ struct RootView: View {
                 SaveBackupView()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("완료") { showBackup = false }
+                            Button("닫기") { showBackup = false }
                         }
                     }
             }
@@ -83,6 +83,7 @@ struct LibraryView: View {
     @State private var showCoverImporter = false
     @State private var cheatTargetGame: Game?
     @State private var paywallFeature: ProFeature?
+    @State private var showSearch = false
     @State private var search = ""
     @State private var favoritesOnly = false
 
@@ -112,69 +113,63 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        Group {
-            if library.games.isEmpty && !library.isScanning {
-                emptyState
-            } else {
-                libraryScroll
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                header
+
+                if library.games.isEmpty && !library.isScanning {
+                    emptyState
+                } else {
+                    if showSearch {
+                        searchField
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+
+                    if let recent = recentGame {
+                        VStack(alignment: .leading, spacing: 10) {
+                            PIEMUSectionHeader(title: "이어하기")
+                            ContinueCard(game: recent, play: play)
+                                .contextMenu { menu(for: recent) }
+                        }
+                    }
+
+                    shelfControls
+
+                    if displayedGames.isEmpty {
+                        VStack(spacing: 6) {
+                            Text("검색 결과가 없습니다")
+                                .font(.subheadline.weight(.semibold))
+                            Text("다른 제목으로 다시 검색해 보세요.")
+                                .font(.caption)
+                                .foregroundStyle(Theme.secondaryText)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 52)
+                    } else if meta.viewMode == .list {
+                        unifiedListView
+                    } else {
+                        LazyVGrid(columns: gridColumns, spacing: 18) {
+                            ForEach(displayedGames) { game in
+                                Button {
+                                    Haptics.tap(.light)
+                                    play(PlayRequest(game: game))
+                                } label: {
+                                    CartridgeSleeveTile(game: game)
+                                }
+                                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.97))
+                                .contextMenu { menu(for: game) }
+                            }
+                        }
+                    }
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle("PIEMU")
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    Haptics.tap(.light)
-                    openSettings()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 16, weight: .medium))
-                }
-                .accessibilityLabel("설정")
-            }
-
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Menu {
-                    Picker("정렬", selection: $meta.sortOrder) {
-                        ForEach(LibrarySortOrder.allCases) { order in
-                            Text(order.title).tag(order)
-                        }
-                    }
-                    Picker("보기", selection: $meta.viewMode) {
-                        ForEach(LibraryViewMode.allCases) { mode in
-                            Label(mode.title, systemImage: mode == .grid ? "square.grid.2x2" : "list.bullet").tag(mode)
-                        }
-                    }
-                    Divider()
-                    Button {
-                        Haptics.tap(.light)
-                        openMultiplayer()
-                    } label: {
-                        Label("멀티플레이", systemImage: "wifi")
-                    }
-                    Button {
-                        Haptics.tap(.light)
-                        openBackup()
-                    } label: {
-                        Label("세이브 백업 및 복원", systemImage: "archivebox")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 16, weight: .medium))
-                }
-                .accessibilityLabel("더 보기")
-
-                Button {
-                    Haptics.tap(.light)
-                    requestImport()
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
-                }
-                .accessibilityLabel("게임 추가")
-            }
-        }
+        .refreshable { library.refresh() }
+        .toolbar(.hidden, for: .navigationBar)
         .overlay(alignment: .bottom) { banners }
         .fileImporter(isPresented: $showCoverImporter, allowedContentTypes: [.image],
                       allowsMultipleSelection: false) { result in
@@ -202,121 +197,272 @@ struct LibraryView: View {
         .onAppear { library.refresh() }
     }
 
-    // MARK: - Empty State
+    // MARK: - Editorial Header
 
-    private var emptyState: some View {
-        VStack(spacing: 20) {
-            Spacer()
-
-            PIEMULogoMark(size: 46, color: Theme.accent)
-                .frame(width: 84, height: 84)
-                .cleanSurface(radius: 22)
-
-            VStack(spacing: 8) {
-                Text("게임을 추가하세요")
-                    .font(.title3.weight(.bold))
-                Text(".3ds, .cci, .cxi, .cia 파일을 가져오면\n바로 플레이할 수 있습니다.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(3)
+    private var header: some View {
+        HStack(alignment: .center, spacing: 10) {
+            HStack(spacing: 9) {
+                PIEMULogoMark(size: 24, color: Theme.ink)
+                Text("PIEMU")
+                    .font(.system(size: 24, weight: .bold))
+                    .tracking(-0.6)
+                if !library.games.isEmpty {
+                    Text("\(library.games.count)")
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Theme.secondaryText)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2.5)
+                        .background(Theme.raised, in: Capsule())
+                }
             }
+
+            Spacer(minLength: 0)
+
+            if !library.games.isEmpty {
+                Button {
+                    Haptics.tap(.light)
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        showSearch.toggle()
+                        if !showSearch { search = "" }
+                    }
+                } label: {
+                    Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(width: 38, height: 38)
+                        .background(Theme.surface, in: Circle())
+                        .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.6) }
+                }
+                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
+                .accessibilityLabel("검색")
+            }
+
+            Button {
+                Haptics.tap(.light)
+                openSettings()
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 38, height: 38)
+                    .background(Theme.surface, in: Circle())
+                    .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.6) }
+            }
+            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
+            .accessibilityLabel("설정")
 
             Button {
                 Haptics.tap(.medium)
                 requestImport()
             } label: {
-                Label("게임 파일 추가", systemImage: "plus")
+                Image(systemName: "plus")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.onInk)
+                    .frame(width: 38, height: 38)
+                    .background(Theme.ink, in: Circle())
             }
-            .buttonStyle(PrimaryButtonStyle(height: 50))
-            .frame(maxWidth: 260)
-            .padding(.top, 4)
-
-            Text("파일 앱 › 나의 iPhone › PIEMU › Games 폴더에 넣어도 자동으로 나타납니다.")
-                .font(.caption)
-                .foregroundStyle(Theme.tertiaryText)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-
-            Spacer()
-            Spacer()
+            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
+            .accessibilityLabel("게임 추가")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.top, 4)
     }
 
-    // MARK: - Library Content
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.secondaryText)
+            TextField("게임 제목 검색", text: $search)
+                .font(.subheadline)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if !search.isEmpty {
+                Button { search = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 42)
+        .cleanSurface(radius: 13)
+    }
 
-    private var libraryScroll: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let recent = recentGame {
-                    ResumeBar(game: recent, play: play)
-                        .contextMenu { menu(for: recent) }
+    // MARK: - Empty State
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 14) {
+                PIEMULogoMark(size: 36, color: Theme.ink)
+                    .frame(width: 64, height: 64)
+                    .cleanSurface(radius: 18)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("게임을 불러오세요")
+                        .font(.system(size: 26, weight: .bold))
+                        .tracking(-0.5)
+                    Text("보유한 복호화 게임 파일을 추가하면\n바로 듀얼 스크린 플레이를 시작할 수 있습니다.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineSpacing(3)
                 }
 
-                if hasFavorites && search.isEmpty {
-                    HStack(spacing: 8) {
-                        PIEMUFilterChip(title: "전체", count: library.games.count, isSelected: !favoritesOnly) {
-                            withAnimation(.easeOut(duration: 0.18)) { favoritesOnly = false }
-                        }
-                        PIEMUFilterChip(
-                            title: "즐겨찾기",
-                            count: library.games.filter { meta.isFavorite($0) }.count,
-                            isSelected: favoritesOnly
-                        ) {
-                            withAnimation(.easeOut(duration: 0.18)) { favoritesOnly = true }
-                        }
-                        Spacer()
+                HStack(spacing: 6) {
+                    ForEach([".3ds", ".cci", ".cxi", ".cia"], id: \.self) { ext in
+                        Text(ext)
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Theme.secondaryText)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Theme.raised, in: Capsule())
                     }
                 }
 
-                if displayedGames.isEmpty {
-                    VStack(spacing: 6) {
-                        Text("검색 결과가 없습니다")
+                Button {
+                    Haptics.tap(.medium)
+                    requestImport()
+                } label: {
+                    Label("파일에서 게임 추가", systemImage: "plus")
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 52))
+                .padding(.top, 4)
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cleanSurface(radius: 22)
+
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    IconTile(systemName: "folder", size: 34)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("파일 앱 자동 인식")
                             .font(.subheadline.weight(.semibold))
-                        Text("다른 검색어로 다시 찾아보세요.")
+                        Text("나의 iPhone › PIEMU › Games 폴더에 넣어도 표시됩니다")
                             .font(.caption)
                             .foregroundStyle(Theme.secondaryText)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 52)
-                } else if meta.viewMode == .list {
-                    LazyVStack(spacing: 10) {
-                        ForEach(displayedGames) { game in
-                            Button {
-                                Haptics.tap(.light)
-                                play(PlayRequest(game: game))
-                            } label: {
-                                GameListRow(game: game)
-                            }
-                            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.985))
-                            .contextMenu { menu(for: game) }
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+
+                Divider().overlay(Theme.separator).padding(.leading, 60)
+
+                HStack(spacing: 0) {
+                    Button {
+                        Haptics.tap(.light)
+                        openMultiplayer()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "wifi").font(.subheadline.weight(.medium))
+                            Text("멀티플레이").font(.subheadline.weight(.medium))
                         }
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .contentShape(Rectangle())
                     }
-                } else {
-                    LazyVGrid(columns: gridColumns, spacing: 18) {
-                        ForEach(displayedGames) { game in
-                            Button {
-                                Haptics.tap(.light)
-                                play(PlayRequest(game: game))
-                            } label: {
-                                GameTile(game: game)
-                            }
-                            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.97))
-                            .contextMenu { menu(for: game) }
+                    .buttonStyle(.plain)
+
+                    Divider().overlay(Theme.separator).frame(height: 24)
+
+                    Button {
+                        Haptics.tap(.light)
+                        openBackup()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "archivebox").font(.subheadline.weight(.medium))
+                            Text("세이브 백업").font(.subheadline.weight(.medium))
                         }
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
+            .cleanSurface(radius: 18)
         }
-        .refreshable { library.refresh() }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "게임 검색")
+        .padding(.top, 12)
     }
 
-    // MARK: - Context Menu
+    // MARK: - Shelf Controls & Unified List
+
+    private var shelfControls: some View {
+        HStack(spacing: 8) {
+            if hasFavorites && search.isEmpty {
+                PIEMUFilterChip(title: "전체", count: library.games.count, isSelected: !favoritesOnly) {
+                    withAnimation(.easeOut(duration: 0.16)) { favoritesOnly = false }
+                }
+                PIEMUFilterChip(
+                    title: "즐겨찾기",
+                    count: library.games.filter { meta.isFavorite($0) }.count,
+                    isSelected: favoritesOnly
+                ) {
+                    withAnimation(.easeOut(duration: 0.16)) { favoritesOnly = true }
+                }
+            } else {
+                PIEMUSectionHeader(title: "보관함", trailing: "\(displayedGames.count)개")
+            }
+
+            Spacer(minLength: 0)
+
+            Menu {
+                Picker("정렬", selection: $meta.sortOrder) {
+                    ForEach(LibrarySortOrder.allCases) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
+                Divider()
+                Button { openMultiplayer() } label: { Label("멀티플레이", systemImage: "wifi") }
+                Button { openBackup() } label: { Label("세이브 백업", systemImage: "archivebox") }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.surface, in: Circle())
+                    .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.6) }
+            }
+            .accessibilityLabel("정렬 및 도구")
+
+            Button {
+                Haptics.select()
+                withAnimation(.easeOut(duration: 0.16)) {
+                    meta.viewMode = meta.viewMode == .grid ? .list : .grid
+                }
+            } label: {
+                Image(systemName: meta.viewMode == .grid ? "list.bullet" : "square.grid.2x2")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.surface, in: Circle())
+                    .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.6) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("보기 전환")
+        }
+    }
+
+    private var unifiedListView: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(displayedGames.enumerated()), id: \.element.id) { index, game in
+                Button {
+                    Haptics.tap(.light)
+                    play(PlayRequest(game: game))
+                } label: {
+                    GameListRow(game: game)
+                }
+                .buttonStyle(.plain)
+                .contextMenu { menu(for: game) }
+
+                if index < displayedGames.count - 1 {
+                    Divider().overlay(Theme.separator).padding(.leading, 72)
+                }
+            }
+        }
+        .cleanSurface(radius: 18)
+    }
+
+    // MARK: - Context Menu & Banners
 
     @ViewBuilder private func menu(for game: Game) -> some View {
         Button {
@@ -338,9 +484,7 @@ struct LibraryView: View {
                   systemImage: "photo")
         }
         if meta.coverImage(for: game) != nil {
-            Button {
-                try? meta.removeCover(for: game)
-            } label: {
+            Button { try? meta.removeCover(for: game) } label: {
                 Label("기본 아이콘으로 복원", systemImage: "arrow.uturn.backward")
             }
         }
@@ -365,16 +509,14 @@ struct LibraryView: View {
         }
     }
 
-    // MARK: - Import / Status Banners
-
     private var banners: some View {
         VStack(spacing: 8) {
             if let p = library.installProgress {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("설치 중: \(library.installingName ?? "CIA")")
+                    Text("설치 중 · \(library.installingName ?? "CIA")")
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
-                    ProgressView(value: p).tint(Theme.accent)
+                    ProgressView(value: p).tint(Theme.ink)
                 }
                 .padding(14)
                 .frame(maxWidth: 420)
@@ -398,8 +540,8 @@ struct LibraryView: View {
     }
 }
 
-/// Compact one-row resume bar for the most recently played game.
-private struct ResumeBar: View {
+/// Editorial Continue card with last-scene thumbnail or icon, clean metadata, and monochrome play orb.
+private struct ContinueCard: View {
     let game: Game
     let play: (PlayRequest) -> Void
 
@@ -409,27 +551,37 @@ private struct ResumeBar: View {
     var body: some View {
         let states = history.saveStates(of: game)
         let _ = meta.coverVersion
+        let _ = history.pictureVersion
+        let sceneImg = UIImage(contentsOfFile: PlayHistory.lastSceneURL(game.historyKey).path)
 
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Group {
-                if let cover = meta.coverImage(for: game) {
+                if let sceneImg {
+                    Image(uiImage: sceneImg).resizable().scaledToFill()
+                } else if let cover = meta.coverImage(for: game) {
                     Image(uiImage: cover).resizable().scaledToFill()
                 } else {
-                    GameIcon(game: game, size: 48, radius: 11)
+                    GameIcon(game: game, size: 54, radius: 12)
                 }
             }
-            .frame(width: 48, height: 48)
-            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .frame(width: sceneImg != nil ? 76 : 54, height: 54)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 0.6)
+            }
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(game.title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 if let e = history.entry(for: game) {
-                    Text("최근 플레이 · \(e.lastPlayed.shortPlayedText)")
+                    let duration = e.seconds > 60 ? " · \(e.seconds.playTimeText)" : ""
+                    Text("\(e.lastPlayed.shortPlayedText)\(duration)")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
+                        .monospacedDigit()
                         .lineLimit(1)
                 }
             }
@@ -442,12 +594,12 @@ private struct ResumeBar: View {
                     play(PlayRequest(game: game, loadSlot: newest.slot))
                 } label: {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .frame(width: 34, height: 34)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(width: 36, height: 36)
                         .background(Theme.raised, in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
                 .accessibilityLabel("최근 저장 불러오기")
             }
 
@@ -455,22 +607,22 @@ private struct ResumeBar: View {
                 Haptics.tap(.medium)
                 play(PlayRequest(game: game))
             } label: {
-                Text("이어하기")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.onAccent)
-                    .padding(.horizontal, 14)
-                    .frame(height: 34)
-                    .background(Theme.accent, in: Capsule())
+                Image(systemName: "play.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Theme.onInk)
+                    .frame(width: 38, height: 38)
+                    .background(Theme.ink, in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
+            .accessibilityLabel("이어하기")
         }
         .padding(12)
-        .cleanSurface(radius: 16)
+        .cleanSurface(radius: 18)
     }
 }
 
-/// Crisp, legible 2-column game card: clean artwork above, high-contrast title below.
-private struct GameTile: View {
+/// Minimal cartridge sleeve grid tile: refined matte frame + crisp centered icon (or full-bleed cover).
+private struct CartridgeSleeveTile: View {
     let game: Game
     @ObservedObject private var meta = LibraryMetadataStore.shared
     @ObservedObject private var history = PlayHistory.shared
@@ -479,7 +631,7 @@ private struct GameTile: View {
         let _ = meta.coverVersion
         let customCover = meta.coverImage(for: game)
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 9) {
             ZStack {
                 if let customCover {
                     Image(uiImage: customCover)
@@ -489,37 +641,48 @@ private struct GameTile: View {
                         .clipped()
                 } else {
                     Theme.surface
-                    GameIcon(game: game, size: 68, radius: 15)
+                    GameIcon(game: game, size: 64, radius: 14)
+                        .padding(8)
+                        .background(Theme.raised.opacity(0.65), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
             }
-            .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .aspectRatio(0.95, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(Theme.hairline, lineWidth: 0.6)
+            }
+            .overlay(alignment: .bottomLeading) {
+                if customCover == nil {
+                    Text(game.fileType)
+                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Theme.tertiaryText)
+                        .padding(.horizontal, 11)
+                        .padding(.bottom, 9)
+                }
             }
             .overlay(alignment: .topTrailing) {
                 if game.encrypted {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 9.5, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(6)
                         .background(Theme.danger, in: Circle())
-                        .padding(8)
+                        .padding(9)
                 } else if meta.isFavorite(game) {
                     Image(systemName: "star.fill")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 9.5, weight: .bold))
                         .foregroundStyle(Theme.led)
                         .padding(6)
-                        .background(Theme.background.opacity(0.85), in: Circle())
-                        .padding(8)
+                        .background(Theme.background.opacity(0.88), in: Circle())
+                        .padding(9)
                 }
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(game.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
@@ -527,6 +690,7 @@ private struct GameTile: View {
                     Text(metaText)
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
+                        .monospacedDigit()
                         .lineLimit(1)
                 }
             }
@@ -542,7 +706,6 @@ private struct GameTile: View {
         }
         if let v = game.updateVersion { parts.append("업데이트 \(Game.versionString(v))") }
         if game.hasDLC { parts.append("DLC") }
-        if parts.isEmpty, !game.isInstalledTitle { parts.append(game.fileType) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
@@ -559,17 +722,17 @@ private struct GameListRow: View {
                 if let cover = meta.coverImage(for: game) {
                     Image(uiImage: cover).resizable().scaledToFill()
                 } else {
-                    GameIcon(game: game, size: 48, radius: 11)
+                    GameIcon(game: game, size: 46, radius: 11)
                 }
             }
-            .frame(width: 48, height: 48)
+            .frame(width: 46, height: 46)
             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Text(game.title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Theme.ink)
                         .lineLimit(1)
                     if meta.isFavorite(game) {
                         Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.led)
@@ -588,12 +751,12 @@ private struct GameListRow: View {
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(Theme.tertiaryText)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .cleanSurface(radius: 14)
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
     }
 }
 
@@ -610,7 +773,7 @@ struct GameIcon: View {
                 ZStack {
                     Theme.raised
                     Image(systemName: "gamecontroller")
-                        .font(.system(size: (size ?? 48) * 0.4))
+                        .font(.system(size: (size ?? 48) * 0.38))
                         .foregroundStyle(Theme.secondaryText)
                 }
             }

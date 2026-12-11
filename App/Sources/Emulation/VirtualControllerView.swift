@@ -48,25 +48,22 @@ final class VirtualControllerView: UIView {
             text.string = label
             let rounded = UIFont.systemFont(ofSize: 17, weight: .heavy).fontDescriptor.withDesign(.rounded)
             text.font = rounded.map { UIFont(descriptor: $0, size: 17) } ?? UIFont.systemFont(ofSize: 17, weight: .heavy)
-            knob.fillColor = UIColor(hex: 0x9AA6B8).cgColor
-            knob.strokeColor = UIColor(white: 1, alpha: 0.45).cgColor
+            knob.fillColor = UIColor(hex: 0x2A2A32).cgColor
+            knob.strokeColor = UIColor(white: 1, alpha: 0.24).cgColor
             knob.lineWidth = 1
-            knob.shadowColor = UIColor.black.cgColor
-            knob.shadowOpacity = 0.5
-            knob.shadowRadius = 3
-            knob.shadowOffset = CGSize(width: 0, height: 3)
-            side.fillColor = UIColor(hex: 0x2C3546).cgColor
-            side.strokeColor = UIColor(white: 0, alpha: 0.6).cgColor
-            side.lineWidth = 1
-            face.colors = [UIColor(hex: 0x8190AB).cgColor, UIColor(hex: 0x5B6984).cgColor, UIColor(hex: 0x465269).cgColor]
-            face.locations = [0, 0.55, 1]
+            knob.shadowOpacity = 0
+            side.fillColor = UIColor(hex: 0x0E0E12).cgColor
+            side.strokeColor = UIColor.clear.cgColor
+            side.lineWidth = 0
+            face.colors = [UIColor(hex: 0x202026).cgColor, UIColor(hex: 0x18181D).cgColor]
+            face.locations = [0, 1]
             face.mask = faceMask
-            marks.fillColor = UIColor(white: 1, alpha: 0.38).cgColor
-            marks.strokeColor = UIColor(white: 0, alpha: 0.25).cgColor
-            marks.lineWidth = 1
-            dimple.fillColor = UIColor(hex: 0x3F4A60).cgColor
-            dimple.strokeColor = UIColor(white: 1, alpha: 0.22).cgColor
-            dimple.lineWidth = 1
+            marks.fillColor = UIColor(white: 1, alpha: 0.42).cgColor
+            marks.strokeColor = UIColor.clear.cgColor
+            marks.lineWidth = 0
+            dimple.fillColor = UIColor(hex: 0x121216).cgColor
+            dimple.strokeColor = UIColor(white: 1, alpha: 0.12).cgColor
+            dimple.lineWidth = 0.8
         }
 
         /// A, B, X, Y: drawn like the d-pad (side, gradient face), the face sinks when pressed.
@@ -139,42 +136,39 @@ final class VirtualControllerView: UIView {
             // against dark game scenes; a pressed key turns amber (the app's action colour).
             let isDpad: Bool = { if case .dpad = kind { return true }; return false }()
             if isDpad {
-                // The cross stays put; only the arms being pressed light up. The face is drawn by
-                // the gradient layer; this layer only adds a light rim on top.
                 shape.fillColor = UIColor.clear.cgColor
-                shape.strokeColor = UIColor(white: 1, alpha: 0.42).cgColor
-                shape.lineWidth = 1.5
+                shape.strokeColor = UIColor(white: 1, alpha: 0.18).cgColor
+                shape.lineWidth = 1
                 shape.shadowOpacity = 0
-                arms.fillColor = UIColor(hex: 0xFFB24A).cgColor
+                arms.fillColor = UIColor(white: 1, alpha: 0.28).cgColor
                 arms.path = Self.armsPath(dirs, in: CGRect(origin: .zero, size: frame.size)).cgPath
                 CATransaction.commit()
                 return
             }
             if isFaceButton {
-                // The face (gradient) and its rim and label move down onto the side when pressed.
-                let dy = pressed ? travel : 0
+                let dy = pressed ? min(2, travel) : 0
                 face.frame = frame.offsetBy(dx: 0, dy: dy)
                 shape.frame = face.frame
                 text.frame = textFrame.offsetBy(dx: 0, dy: dy)
-                face.colors = (pressed ? [0xFFC566, 0xF5A43A, 0xD9861C] : [0x8190AB, 0x5B6984, 0x465269])
+                face.colors = (pressed ? [0xF5F5F7, 0xE5E5EA] : [0x222228, 0x1A1A20])
                     .map { UIColor(hex: UInt32($0)).cgColor }
                 shape.fillColor = UIColor.clear.cgColor
-                shape.strokeColor = UIColor(white: 1, alpha: pressed ? 0.6 : 0.42).cgColor
-                shape.lineWidth = 1.5
+                shape.strokeColor = UIColor(white: 1, alpha: pressed ? 0.65 : 0.18).cgColor
+                shape.lineWidth = 1
                 shape.shadowOpacity = 0
-                text.foregroundColor = (pressed ? UIColor(hex: 0x2B1B00) : UIColor.white).cgColor
+                text.foregroundColor = (pressed ? UIColor(hex: 0x09090B) : UIColor(hex: 0xF5F5F7)).cgColor
                 CATransaction.commit()
                 return
             }
             if isPad {
-                shape.fillColor = UIColor(hex: pressed ? 0x46536A : 0x3A4657, alpha: 0.9).cgColor
+                shape.fillColor = UIColor(hex: pressed ? 0x1E1E24 : 0x141418, alpha: 0.85).cgColor
             } else {
-                shape.fillColor = (pressed ? UIColor(hex: 0xFFB24A) : UIColor(hex: 0x5A6880, alpha: 0.92)).cgColor
+                shape.fillColor = (pressed ? UIColor(hex: 0xF5F5F7) : UIColor(hex: 0x1C1C22, alpha: 0.85)).cgColor
             }
-            shape.strokeColor = UIColor(white: 1, alpha: pressed ? 0.6 : 0.32).cgColor
-            shape.lineWidth = 1.5
-            shape.shadowOffset = CGSize(width: 0, height: isPad ? 0 : (pressed ? 1 : 3))
-            text.foregroundColor = (pressed ? UIColor(hex: 0x2B1B00) : UIColor.white).cgColor
+            shape.strokeColor = UIColor(white: 1, alpha: pressed ? 0.55 : 0.16).cgColor
+            shape.lineWidth = 1
+            shape.shadowOpacity = 0
+            text.foregroundColor = (pressed ? UIColor(hex: 0x09090B) : UIColor(hex: 0xD1D1D6)).cgColor
             CATransaction.commit()
         }
 

@@ -38,16 +38,17 @@ struct ProPaywallView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                PIEMULogoMark(size: 32, color: Theme.accent)
+                PIEMULogoMark(size: 30, color: Theme.ink)
                     .frame(width: 48, height: 48)
-                    .cleanSurface(radius: 13)
+                    .cleanSurface(radius: 14)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.Pro.title)
                         .font(.title2.weight(.bold))
+                        .tracking(-0.4)
                         .accessibilityAddTraits(.isHeader)
-                    PIEMUBadge(title: L10n.Pro.oneTimePurchase, tint: Theme.accent)
+                    PIEMUBadge(title: L10n.Pro.oneTimePurchase, tint: Theme.led)
                 }
             }
 
@@ -63,13 +64,13 @@ struct ProPaywallView: View {
                 let isHighlighted = feature == highlightedFeature
                 HStack(spacing: 12) {
                     Image(systemName: feature.symbol)
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Theme.accent)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Theme.ink)
                         .frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(feature.title)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Theme.ink)
                         Text(feature.detail)
                             .font(.caption)
                             .foregroundStyle(Theme.secondaryText)
@@ -81,14 +82,14 @@ struct ProPaywallView: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(isHighlighted ? Theme.accent.opacity(0.08) : Color.clear)
+                .padding(.vertical, 13)
+                .background(isHighlighted ? Theme.raised.opacity(0.85) : Color.clear)
                 if feature != ProFeature.allCases.last {
                     Divider().overlay(Theme.separator).padding(.leading, 52)
                 }
             }
         }
-        .cleanSurface()
+        .cleanSurface(radius: 18)
     }
 
     private var purchaseActions: some View {

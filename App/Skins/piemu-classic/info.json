@@ -8,10 +8,10 @@
           "items": [
             {
               "frame": {
-                "x": 19.0,
-                "y": 400.0,
-                "width": 52,
-                "height": 40
+                "x": 14.75,
+                "y": 255.5,
+                "width": 44,
+                "height": 36
               },
               "inputs": [
                 "l"
@@ -22,10 +22,10 @@
             },
             {
               "frame": {
-                "x": 75.0,
-                "y": 400.0,
-                "width": 52,
-                "height": 40
+                "x": 14.75,
+                "y": 331.5,
+                "width": 44,
+                "height": 36
               },
               "inputs": [
                 "zl"
@@ -36,10 +36,10 @@
             },
             {
               "frame": {
-                "x": 304.0,
-                "y": 400.0,
-                "width": 52,
-                "height": 40
+                "x": 316.25,
+                "y": 255.5,
+                "width": 44,
+                "height": 36
               },
               "inputs": [
                 "r"
@@ -50,10 +50,10 @@
             },
             {
               "frame": {
-                "x": 248.0,
-                "y": 400.0,
-                "width": 52,
-                "height": 40
+                "x": 316.25,
+                "y": 331.5,
+                "width": 44,
+                "height": 36
               },
               "inputs": [
                 "zr"
@@ -64,83 +64,10 @@
             },
             {
               "frame": {
-                "x": 30.0,
-                "y": 468.0,
-                "width": 84,
-                "height": 84
-              },
-              "inputs": {
-                "up": "up",
-                "down": "down",
-                "left": "left",
-                "right": "right"
-              },
-              "asset": {
-                "normal": "dpad.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 281.0,
-                "y": 444.0,
-                "width": 44,
-                "height": 44
-              },
-              "inputs": [
-                "x"
-              ],
-              "asset": {
-                "normal": "x.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 281.0,
-                "y": 532.0,
-                "width": 44,
-                "height": 44
-              },
-              "inputs": [
-                "b"
-              ],
-              "asset": {
-                "normal": "b.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 237.0,
-                "y": 488.0,
-                "width": 44,
-                "height": 44
-              },
-              "inputs": [
-                "y"
-              ],
-              "asset": {
-                "normal": "y.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 325.0,
-                "y": 488.0,
-                "width": 44,
-                "height": 44
-              },
-              "inputs": [
-                "a"
-              ],
-              "asset": {
-                "normal": "a.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 64.0,
-                "y": 552.0,
-                "width": 64,
-                "height": 64
+                "x": 35.0,
+                "y": 413.0,
+                "width": 66,
+                "height": 66
               },
               "inputs": {
                 "up": "leftThumbstickUp",
@@ -159,10 +86,83 @@
             },
             {
               "frame": {
-                "x": 224.0,
-                "y": 560.0,
-                "width": 48,
-                "height": 48
+                "x": 30.0,
+                "y": 502.0,
+                "width": 76,
+                "height": 76
+              },
+              "inputs": {
+                "up": "up",
+                "down": "down",
+                "left": "left",
+                "right": "right"
+              },
+              "asset": {
+                "normal": "dpad.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 284.0,
+                "y": 413.0,
+                "width": 40,
+                "height": 40
+              },
+              "inputs": [
+                "x"
+              ],
+              "asset": {
+                "normal": "x.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 284.0,
+                "y": 495.0,
+                "width": 40,
+                "height": 40
+              },
+              "inputs": [
+                "b"
+              ],
+              "asset": {
+                "normal": "b.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 243.0,
+                "y": 454.0,
+                "width": 40,
+                "height": 40
+              },
+              "inputs": [
+                "y"
+              ],
+              "asset": {
+                "normal": "y.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 325.0,
+                "y": 454.0,
+                "width": 40,
+                "height": 40
+              },
+              "inputs": [
+                "a"
+              ],
+              "asset": {
+                "normal": "a.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 184.0,
+                "y": 528.0,
+                "width": 40,
+                "height": 40
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -175,16 +175,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 26,
-                "height": 26
+                "width": 22,
+                "height": 22
               }
             },
             {
               "frame": {
-                "x": 28.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "x": 22.5,
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -195,10 +195,10 @@
             },
             {
               "frame": {
-                "x": 82.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "x": 78.5,
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -209,10 +209,10 @@
             },
             {
               "frame": {
-                "x": 136.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "x": 134.5,
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -224,9 +224,9 @@
             {
               "frame": {
                 "x": 190.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -237,10 +237,10 @@
             },
             {
               "frame": {
-                "x": 244.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "x": 246.5,
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -251,10 +251,10 @@
             },
             {
               "frame": {
-                "x": 298.5,
-                "y": 626.0,
-                "width": 48,
-                "height": 30
+                "x": 302.5,
+                "y": 612.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -277,10 +277,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 29.5,
-                "y": 20,
-                "width": 316,
-                "height": 189.6
+                "x": 17.5,
+                "y": 14,
+                "width": 340,
+                "height": 204.0
               },
               "isTouchScreen": false
             },
@@ -292,10 +292,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 75.5,
-                "y": 223.6,
-                "width": 224,
-                "height": 168.0
+                "x": 73.5,
+                "y": 226.0,
+                "width": 228,
+                "height": 171.0
               },
               "isTouchScreen": true
             }
@@ -309,10 +309,10 @@
           "items": [
             {
               "frame": {
-                "x": 39.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 16.0,
+                "y": 27.0,
+                "width": 44,
+                "height": 30
               },
               "inputs": [
                 "l"
@@ -323,10 +323,10 @@
             },
             {
               "frame": {
-                "x": 95.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 68.0,
+                "y": 27.0,
+                "width": 44,
+                "height": 30
               },
               "inputs": [
                 "zl"
@@ -337,24 +337,10 @@
             },
             {
               "frame": {
-                "x": 576.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
-              },
-              "inputs": [
-                "r"
-              ],
-              "asset": {
-                "normal": "r.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 520.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 555.0,
+                "y": 27.0,
+                "width": 44,
+                "height": 30
               },
               "inputs": [
                 "zr"
@@ -365,10 +351,46 @@
             },
             {
               "frame": {
-                "x": 50.0,
-                "y": 122.0,
-                "width": 84,
-                "height": 84
+                "x": 607.0,
+                "y": 27.0,
+                "width": 44,
+                "height": 30
+              },
+              "inputs": [
+                "r"
+              ],
+              "asset": {
+                "normal": "r.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 33.0,
+                "y": 111.0,
+                "width": 62,
+                "height": 62
+              },
+              "inputs": {
+                "up": "leftThumbstickUp",
+                "down": "leftThumbstickDown",
+                "left": "leftThumbstickLeft",
+                "right": "leftThumbstickRight"
+              },
+              "asset": {
+                "normal": "circle-well.pdf"
+              },
+              "thumbstick": {
+                "name": "circle-cap.pdf",
+                "width": 36,
+                "height": 36
+              }
+            },
+            {
+              "frame": {
+                "x": 28.0,
+                "y": 204.0,
+                "width": 72,
+                "height": 72
               },
               "inputs": {
                 "up": "up",
@@ -382,10 +404,10 @@
             },
             {
               "frame": {
-                "x": 553.0,
-                "y": 98.0,
-                "width": 44,
-                "height": 44
+                "x": 585.0,
+                "y": 102.0,
+                "width": 36,
+                "height": 36
               },
               "inputs": [
                 "x"
@@ -396,10 +418,10 @@
             },
             {
               "frame": {
-                "x": 553.0,
-                "y": 186.0,
-                "width": 44,
-                "height": 44
+                "x": 585.0,
+                "y": 178.0,
+                "width": 36,
+                "height": 36
               },
               "inputs": [
                 "b"
@@ -410,10 +432,10 @@
             },
             {
               "frame": {
-                "x": 509.0,
-                "y": 142.0,
-                "width": 44,
-                "height": 44
+                "x": 547.0,
+                "y": 140.0,
+                "width": 36,
+                "height": 36
               },
               "inputs": [
                 "y"
@@ -424,10 +446,10 @@
             },
             {
               "frame": {
-                "x": 597.0,
-                "y": 142.0,
-                "width": 44,
-                "height": 44
+                "x": 623.0,
+                "y": 140.0,
+                "width": 36,
+                "height": 36
               },
               "inputs": [
                 "a"
@@ -438,32 +460,10 @@
             },
             {
               "frame": {
-                "x": 60.0,
-                "y": 229.0,
-                "width": 64,
-                "height": 64
-              },
-              "inputs": {
-                "up": "leftThumbstickUp",
-                "down": "leftThumbstickDown",
-                "left": "leftThumbstickLeft",
-                "right": "leftThumbstickRight"
-              },
-              "asset": {
-                "normal": "circle-well.pdf"
-              },
-              "thumbstick": {
-                "name": "circle-cap.pdf",
-                "width": 38,
-                "height": 38
-              }
-            },
-            {
-              "frame": {
-                "x": 551.0,
-                "y": 237.0,
-                "width": 48,
-                "height": 48
+                "x": 583.0,
+                "y": 240.0,
+                "width": 40,
+                "height": 40
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -476,16 +476,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 26,
-                "height": 26
+                "width": 22,
+                "height": 22
               }
             },
             {
               "frame": {
-                "x": 150.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "x": 162.5,
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -496,10 +496,10 @@
             },
             {
               "frame": {
-                "x": 212.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "x": 220.5,
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -510,10 +510,10 @@
             },
             {
               "frame": {
-                "x": 274.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "x": 278.5,
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -525,9 +525,9 @@
             {
               "frame": {
                 "x": 336.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -538,10 +538,10 @@
             },
             {
               "frame": {
-                "x": 398.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "x": 394.5,
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -552,10 +552,10 @@
             },
             {
               "frame": {
-                "x": 460.5,
-                "y": 320.0,
-                "width": 56,
-                "height": 30
+                "x": 452.5,
+                "y": 314.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -578,10 +578,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 206.5,
-                "y": 14,
-                "width": 254,
-                "height": 152.4
+                "x": 132,
+                "y": 68,
+                "width": 266,
+                "height": 159.6
               },
               "isTouchScreen": false
             },
@@ -593,10 +593,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 248.5,
-                "y": 180.4,
-                "width": 170,
-                "height": 127.5
+                "x": 406,
+                "y": 100,
+                "width": 128,
+                "height": 96.0
               },
               "isTouchScreen": true
             }
@@ -612,10 +612,10 @@
           "items": [
             {
               "frame": {
-                "x": 19.0,
-                "y": 502.0,
-                "width": 52,
-                "height": 40
+                "x": 9.25,
+                "y": 341.0,
+                "width": 46,
+                "height": 42
               },
               "inputs": [
                 "l"
@@ -626,10 +626,10 @@
             },
             {
               "frame": {
-                "x": 75.0,
-                "y": 502.0,
-                "width": 52,
-                "height": 40
+                "x": 9.25,
+                "y": 417.0,
+                "width": 46,
+                "height": 42
               },
               "inputs": [
                 "zl"
@@ -640,10 +640,10 @@
             },
             {
               "frame": {
-                "x": 322.0,
-                "y": 502.0,
-                "width": 52,
-                "height": 40
+                "x": 337.75,
+                "y": 341.0,
+                "width": 46,
+                "height": 42
               },
               "inputs": [
                 "r"
@@ -654,10 +654,10 @@
             },
             {
               "frame": {
-                "x": 266.0,
-                "y": 502.0,
-                "width": 52,
-                "height": 40
+                "x": 337.75,
+                "y": 417.0,
+                "width": 46,
+                "height": 42
               },
               "inputs": [
                 "zr"
@@ -668,8 +668,30 @@
             },
             {
               "frame": {
-                "x": 30.0,
-                "y": 570.0,
+                "x": 37.0,
+                "y": 541.0,
+                "width": 74,
+                "height": 74
+              },
+              "inputs": {
+                "up": "leftThumbstickUp",
+                "down": "leftThumbstickDown",
+                "left": "leftThumbstickLeft",
+                "right": "leftThumbstickRight"
+              },
+              "asset": {
+                "normal": "circle-well.pdf"
+              },
+              "thumbstick": {
+                "name": "circle-cap.pdf",
+                "width": 44,
+                "height": 44
+              }
+            },
+            {
+              "frame": {
+                "x": 32.0,
+                "y": 640.0,
                 "width": 84,
                 "height": 84
               },
@@ -685,8 +707,8 @@
             },
             {
               "frame": {
-                "x": 299.0,
-                "y": 546.0,
+                "x": 292.0,
+                "y": 535.0,
                 "width": 44,
                 "height": 44
               },
@@ -699,8 +721,8 @@
             },
             {
               "frame": {
-                "x": 299.0,
-                "y": 634.0,
+                "x": 292.0,
+                "y": 625.0,
                 "width": 44,
                 "height": 44
               },
@@ -713,8 +735,8 @@
             },
             {
               "frame": {
-                "x": 255.0,
-                "y": 590.0,
+                "x": 247.0,
+                "y": 580.0,
                 "width": 44,
                 "height": 44
               },
@@ -727,8 +749,8 @@
             },
             {
               "frame": {
-                "x": 343.0,
-                "y": 590.0,
+                "x": 337.0,
+                "y": 580.0,
                 "width": 44,
                 "height": 44
               },
@@ -741,32 +763,10 @@
             },
             {
               "frame": {
-                "x": 64.0,
-                "y": 666.0,
-                "width": 64,
-                "height": 64
-              },
-              "inputs": {
-                "up": "leftThumbstickUp",
-                "down": "leftThumbstickDown",
-                "left": "leftThumbstickLeft",
-                "right": "leftThumbstickRight"
-              },
-              "asset": {
-                "normal": "circle-well.pdf"
-              },
-              "thumbstick": {
-                "name": "circle-cap.pdf",
-                "width": 38,
-                "height": 38
-              }
-            },
-            {
-              "frame": {
-                "x": 242.0,
-                "y": 674.0,
-                "width": 48,
-                "height": 48
+                "x": 190.0,
+                "y": 664.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -779,16 +779,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 26,
-                "height": 26
+                "width": 24,
+                "height": 24
               }
             },
             {
               "frame": {
-                "x": 37.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "x": 31.5,
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -799,10 +799,10 @@
             },
             {
               "frame": {
-                "x": 91.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "x": 87.5,
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -813,10 +813,10 @@
             },
             {
               "frame": {
-                "x": 145.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "x": 143.5,
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -828,9 +828,9 @@
             {
               "frame": {
                 "x": 199.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -841,10 +841,10 @@
             },
             {
               "frame": {
-                "x": 253.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "x": 255.5,
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -855,10 +855,10 @@
             },
             {
               "frame": {
-                "x": 307.5,
-                "y": 766.0,
-                "width": 48,
-                "height": 30
+                "x": 311.5,
+                "y": 768.0,
+                "width": 50,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -881,10 +881,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 15.5,
-                "y": 64,
-                "width": 362,
-                "height": 217.2
+                "x": 4.0,
+                "y": 60,
+                "width": 385,
+                "height": 231.0
               },
               "isTouchScreen": false
             },
@@ -896,10 +896,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 68.5,
-                "y": 295.2,
-                "width": 256,
-                "height": 192.0
+                "x": 64.5,
+                "y": 301.0,
+                "width": 264,
+                "height": 198.0
               },
               "isTouchScreen": true
             }
@@ -913,10 +913,10 @@
           "items": [
             {
               "frame": {
-                "x": 79.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 30.0,
+                "y": 32.0,
+                "width": 46,
+                "height": 32
               },
               "inputs": [
                 "l"
@@ -927,10 +927,10 @@
             },
             {
               "frame": {
-                "x": 135.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 84.0,
+                "y": 32.0,
+                "width": 46,
+                "height": 32
               },
               "inputs": [
                 "zl"
@@ -941,24 +941,10 @@
             },
             {
               "frame": {
-                "x": 721.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
-              },
-              "inputs": [
-                "r"
-              ],
-              "asset": {
-                "normal": "r.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 665.0,
-                "y": 44.0,
-                "width": 52,
-                "height": 40
+                "x": 722.0,
+                "y": 32.0,
+                "width": 46,
+                "height": 32
               },
               "inputs": [
                 "zr"
@@ -969,10 +955,46 @@
             },
             {
               "frame": {
-                "x": 90.0,
-                "y": 122.0,
-                "width": 84,
-                "height": 84
+                "x": 776.0,
+                "y": 32.0,
+                "width": 46,
+                "height": 32
+              },
+              "inputs": [
+                "r"
+              ],
+              "asset": {
+                "normal": "r.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 46.0,
+                "y": 118.0,
+                "width": 68,
+                "height": 68
+              },
+              "inputs": {
+                "up": "leftThumbstickUp",
+                "down": "leftThumbstickDown",
+                "left": "leftThumbstickLeft",
+                "right": "leftThumbstickRight"
+              },
+              "asset": {
+                "normal": "circle-well.pdf"
+              },
+              "thumbstick": {
+                "name": "circle-cap.pdf",
+                "width": 40,
+                "height": 40
+              }
+            },
+            {
+              "frame": {
+                "x": 41.0,
+                "y": 217.0,
+                "width": 78,
+                "height": 78
               },
               "inputs": {
                 "up": "up",
@@ -986,10 +1008,10 @@
             },
             {
               "frame": {
-                "x": 698.0,
-                "y": 98.0,
-                "width": 44,
-                "height": 44
+                "x": 753.0,
+                "y": 109.0,
+                "width": 38,
+                "height": 38
               },
               "inputs": [
                 "x"
@@ -1000,10 +1022,10 @@
             },
             {
               "frame": {
-                "x": 698.0,
-                "y": 186.0,
-                "width": 44,
-                "height": 44
+                "x": 753.0,
+                "y": 189.0,
+                "width": 38,
+                "height": 38
               },
               "inputs": [
                 "b"
@@ -1014,10 +1036,10 @@
             },
             {
               "frame": {
-                "x": 654.0,
-                "y": 142.0,
-                "width": 44,
-                "height": 44
+                "x": 713.0,
+                "y": 149.0,
+                "width": 38,
+                "height": 38
               },
               "inputs": [
                 "y"
@@ -1028,10 +1050,10 @@
             },
             {
               "frame": {
-                "x": 742.0,
-                "y": 142.0,
-                "width": 44,
-                "height": 44
+                "x": 793.0,
+                "y": 149.0,
+                "width": 38,
+                "height": 38
               },
               "inputs": [
                 "a"
@@ -1042,32 +1064,10 @@
             },
             {
               "frame": {
-                "x": 100.0,
-                "y": 229.0,
-                "width": 64,
-                "height": 64
-              },
-              "inputs": {
-                "up": "leftThumbstickUp",
-                "down": "leftThumbstickDown",
-                "left": "leftThumbstickLeft",
-                "right": "leftThumbstickRight"
-              },
-              "asset": {
-                "normal": "circle-well.pdf"
-              },
-              "thumbstick": {
-                "name": "circle-cap.pdf",
-                "width": 38,
-                "height": 38
-              }
-            },
-            {
-              "frame": {
-                "x": 696.0,
-                "y": 237.0,
-                "width": 48,
-                "height": 48
+                "x": 750.0,
+                "y": 254.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -1080,16 +1080,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 26,
-                "height": 26
+                "width": 24,
+                "height": 24
               }
             },
             {
               "frame": {
-                "x": 243.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "x": 255.0,
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -1100,10 +1100,10 @@
             },
             {
               "frame": {
-                "x": 305.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "x": 313.0,
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -1114,10 +1114,10 @@
             },
             {
               "frame": {
-                "x": 367.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "x": 371.0,
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -1129,9 +1129,9 @@
             {
               "frame": {
                 "x": 429.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -1142,10 +1142,10 @@
             },
             {
               "frame": {
-                "x": 491.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "x": 487.0,
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -1156,10 +1156,10 @@
             },
             {
               "frame": {
-                "x": 553.0,
-                "y": 340.0,
-                "width": 56,
-                "height": 30
+                "x": 545.0,
+                "y": 324.0,
+                "width": 52,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -1182,10 +1182,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 283.0,
-                "y": 18,
-                "width": 286,
-                "height": 171.6
+                "x": 150,
+                "y": 56,
+                "width": 370,
+                "height": 222.0
               },
               "isTouchScreen": false
             },
@@ -1197,10 +1197,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 340.0,
-                "y": 203.6,
-                "width": 172,
-                "height": 129.0
+                "x": 530,
+                "y": 102,
+                "width": 174,
+                "height": 130.5
               },
               "isTouchScreen": true
             }
@@ -1218,10 +1218,10 @@
           "items": [
             {
               "frame": {
-                "x": 61.0,
-                "y": 694.0,
-                "width": 52,
-                "height": 40
+                "x": 58.0,
+                "y": 505.0,
+                "width": 60,
+                "height": 46
               },
               "inputs": [
                 "l"
@@ -1232,10 +1232,10 @@
             },
             {
               "frame": {
-                "x": 117.0,
-                "y": 694.0,
-                "width": 52,
-                "height": 40
+                "x": 58.0,
+                "y": 581.0,
+                "width": 60,
+                "height": 46
               },
               "inputs": [
                 "zl"
@@ -1246,10 +1246,10 @@
             },
             {
               "frame": {
-                "x": 655.0,
-                "y": 694.0,
-                "width": 52,
-                "height": 40
+                "x": 650.0,
+                "y": 505.0,
+                "width": 60,
+                "height": 46
               },
               "inputs": [
                 "r"
@@ -1260,10 +1260,10 @@
             },
             {
               "frame": {
-                "x": 599.0,
-                "y": 694.0,
-                "width": 52,
-                "height": 40
+                "x": 650.0,
+                "y": 581.0,
+                "width": 60,
+                "height": 46
               },
               "inputs": [
                 "zr"
@@ -1274,10 +1274,32 @@
             },
             {
               "frame": {
-                "x": 65.28,
-                "y": 767.28,
-                "width": 97.44,
-                "height": 97.44
+                "x": 70.0,
+                "y": 702.0,
+                "width": 84,
+                "height": 84
+              },
+              "inputs": {
+                "up": "leftThumbstickUp",
+                "down": "leftThumbstickDown",
+                "left": "leftThumbstickLeft",
+                "right": "leftThumbstickRight"
+              },
+              "asset": {
+                "normal": "circle-well.pdf"
+              },
+              "thumbstick": {
+                "name": "circle-cap.pdf",
+                "width": 50,
+                "height": 50
+              }
+            },
+            {
+              "frame": {
+                "x": 65.0,
+                "y": 811.0,
+                "width": 94,
+                "height": 94
               },
               "inputs": {
                 "up": "up",
@@ -1291,10 +1313,10 @@
             },
             {
               "frame": {
-                "x": 628.48,
-                "y": 739.44,
-                "width": 51.04,
-                "height": 51.04
+                "x": 628.0,
+                "y": 698.0,
+                "width": 48,
+                "height": 48
               },
               "inputs": [
                 "x"
@@ -1305,10 +1327,10 @@
             },
             {
               "frame": {
-                "x": 628.48,
-                "y": 841.52,
-                "width": 51.04,
-                "height": 51.04
+                "x": 628.0,
+                "y": 798.0,
+                "width": 48,
+                "height": 48
               },
               "inputs": [
                 "b"
@@ -1319,10 +1341,10 @@
             },
             {
               "frame": {
-                "x": 577.44,
-                "y": 790.48,
-                "width": 51.04,
-                "height": 51.04
+                "x": 578.0,
+                "y": 748.0,
+                "width": 48,
+                "height": 48
               },
               "inputs": [
                 "y"
@@ -1333,10 +1355,10 @@
             },
             {
               "frame": {
-                "x": 679.52,
-                "y": 790.48,
-                "width": 51.04,
-                "height": 51.04
+                "x": 678.0,
+                "y": 748.0,
+                "width": 48,
+                "height": 48
               },
               "inputs": [
                 "a"
@@ -1347,32 +1369,10 @@
             },
             {
               "frame": {
-                "x": 100.88,
-                "y": 864.88,
-                "width": 74.24,
-                "height": 74.24
-              },
-              "inputs": {
-                "up": "leftThumbstickUp",
-                "down": "leftThumbstickDown",
-                "left": "leftThumbstickLeft",
-                "right": "leftThumbstickRight"
-              },
-              "asset": {
-                "normal": "circle-well.pdf"
-              },
-              "thumbstick": {
-                "name": "circle-cap.pdf",
-                "width": 44.08,
-                "height": 44.08
-              }
-            },
-            {
-              "frame": {
-                "x": 562.36,
-                "y": 874.16,
-                "width": 55.67999999999999,
-                "height": 55.67999999999999
+                "x": 500.0,
+                "y": 842.0,
+                "width": 52,
+                "height": 52
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -1385,16 +1385,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 30.159999999999997,
-                "height": 30.159999999999997
+                "width": 28,
+                "height": 28
               }
             },
             {
               "frame": {
-                "x": 201.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "x": 177.0,
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -1405,10 +1405,10 @@
             },
             {
               "frame": {
-                "x": 263.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "x": 247.0,
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -1419,10 +1419,10 @@
             },
             {
               "frame": {
-                "x": 325.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "x": 317.0,
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -1434,9 +1434,9 @@
             {
               "frame": {
                 "x": 387.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -1447,10 +1447,10 @@
             },
             {
               "frame": {
-                "x": 449.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "x": 457.0,
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -1461,10 +1461,10 @@
             },
             {
               "frame": {
-                "x": 511.0,
-                "y": 954.0,
-                "width": 56,
-                "height": 30
+                "x": 527.0,
+                "y": 952.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -1487,10 +1487,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 116.0,
-                "y": 50,
-                "width": 536,
-                "height": 321.59999999999997
+                "x": 84.0,
+                "y": 36,
+                "width": 600,
+                "height": 360.0
               },
               "isTouchScreen": false
             },
@@ -1502,10 +1502,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 192.0,
-                "y": 385.59999999999997,
-                "width": 384,
-                "height": 288.0
+                "x": 176.0,
+                "y": 410.0,
+                "width": 416,
+                "height": 312.0
               },
               "isTouchScreen": true
             }
@@ -1519,10 +1519,10 @@
           "items": [
             {
               "frame": {
-                "x": 75.0,
-                "y": 227.0,
-                "width": 52,
-                "height": 40
+                "x": 26.0,
+                "y": 129.0,
+                "width": 54,
+                "height": 38
               },
               "inputs": [
                 "l"
@@ -1533,10 +1533,10 @@
             },
             {
               "frame": {
-                "x": 131.0,
-                "y": 227.0,
-                "width": 52,
-                "height": 40
+                "x": 88.0,
+                "y": 129.0,
+                "width": 54,
+                "height": 38
               },
               "inputs": [
                 "zl"
@@ -1547,24 +1547,10 @@
             },
             {
               "frame": {
-                "x": 897.0,
-                "y": 227.0,
-                "width": 52,
-                "height": 40
-              },
-              "inputs": [
-                "r"
-              ],
-              "asset": {
-                "normal": "r.pdf"
-              }
-            },
-            {
-              "frame": {
-                "x": 841.0,
-                "y": 227.0,
-                "width": 52,
-                "height": 40
+                "x": 882.0,
+                "y": 129.0,
+                "width": 54,
+                "height": 38
               },
               "inputs": [
                 "zr"
@@ -1575,10 +1561,46 @@
             },
             {
               "frame": {
-                "x": 79.28,
-                "y": 317.48,
-                "width": 97.44,
-                "height": 97.44
+                "x": 944.0,
+                "y": 129.0,
+                "width": 54,
+                "height": 38
+              },
+              "inputs": [
+                "r"
+              ],
+              "asset": {
+                "normal": "r.pdf"
+              }
+            },
+            {
+              "frame": {
+                "x": 45.0,
+                "y": 271.0,
+                "width": 78,
+                "height": 78
+              },
+              "inputs": {
+                "up": "leftThumbstickUp",
+                "down": "leftThumbstickDown",
+                "left": "leftThumbstickLeft",
+                "right": "leftThumbstickRight"
+              },
+              "asset": {
+                "normal": "circle-well.pdf"
+              },
+              "thumbstick": {
+                "name": "circle-cap.pdf",
+                "width": 46,
+                "height": 46
+              }
+            },
+            {
+              "frame": {
+                "x": 40.0,
+                "y": 400.0,
+                "width": 88,
+                "height": 88
               },
               "inputs": {
                 "up": "up",
@@ -1592,10 +1614,10 @@
             },
             {
               "frame": {
-                "x": 870.48,
-                "y": 289.64,
-                "width": 51.04,
-                "height": 51.04
+                "x": 918.0,
+                "y": 260.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": [
                 "x"
@@ -1606,10 +1628,10 @@
             },
             {
               "frame": {
-                "x": 870.48,
-                "y": 391.72,
-                "width": 51.04,
-                "height": 51.04
+                "x": 918.0,
+                "y": 352.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": [
                 "b"
@@ -1620,10 +1642,10 @@
             },
             {
               "frame": {
-                "x": 819.44,
-                "y": 340.68,
-                "width": 51.04,
-                "height": 51.04
+                "x": 872.0,
+                "y": 306.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": [
                 "y"
@@ -1634,10 +1656,10 @@
             },
             {
               "frame": {
-                "x": 921.52,
-                "y": 340.68,
-                "width": 51.04,
-                "height": 51.04
+                "x": 964.0,
+                "y": 306.0,
+                "width": 44,
+                "height": 44
               },
               "inputs": [
                 "a"
@@ -1648,32 +1670,10 @@
             },
             {
               "frame": {
-                "x": 90.88,
-                "y": 441.59999999999997,
-                "width": 74.24,
-                "height": 74.24
-              },
-              "inputs": {
-                "up": "leftThumbstickUp",
-                "down": "leftThumbstickDown",
-                "left": "leftThumbstickLeft",
-                "right": "leftThumbstickRight"
-              },
-              "asset": {
-                "normal": "circle-well.pdf"
-              },
-              "thumbstick": {
-                "name": "circle-cap.pdf",
-                "width": 44.08,
-                "height": 44.08
-              }
-            },
-            {
-              "frame": {
-                "x": 868.16,
-                "y": 450.88,
-                "width": 55.67999999999999,
-                "height": 55.67999999999999
+                "x": 916.0,
+                "y": 436.0,
+                "width": 48,
+                "height": 48
               },
               "inputs": {
                 "up": "rightThumbstickUp",
@@ -1686,16 +1686,16 @@
               },
               "thumbstick": {
                 "name": "cstick-cap.pdf",
-                "width": 30.159999999999997,
-                "height": 30.159999999999997
+                "width": 26,
+                "height": 26
               }
             },
             {
               "frame": {
-                "x": 329.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "x": 305.0,
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "select"
@@ -1706,10 +1706,10 @@
             },
             {
               "frame": {
-                "x": 391.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "x": 375.0,
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "quickload"
@@ -1720,10 +1720,10 @@
             },
             {
               "frame": {
-                "x": 453.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "x": 445.0,
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "menu"
@@ -1735,9 +1735,9 @@
             {
               "frame": {
                 "x": 515.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "quicksave"
@@ -1748,10 +1748,10 @@
             },
             {
               "frame": {
-                "x": 577.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "x": 585.0,
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "fastforward"
@@ -1762,10 +1762,10 @@
             },
             {
               "frame": {
-                "x": 639.0,
-                "y": 704.0,
-                "width": 56,
-                "height": 30
+                "x": 655.0,
+                "y": 682.0,
+                "width": 64,
+                "height": 28
               },
               "inputs": [
                 "start"
@@ -1788,10 +1788,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 238.0,
-                "y": 24,
-                "width": 548,
-                "height": 328.8
+                "x": 166,
+                "y": 174,
+                "width": 460,
+                "height": 276.0
               },
               "isTouchScreen": false
             },
@@ -1803,10 +1803,10 @@
                 "height": 240
               },
               "outputFrame": {
-                "x": 300.0,
-                "y": 366.8,
-                "width": 424,
-                "height": 318.0
+                "x": 638,
+                "y": 230,
+                "width": 220,
+                "height": 165.0
               },
               "isTouchScreen": true
             }

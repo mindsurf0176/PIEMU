@@ -2,123 +2,180 @@ import AzaharCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Clean, scannable settings grouped by player priority.
+/// Modern minimal settings with instant performance preset switcher and monochrome grouped cards.
 struct SettingsView: View {
     var isTab = false
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var core = EmulatorCore.shared
+    @ObservedObject private var performance = PerformanceManager.shared
     @ObservedObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var paywallFeature: ProFeature?
     @State private var showProPaywall = false
     @State private var demoLicenses = ["licenses", "licensedetail"].contains(UserDefaults.standard.string(forKey: "uiDemo") ?? "")
 
+    private let quickPresets: [(PerformancePreset, String)] = [
+        (.batterySaver, "절전"),
+        (.performance, "속도"),
+        (.balanced, "균형"),
+        (.quality, "화질"),
+    ]
+
     var body: some View {
-        List {
-            Section {
-                row("성능 프리셋", icon: "gauge.with.dots.needle.67percent", value: s.performancePreset.title) {
-                    PerformancePresetView()
-                }
-                row("스킨 및 레이아웃", icon: "ipad.landscape", value: catalog.displayName(for: s.skinID)) {
-                    SkinLayoutSettings()
-                }
-                row("그래픽", icon: "sparkles.tv", value: s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") {
-                    GraphicsSettings()
-                }
-                row("컨트롤러 및 조작", icon: "gamecontroller") {
-                    ControlSettings()
-                }
-            } header: {
-                Text("플레이")
-            }
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                // Instant 1-tap Performance Preset Strip
+                VStack(alignment: .leading, spacing: 10) {
+                    PIEMUSectionHeader(title: "성능 프리셋", trailing: "클럭 \(s.effectiveCPUClock)%")
+                    VStack(spacing: 0) {
+                        HStack(spacing: 4) {
+                            ForEach(quickPresets, id: \.0.id) { preset, shortLabel in
+                                let active = s.performancePreset == preset
+                                Button {
+                                    Haptics.select()
+                                    withAnimation(.easeOut(duration: 0.16)) {
+                                        performance.apply(preset: preset)
+                                    }
+                                } label: {
+                                    Text(shortLabel)
+                                        .font(.caption.weight(active ? .semibold : .medium))
+                                        .foregroundStyle(active ? Theme.onInk : Theme.secondaryText)
+                                        .frame(maxWidth: .infinity, minHeight: 36)
+                                        .background(active ? Theme.ink : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(5)
+                        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .padding(12)
 
-            Section {
-                row("성능 및 빠른 저장", icon: "bolt", value: "클럭 \(s.effectiveCPUClock)%") {
-                    PerformanceSettings()
-                }
-                row("오디오", icon: "speaker.wave.2", value: "\(Int(s.volume * 100))%") {
-                    AudioSettings()
-                }
-                row("시스템", icon: "cpu", value: s.isNew3DS ? "확장 모델" : "기본 모델") {
-                    SystemSettings()
-                }
-            } header: {
-                Text("에뮬레이션")
-            }
+                        Divider().overlay(Theme.separator)
 
-            Section {
-                if store.isUnlocked(.icloudBackup) {
-                    row("세이브 백업 및 복원", icon: "icloud.and.arrow.up") {
-                        SaveBackupView()
-                    }
-                } else {
-                    Button {
-                        Haptics.tap(.light)
-                        paywallFeature = .icloudBackup
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "icloud.and.arrow.up")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundStyle(Theme.accent)
-                                .frame(width: 24)
-                            Text("세이브 백업 및 복원").foregroundStyle(.primary)
-                            Spacer()
-                            ProLockBadge()
+                        navRow("상세 성능 및 발열 상태", icon: "gauge.with.dots.needle.67percent",
+                               value: performance.thermalState == .nominal ? "정상" : "주의") {
+                            PerformancePresetView()
                         }
                     }
+                    .cleanSurface(radius: 18)
                 }
-                row("멀티플레이", icon: "wifi", value: s.nickname) {
-                    MultiplayerSettings()
-                }
-                row("가져오기 및 설치", icon: "tray.and.arrow.down",
-                    value: s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") {
-                    ImportSettings()
-                }
-            } header: {
-                Text("데이터 및 네트워크")
-            }
 
-            Section {
+                // Core play controls
+                group("화면 및 조작") {
+                    navRow("스킨 및 화면 배치", icon: "ipad.landscape", value: catalog.displayName(for: s.skinID)) {
+                        SkinLayoutSettings()
+                    }
+                    groupDivider
+                    navRow("그래픽", icon: "sparkles.tv", value: s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") {
+                        GraphicsSettings()
+                    }
+                    groupDivider
+                    navRow("컨트롤러 및 조작", icon: "gamecontroller") {
+                        ControlSettings()
+                    }
+                    groupDivider
+                    navRow("오디오", icon: "speaker.wave.2", value: "\(Int(s.volume * 100))%") {
+                        AudioSettings()
+                    }
+                }
+
+                // Data & System
+                group("데이터 및 시스템") {
+                    if store.isUnlocked(.icloudBackup) {
+                        navRow("세이브 백업 및 복원", icon: "icloud.and.arrow.up") {
+                            SaveBackupView()
+                        }
+                    } else {
+                        Button {
+                            Haptics.tap(.light)
+                            paywallFeature = .icloudBackup
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "icloud.and.arrow.up")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(Theme.ink)
+                                    .frame(width: 24)
+                                Text("세이브 백업 및 복원")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(Theme.ink)
+                                Spacer()
+                                ProLockBadge()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 13)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    groupDivider
+                    navRow("멀티플레이", icon: "wifi", value: s.nickname) {
+                        MultiplayerSettings()
+                    }
+                    groupDivider
+                    navRow("성능 및 빠른 저장", icon: "bolt", value: "배속 \(s.fastForwardSpeed)%") {
+                        PerformanceSettings()
+                    }
+                    groupDivider
+                    navRow("시스템", icon: "cpu", value: s.isNew3DS ? "확장 모델" : "기본 모델") {
+                        SystemSettings()
+                    }
+                    groupDivider
+                    navRow("가져오기 및 설치", icon: "tray.and.arrow.down",
+                           value: s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") {
+                        ImportSettings()
+                    }
+                }
+
+                // Understated PIEMU Pro card
                 Button {
                     Haptics.tap(.light)
                     showProPaywall = true
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: store.isPro ? "checkmark.seal.fill" : "crown")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(store.isPro ? Theme.positive : Theme.led)
-                            .frame(width: 24)
+                        IconTile(systemName: store.isPro ? "checkmark.seal.fill" : "crown",
+                                 color: store.isPro ? Theme.positive : Theme.led, size: 36)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(store.isPro ? "PIEMU Pro 사용 중" : "PIEMU Pro")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(.primary)
-                            Text(store.isPro ? "모든 프리미엄 기능이 활성화되었습니다" : "추가 스킨 · 고급 그래픽 · 치트 · 백업 (1회 구매)")
+                            HStack(spacing: 6) {
+                                Text(store.isPro ? "PIEMU Pro 사용 중" : "PIEMU Pro")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.ink)
+                                if !store.isPro {
+                                    PIEMUBadge(title: "1회 구매", tint: Theme.led)
+                                }
+                            }
+                            Text(store.isPro ? "모든 프리미엄 기능이 활성화되었습니다" : "커스텀 스킨 · 고급 그래픽 · 치트 · 클라우드 백업")
                                 .font(.caption)
                                 .foregroundStyle(Theme.secondaryText)
+                                .lineLimit(1)
                         }
-                        Spacer()
-                        if !store.isPro {
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.tertiaryText)
-                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Theme.tertiaryText)
+                    }
+                    .padding(14)
+                    .cleanSurface(radius: 18)
+                }
+                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.98))
+
+                // Info
+                group("정보") {
+                    navRow("개발자 옵션", icon: "hammer", value: s.perfOverlay.shortTitle) {
+                        DeveloperSettings()
+                    }
+                    groupDivider
+                    navRow("정보 및 오픈소스 라이선스", icon: "info.circle", value: "v1.0.0") {
+                        AboutView()
                     }
                 }
             }
-
-            Section {
-                row("개발자 옵션", icon: "hammer", value: s.perfOverlay.shortTitle) {
-                    DeveloperSettings()
-                }
-                row("정보 및 라이선스", icon: "info.circle", value: "v1.0.0") {
-                    AboutView()
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
         }
-        .listStyle(.insetGrouped)
-        .tint(Theme.accent)
-        .themedList()
+        .pageBackground()
+        .tint(Theme.ink)
         .navigationTitle(L10n.Settings.title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $demoLicenses) {
@@ -143,28 +200,50 @@ struct SettingsView: View {
         }
     }
 
-    private func row<D: View>(_ title: String, icon: String, value: String? = nil,
-                              @ViewBuilder destination: @escaping () -> D) -> some View {
+    private func group<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PIEMUSectionHeader(title: title)
+            VStack(spacing: 0) {
+                content()
+            }
+            .cleanSurface(radius: 18)
+        }
+    }
+
+    private var groupDivider: some View {
+        Divider().overlay(Theme.separator).padding(.leading, 52)
+    }
+
+    private func navRow<D: View>(_ title: String, icon: String, value: String? = nil,
+                                 @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink {
             destination().onDisappear { core.reloadSettings() }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: icon)
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Theme.accent)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Theme.ink)
                     .frame(width: 24)
                 Text(title)
-                Spacer()
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.ink)
+                Spacer(minLength: 4)
                 if let value {
                     Text(value)
-                        .font(.subheadline)
+                        .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Theme.tertiaryText)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .contentShape(Rectangle())
         }
-        .listRowBackground(Theme.surface)
+        .buttonStyle(.plain)
     }
 }
 

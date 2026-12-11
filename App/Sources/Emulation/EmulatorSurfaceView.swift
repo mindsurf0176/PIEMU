@@ -107,34 +107,8 @@ final class EmulatorSurfaceUIView: UIView {
     private var lastHinge: (CGRect, CGRect) = (.zero, .zero)
 
     private func updateHinge() {
-        guard !suppressHinge else {
-            knuckles.forEach { $0.isHidden = true }
-            return
-        }
-        var t = AZScreenRect(), b = AZScreenRect()
-        guard az_get_screen_rects(&t, &b), t.enabled, b.enabled else {
-            knuckles.forEach { $0.isHidden = true }
-            return
-        }
-        let s = contentScaleFactor
-        let top = CGRect(x: CGFloat(t.x) / s, y: CGFloat(t.y) / s, width: CGFloat(t.width) / s, height: CGFloat(t.height) / s)
-        let bottom = CGRect(x: CGFloat(b.x) / s, y: CGFloat(b.y) / s, width: CGFloat(b.width) / s, height: CGFloat(b.height) / s)
-        guard (top, bottom) != lastHinge else { return }
-        lastHinge = (top, bottom)
-        // Only when the bottom screen sits right under the top one with room on both sides.
-        let margin = bottom.minX - top.minX
-        let stacked = abs(bottom.minY - top.maxY) < 4 && margin > 24 && abs(top.midX - bottom.midX) < 4
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for (i, k) in knuckles.enumerated() {
-            k.isHidden = !stacked
-            guard stacked else { continue }
-            let w = min(54, margin * 0.55), h: CGFloat = 9
-            let cx = i == 0 ? top.minX + margin / 2 : top.maxX - margin / 2
-            k.frame = CGRect(x: cx - w / 2, y: bottom.minY + 3, width: w, height: h)
-            k.cornerRadius = h / 2
-        }
-        CATransaction.commit()
+        // Pure OLED matte black background with no decorative metal hinge knuckles.
+        knuckles.forEach { $0.isHidden = true }
     }
 
     private static func makeImage(_ pixels: [UInt8], width: Int, height: Int) -> CGImage? {

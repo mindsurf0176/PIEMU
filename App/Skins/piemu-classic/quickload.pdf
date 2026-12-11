@@ -12,20 +12,12 @@ endobj
 endobj
 3 0 obj
 <<
-/Contents 7 0 R /MediaBox [ 0 0 56 30 ] /Parent 6 0 R /Resources <<
+/Contents 7 0 R /MediaBox [ 0 0 52 28 ] /Parent 6 0 R /Resources <<
 /ExtGState <<
 /gRLs0 <<
-/ca .65
+/CA .9
 >> /gRLs1 <<
-/ca 1
->> /gRLs2 <<
-/CA .92
->> /gRLs3 <<
-/ca .26
->> /gRLs4 <<
-/CA .96
->> /gRLs5 <<
-/ca .96
+/ca .9
 >>
 >> /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
@@ -52,10 +44,10 @@ endobj
 endobj
 7 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 506
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 302
 >>
 stream
-Gatn!]5GM?$q5Ag"m6AQ8PuZK5[0o&Pkkn!1e$AFBSQM88P40]#;R$K/P7-=H$#$"aFj2Wc2d_RFq4jL0YROmB,D.u5<;#:9I563-q()@L.[ikj5bB]j5Dc/l/LP?7aX7Y('U'G(QTlI`/u5=Jg"i]%$PJmX=I^P>LFsQ#fq3f4]uEa>Hu,RVGe/&VF+"/SgkE;/<bF'06b\d<>I!DBul"E;o"L43^2j(EbJ.<C(WStN0mOsj't_+9<.L75cK=_#*]fT?U80,N?+74J//5=*OKWJMh9@a)B3?Hd/4@&NlaQ\!\0-CLK_KKL:SL^mLXZ0Moe0Hpqb"b0aJs;IbRB)BMf<INMFfh,OL@!"sg*4rWb#XCIqc]->VSi)qmdOZ735h9mp*6*;<L?j6H\<R8(+5=PU%7eX@qm(fs@mhfL`9RrNp*/b]o9$/nJ42hs/[fW78-]*N%j7'1pPea5he?cjq*!km!9JBQV1p+]:i/fGIA_qP/1't>pN!mSX~>endstream
+Gatm55u,?P%(uHPF68S/\4N/r=(55tHWp8u8edue*nUSPa)Peo+YF%#[7@Y]PAuCl+$GW#?pA%C+K--K^_@E9'CH)3N4BYAB@]9"eE^YI^5ZF7QF4ic`;(gnl$U'29K*7]DfQR>0P"Fa.1Tr].J._PUP1>=IR,kQb)5<bBro4q&T+XX1nMb1lt@04E6R\T=$j';>fAgQPj)/nZG2U]AeMi=dV;ihrRS8[\7&FU`.S"A<@:l6FsGAI=/=6HnG#M9T@@WAASY^!L\=$#g4'J*F0Ne<O(J2X_sbtK<>+j4AqkMi~>endstream
 endobj
 xref
 0 8
@@ -63,10 +55,10 @@ xref
 0000000061 00000 n 
 0000000092 00000 n 
 0000000199 00000 n 
-0000000531 00000 n 
-0000000599 00000 n 
-0000000857 00000 n 
-0000000916 00000 n 
+0000000447 00000 n 
+0000000515 00000 n 
+0000000773 00000 n 
+0000000832 00000 n 
 trailer
 <<
 /ID 
@@ -78,5 +70,5 @@ trailer
 /Size 8
 >>
 startxref
-1512
+1224
 %%EOF
