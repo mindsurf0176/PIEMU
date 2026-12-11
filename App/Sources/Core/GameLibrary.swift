@@ -166,7 +166,7 @@ final class GameLibrary: ObservableObject {
                 GameLibrary.describeInstalled(name: $0.name, info: $0.info, knownTitles: names)
             } + report.failures
             let addons = GameLibrary.installedAddons()
-            for i in found.indices {
+            for i in found.indices where found[i].system == .n3ds && found[i].titleID != 0 {
                 if let a = addons[found[i].uniqueID] {
                     found[i].updateVersion = a.update
                     found[i].hasDLC = a.dlc

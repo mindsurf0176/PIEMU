@@ -132,7 +132,7 @@ enum SaveBackupError: LocalizedError {
 /// Standard single-disk ZIP. Exports stored files and imports stored or raw Deflate files.
 /// Files are mapped or streamed so a library-sized archive does not need to fit in memory.
 enum SaveBackupZIP {
-    private static let roots = ["sdmc", "states", "cheats", "covers"]
+    private static let roots = ["sdmc", "saves", "states", "cheats", "covers"]
     private static let properties: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]
 
     static func export(core: URL) throws -> URL {

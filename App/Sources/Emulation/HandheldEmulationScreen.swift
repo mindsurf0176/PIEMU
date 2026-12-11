@@ -1,6 +1,7 @@
 import SwiftUI
+import UIKit
 
-/// OLED surface with native-resolution software frames and controls kept inside safe areas.
+/// OLED emulation screen for DS / GBA / GBC / GB with true UIKit multi-touch controls.
 struct HandheldEmulationScreen: View {
     let game: Game
     var loadSlot: Int?
@@ -17,29 +18,47 @@ struct HandheldEmulationScreen: View {
         self.game = game; self.loadSlot = loadSlot
         _host = StateObject(wrappedValue: HandheldSessionHost(game: game))
     }
+
     var body: some View {
         GeometryReader { geo in
             let landscape = geo.size.width > geo.size.height
-            Group {
-                if landscape { landscapeLayout }
-                else { portraitLayout }
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                // Display canvas positioned above (portrait) or centered between (landscape) touch controls.
+                displayCanvas(size: geo.size, landscape: landscape)
+
+                // True multi-touch UIKit overlay (captures only control regions; DS touch passes through).
+                HandheldMultiTouchOverlay(
+                    system: game.system,
+                    isFastForward: speed > 1,
+                    onKeysChanged: { host.setVirtualKeys($0) },
+                    onMenu: { host.pause(); showMenu = true },
+                    onToggleFastForward: {
+                        speed = speed == 1 ? 2 : 1
+                        host.setFastForward(speed)
+                    }
+                )
+                .ignoresSafeArea()
             }
-            .padding(.horizontal, landscape ? 12 : 16)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .foregroundStyle(.white)
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .onAppear { host.start(loadSlot: loadSlot) }
-        .onDisappear { host.stop() }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            host.start(loadSlot: loadSlot)
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            host.stop()
+        }
         .onChange(of: scenePhase) { phase in
             if phase != .active { host.pause(); showMenu = true }
         }
         .onChange(of: host.isPaused) { paused in
-            // An audio interruption must not resume gameplay underneath an open menu.
             if !paused && showMenu { host.pause() }
         }
         .sheet(isPresented: $showMenu, onDismiss: {
@@ -52,55 +71,42 @@ struct HandheldEmulationScreen: View {
         } message: { Text(host.errorMessage ?? "") }
     }
 
-    private var portraitLayout: some View {
-        GeometryReader { geo in
-            VStack(spacing: 12) {
-                screen(bottom: swapped)
-                    .frame(height: game.system.isDualScreen ? min(geo.size.width * 0.75, geo.size.height * 0.4) : geo.size.height * 0.48)
+    @ViewBuilder
+    private func displayCanvas(size: CGSize, landscape: Bool) -> some View {
+        if landscape {
+            HStack(spacing: 0) {
+                Spacer(minLength: 144)
                 if game.system.isDualScreen {
-                    HStack(alignment: .center, spacing: 16) {
-                        key("L", .l, width: 48, height: 44)
+                    HStack(spacing: 10) {
+                        screen(bottom: swapped)
                         screen(bottom: !swapped)
-                        key("R", .r, width: 48, height: 44)
                     }
-                    .frame(height: geo.size.height * 0.23)
-                } else if game.system.hasShoulderButtons {
-                    HStack { key("L", .l, width: 90, height: 44); Spacer(); key("R", .r, width: 90, height: 44) }
+                    .padding(.vertical, 18)
+                } else {
+                    screen(bottom: false)
+                        .padding(.vertical, 14)
                 }
-                Spacer(minLength: 0)
-                HStack {
-                    HandheldDPad { keys in
-                        for key in [HandheldKey.up, .down, .left, .right] { host.key(key, pressed: keys.contains(key)) }
-                    }
-                    Spacer(minLength: 20)
-                    faceButtons
-                }
-                .frame(height: min(156, geo.size.height * 0.24))
-                Spacer(minLength: 0)
-                utilityBar
+                Spacer(minLength: 144)
             }
-        }
-    }
-    private var landscapeLayout: some View {
-        VStack(spacing: 6) {
-            if game.system.hasShoulderButtons {
-                HStack { key("L", .l, width: 82, height: 44); Spacer(); key("R", .r, width: 82, height: 44) }
-            }
-            HStack(spacing: 12) {
-                HandheldDPad { keys in
-                    for key in [HandheldKey.up, .down, .left, .right] { host.key(key, pressed: keys.contains(key)) }
-                }.frame(width: 128)
+            .padding(.bottom, 34)
+        } else {
+            VStack(spacing: 10) {
                 if game.system.isDualScreen {
-                    GeometryReader { geo in
-                        HStack(spacing: 10) {
-                            screen(bottom: swapped).frame(width: (geo.size.width - 10) * 0.56)
-                            screen(bottom: !swapped).frame(width: (geo.size.width - 10) * 0.44)
-                        }
-                    }
-                } else { screen(bottom: false) }
-                faceButtons.frame(width: 132)
+                    screen(bottom: swapped)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: min(size.width * 0.75, size.height * 0.36))
+                    screen(bottom: !swapped)
+                        .frame(maxWidth: max(180, size.width - 124))
+                        .frame(height: min((size.width - 124) * 0.75, size.height * 0.25))
+                } else {
+                    screen(bottom: false)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: min(size.width / 1.45, size.height * 0.44))
+                }
+                Spacer(minLength: 0)
             }
-            utilityBar
+            .padding(.horizontal, 6)
+            .padding(.top, 8)
         }
     }
 
@@ -115,11 +121,13 @@ struct HandheldEmulationScreen: View {
                 if let image {
                     Image(decorative: image, scale: 1).resizable().interpolation(sharp ? .none : .medium)
                 } else {
-                    Text(game.system.displayName).font(.system(size: 12, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.35))
+                    Text(game.system.displayName)
+                        .font(.system(size: 12, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.35))
                 }
             }
             .frame(width: max(0, width), height: max(0, height))
-            .overlay(Rectangle().strokeBorder(.white.opacity(0.15), lineWidth: 0.6))
+            .overlay(Rectangle().strokeBorder(.white.opacity(0.14), lineWidth: 0.6))
             .overlay {
                 if bottom && game.system.hasTouchScreen {
                     Color.clear.contentShape(Rectangle())
@@ -134,46 +142,15 @@ struct HandheldEmulationScreen: View {
             .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
     }
-    private var faceButtons: some View {
-        ZStack {
-            if game.system.hasXYButtons {
-                key("X", .x).offset(y: -43)
-                key("Y", .y).offset(x: -43)
-                key("A", .a).offset(x: 43)
-                key("B", .b).offset(y: 43)
-            } else {
-                key("B", .b, width: 58, height: 58).offset(x: -34, y: 17)
-                key("A", .a, width: 58, height: 58).offset(x: 32, y: -17)
-            }
-        }.frame(width: 146, height: 146)
-    }
-    private func key(_ label: String, _ key: HandheldKey, width: CGFloat = 48, height: CGFloat = 48) -> some View {
-        HandheldPressControl(label: label, width: width, height: height) { host.key(key, pressed: $0) }
-    }
-    private var utilityBar: some View {
-        HStack(spacing: 6) {
-            key("SELECT", .select, width: 76, height: 44)
-            Button { host.pause(); showMenu = true } label: { utilityLabel("MENU") }
-                .accessibilityLabel("일시정지 메뉴")
-            Button { speed = speed == 1 ? 2 : 1; host.setFastForward(speed) } label: {
-                utilityLabel(speed == 1 ? "FF" : "\(speed)×")
-            }.accessibilityLabel("배속")
-            key("START", .start, width: 76, height: 44)
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
-    }
-    private func utilityLabel(_ text: String) -> some View {
-        Text(text).font(.system(size: 10, weight: .semibold, design: .monospaced))
-            .tracking(1).foregroundStyle(.white.opacity(0.65)).frame(minWidth: 58, minHeight: 44)
-            .background(Color.white.opacity(0.055), in: Capsule())
-    }
+
     private var pauseSheet: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(game.system.displayName).font(.caption.monospaced()).foregroundStyle(Theme.secondaryText)
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(game.system.displayName) · \(String(format: "%.0f FPS", host.fps))")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(Theme.secondaryText)
                         Text(game.title).font(.title3.weight(.semibold))
                     }
                     Button("계속하기") { showMenu = false }.buttonStyle(PrimaryButtonStyle())
@@ -202,6 +179,7 @@ struct HandheldEmulationScreen: View {
         }
         .preferredColorScheme(.dark)
     }
+
     private func slotTile(_ slot: Int) -> some View {
         let exists = FileManager.default.fileExists(atPath: HandheldSessionHost.stateURL(for: game, slot: slot).path)
         let _ = PlayHistory.shared.pictureVersion
@@ -214,62 +192,381 @@ struct HandheldEmulationScreen: View {
             }.aspectRatio(1.5, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 8))
             Text("슬롯 \(slot)").font(.caption.weight(.semibold)).monospacedDigit()
             HStack {
-                Button("저장") { host.saveState(slot: slot) }
+                Button("저장") { Haptics.tap(.light); host.saveState(slot: slot) }
                 Spacer()
-                Button("불러오기") { host.loadState(slot: slot) }.disabled(!exists)
+                Button("불러오기") {
+                    Haptics.tap(.medium)
+                    host.loadState(slot: slot) { ok in
+                        if ok { showMenu = false }
+                    }
+                }.disabled(!exists)
             }.font(.caption).buttonStyle(.borderless)
         }.padding(10).background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
-private struct HandheldPressControl: View {
-    let label: String
-    let width: CGFloat, height: CGFloat
-    let changed: (Bool) -> Void
-    @GestureState private var pressed = false
-    var body: some View {
-        Text(label).font(.system(size: label.count > 1 ? 10 : 17, weight: .semibold, design: .monospaced))
-            .foregroundStyle(.white.opacity(pressed ? 1 : 0.7))
-            .frame(width: width, height: height)
-            .background(Color.white.opacity(pressed ? 0.19 : 0.07), in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.1), lineWidth: 0.6))
-            .contentShape(Capsule())
-            .gesture(DragGesture(minimumDistance: 0).updating($pressed) { _, state, _ in state = true })
-            .onChange(of: pressed) { changed($0) }
-            .onDisappear { changed(false) }
-            .accessibilityLabel(label).accessibilityAddTraits(.isButton)
-            .accessibilityAction { changed(true); DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { changed(false) } }
+// MARK: - True Multi-Touch UIKit OLED Controller Overlay
+
+private struct HandheldMultiTouchOverlay: UIViewRepresentable {
+    let system: GameSystem
+    let isFastForward: Bool
+    let onKeysChanged: (HandheldKey) -> Void
+    let onMenu: () -> Void
+    let onToggleFastForward: () -> Void
+
+    func makeUIView(context: Context) -> HandheldMultiTouchUIView {
+        let view = HandheldMultiTouchUIView(system: system)
+        view.onKeysChanged = onKeysChanged
+        view.onMenu = onMenu
+        view.onToggleFastForward = onToggleFastForward
+        view.isFastForward = isFastForward
+        return view
+    }
+
+    func updateUIView(_ uiView: HandheldMultiTouchUIView, context: Context) {
+        uiView.onKeysChanged = onKeysChanged
+        uiView.onMenu = onMenu
+        uiView.onToggleFastForward = onToggleFastForward
+        uiView.isFastForward = isFastForward
     }
 }
 
-/// A single continuous gesture gives diagonals and slides; cancellation always releases keys.
-private struct HandheldDPad: View {
-    let changed: (HandheldKey) -> Void
-    @GestureState private var point: CGPoint?
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 9).frame(width: 44, height: 128)
-            RoundedRectangle(cornerRadius: 9).frame(width: 128, height: 44)
-            Image(systemName: "plus").font(.system(size: 24, weight: .light)).foregroundStyle(.white.opacity(0.25))
-        }
-        .foregroundStyle(.white.opacity(point == nil ? 0.07 : 0.14))
-        .frame(width: 128, height: 128).contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 0).updating($point) { value, state, _ in state = value.location })
-        .onChange(of: point) { point in
-            var keys: HandheldKey = []
-            if let point {
-                let x = point.x - 64, y = point.y - 64
-                if x < -17 { keys.insert(.left) }; if x > 17 { keys.insert(.right) }
-                if y < -17 { keys.insert(.up) }; if y > 17 { keys.insert(.down) }
-            }
-            changed(keys)
-        }
-        .onDisappear { changed([]) }
-        .accessibilityElement().accessibilityLabel("방향 패드")
-        .accessibilityAction(named: "위") { pulse(.up) }
-        .accessibilityAction(named: "아래") { pulse(.down) }
-        .accessibilityAction(named: "왼쪽") { pulse(.left) }
-        .accessibilityAction(named: "오른쪽") { pulse(.right) }
+private final class HandheldMultiTouchUIView: UIView {
+    private enum ControlKind: Equatable {
+        case key(HandheldKey)
+        case dpad
+        case menu
+        case fastForward
     }
-    private func pulse(_ key: HandheldKey) { changed(key); DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { changed([]) } }
+
+    private final class Control {
+        let kind: ControlKind
+        var label: String
+        let isRound: Bool
+        var frame: CGRect = .zero
+        let shape = CAShapeLayer()
+        let text = CATextLayer()
+        let activeArms = CAShapeLayer()
+        var pressed = false
+        var dpadKeys: HandheldKey = []
+
+        init(kind: ControlKind, label: String, isRound: Bool = false) {
+            self.kind = kind; self.label = label; self.isRound = isRound
+            shape.lineWidth = 0.9
+            text.alignmentMode = .center
+            text.contentsScale = UIScreen.main.scale
+            text.string = label
+            text.font = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+        }
+
+        func layout() {
+            shape.frame = frame
+            let bounds = CGRect(origin: .zero, size: frame.size)
+            if kind == .dpad {
+                shape.path = Self.crossPath(in: bounds)
+                activeArms.frame = frame
+                text.isHidden = true
+            } else {
+                let radius = isRound ? min(bounds.width, bounds.height) / 2 : min(bounds.height / 2, 12)
+                shape.path = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
+                let fontSize: CGFloat = label.count == 1 ? 16 : 10
+                text.fontSize = fontSize
+                text.font = UIFont.monospacedSystemFont(ofSize: fontSize, weight: .semibold)
+                text.frame = CGRect(x: frame.minX, y: frame.midY - fontSize * 0.65, width: frame.width, height: fontSize * 1.3)
+            }
+            refresh(activeHighlight: false)
+        }
+
+        func refresh(activeHighlight: Bool) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            text.string = label
+            if kind == .dpad {
+                shape.fillColor = UIColor(hex: 0x1A1A20, alpha: 0.88).cgColor
+                shape.strokeColor = UIColor(white: 1, alpha: 0.16).cgColor
+                activeArms.fillColor = UIColor(white: 1, alpha: 0.30).cgColor
+                activeArms.path = Self.armsPath(dpadKeys, in: CGRect(origin: .zero, size: frame.size))
+            } else {
+                let lit = pressed || activeHighlight
+                shape.fillColor = (lit ? UIColor(hex: 0xF5F5F7, alpha: 0.95) : UIColor(hex: 0x1A1A20, alpha: 0.86)).cgColor
+                shape.strokeColor = UIColor(white: 1, alpha: lit ? 0.55 : 0.16).cgColor
+                text.foregroundColor = (lit ? UIColor(hex: 0x09090B) : UIColor(hex: 0xE5E5EA)).cgColor
+            }
+            CATransaction.commit()
+        }
+
+        static func crossPath(in r: CGRect) -> CGPath {
+            let t = r.width / 3
+            let pts: [CGPoint] = [
+                CGPoint(x: t, y: 0), CGPoint(x: 2 * t, y: 0), CGPoint(x: 2 * t, y: t),
+                CGPoint(x: r.width, y: t), CGPoint(x: r.width, y: 2 * t), CGPoint(x: 2 * t, y: 2 * t),
+                CGPoint(x: 2 * t, y: r.height), CGPoint(x: t, y: r.height), CGPoint(x: t, y: 2 * t),
+                CGPoint(x: 0, y: 2 * t), CGPoint(x: 0, y: t), CGPoint(x: t, y: t),
+            ]
+            let p = CGMutablePath()
+            p.move(to: CGPoint(x: (pts[0].x + pts[1].x) / 2, y: pts[0].y))
+            for i in 1...12 {
+                let corner = pts[i % 12], next = pts[(i + 1) % 12]
+                p.addArc(tangent1End: corner, tangent2End: next, radius: i % 3 == 2 ? t * 0.12 : t * 0.22)
+            }
+            p.closeSubpath()
+            return p
+        }
+
+        static func armsPath(_ keys: HandheldKey, in r: CGRect) -> CGPath {
+            let t = r.width / 3
+            let p = UIBezierPath()
+            if keys.contains(.right) { p.append(UIBezierPath(roundedRect: CGRect(x: 2 * t, y: t, width: t, height: t).insetBy(dx: 2, dy: 2), cornerRadius: 5)) }
+            if keys.contains(.up) { p.append(UIBezierPath(roundedRect: CGRect(x: t, y: 0, width: t, height: t).insetBy(dx: 2, dy: 2), cornerRadius: 5)) }
+            if keys.contains(.left) { p.append(UIBezierPath(roundedRect: CGRect(x: 0, y: t, width: t, height: t).insetBy(dx: 2, dy: 2), cornerRadius: 5)) }
+            if keys.contains(.down) { p.append(UIBezierPath(roundedRect: CGRect(x: t, y: 2 * t, width: t, height: t).insetBy(dx: 2, dy: 2), cornerRadius: 5)) }
+            return p.cgPath
+        }
+    }
+
+    let system: GameSystem
+    var onKeysChanged: ((HandheldKey) -> Void)?
+    var onMenu: (() -> Void)?
+    var onToggleFastForward: (() -> Void)?
+    var isFastForward = false {
+        didSet {
+            if let ff = controls.first(where: { $0.kind == .fastForward }) {
+                ff.label = isFastForward ? "2×" : "FF"
+                ff.refresh(activeHighlight: isFastForward)
+            }
+        }
+    }
+
+    private var controls: [Control] = []
+    private var activeTouches: [ObjectIdentifier: (controlIdx: Int, point: CGPoint)] = [:]
+    private var lastKeys: HandheldKey = []
+    private let haptic = UIImpactFeedbackGenerator(style: .light)
+
+    init(system: GameSystem) {
+        self.system = system
+        super.init(frame: .zero)
+        isMultipleTouchEnabled = true
+        backgroundColor = .clear
+        buildControls()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private func buildControls() {
+        controls.append(Control(kind: .dpad, label: ""))
+        controls.append(Control(kind: .key(.a), label: "A", isRound: true))
+        controls.append(Control(kind: .key(.b), label: "B", isRound: true))
+        if system.hasXYButtons {
+            controls.append(Control(kind: .key(.x), label: "X", isRound: true))
+            controls.append(Control(kind: .key(.y), label: "Y", isRound: true))
+        }
+        if system.hasShoulderButtons {
+            controls.append(Control(kind: .key(.l), label: "L"))
+            controls.append(Control(kind: .key(.r), label: "R"))
+        }
+        controls.append(Control(kind: .key(.select), label: "SELECT"))
+        controls.append(Control(kind: .menu, label: "MENU"))
+        controls.append(Control(kind: .fastForward, label: "FF"))
+        controls.append(Control(kind: .key(.start), label: "START"))
+
+        for c in controls {
+            layer.addSublayer(c.shape)
+            if c.kind == .dpad { layer.addSublayer(c.activeArms) }
+            layer.addSublayer(c.text)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let safe = bounds.inset(by: safeAreaInsets)
+        let landscape = bounds.width > bounds.height
+
+        func place(_ kind: ControlKind, _ rect: CGRect) {
+            if let c = controls.first(where: { $0.kind == kind }) {
+                c.frame = rect.integral
+                c.layout()
+            }
+        }
+
+        if landscape {
+            let leftX = safe.minX + 12
+            let rightX = safe.maxX - 12
+            let midY = bounds.midY - 6
+            let dpadSize: CGFloat = min(116, safe.height * 0.36)
+            place(.dpad, CGRect(x: leftX, y: midY - dpadSize / 2, width: dpadSize, height: dpadSize))
+
+            if system.hasXYButtons {
+                let s: CGFloat = 44, step: CGFloat = 40
+                let cx = rightX - 66
+                place(.key(.x), CGRect(x: cx - s / 2, y: midY - step - s / 2, width: s, height: s))
+                place(.key(.b), CGRect(x: cx - s / 2, y: midY + step - s / 2, width: s, height: s))
+                place(.key(.y), CGRect(x: cx - step - s / 2, y: midY - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + step - s / 2, y: midY - s / 2, width: s, height: s))
+            } else {
+                let s: CGFloat = 54
+                let cx = rightX - 64
+                place(.key(.b), CGRect(x: cx - 32 - s / 2, y: midY + 14 - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + 30 - s / 2, y: midY - 14 - s / 2, width: s, height: s))
+            }
+
+            if system.hasShoulderButtons {
+                place(.key(.l), CGRect(x: leftX, y: safe.minY + 8, width: 64, height: 34))
+                place(.key(.r), CGRect(x: rightX - 64, y: safe.minY + 8, width: 64, height: 34))
+            }
+
+            let utilY = safe.maxY - 30
+            let uw: CGFloat = 62, uh: CGFloat = 28, gap: CGFloat = 8
+            let total = uw * 4 + gap * 3
+            let ux = bounds.midX - total / 2
+            place(.key(.select), CGRect(x: ux, y: utilY, width: uw, height: uh))
+            place(.menu, CGRect(x: ux + (uw + gap), y: utilY, width: uw, height: uh))
+            place(.fastForward, CGRect(x: ux + (uw + gap) * 2, y: utilY, width: uw, height: uh))
+            place(.key(.start), CGRect(x: ux + (uw + gap) * 3, y: utilY, width: uw, height: uh))
+        } else {
+            let padW = safe.width
+            let utilY = safe.maxY - 36
+            let dpadSize: CGFloat = min(132, padW * 0.34)
+            let thumbCenterY = utilY - 96
+
+            place(.dpad, CGRect(x: safe.minX + 18, y: thumbCenterY - dpadSize / 2, width: dpadSize, height: dpadSize))
+
+            if system.hasXYButtons {
+                let s: CGFloat = 48, step: CGFloat = 45
+                let cx = safe.maxX - 78
+                place(.key(.x), CGRect(x: cx - s / 2, y: thumbCenterY - step - s / 2, width: s, height: s))
+                place(.key(.b), CGRect(x: cx - s / 2, y: thumbCenterY + step - s / 2, width: s, height: s))
+                place(.key(.y), CGRect(x: cx - step - s / 2, y: thumbCenterY - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + step - s / 2, y: thumbCenterY - s / 2, width: s, height: s))
+            } else {
+                let s: CGFloat = 58
+                let cx = safe.maxX - 78
+                place(.key(.b), CGRect(x: cx - 34 - s / 2, y: thumbCenterY + 16 - s / 2, width: s, height: s))
+                place(.key(.a), CGRect(x: cx + 32 - s / 2, y: thumbCenterY - 16 - s / 2, width: s, height: s))
+            }
+
+            if system.hasShoulderButtons {
+                let shoulderY: CGFloat = system.isDualScreen
+                    ? safe.minY + min(safe.width * 0.75, safe.height * 0.36) + 52
+                    : thumbCenterY - dpadSize / 2 - 58
+                let sw: CGFloat = system.isDualScreen ? 48 : 76
+                let sh: CGFloat = 38
+                place(.key(.l), CGRect(x: safe.minX + 8, y: shoulderY, width: sw, height: sh))
+                place(.key(.r), CGRect(x: safe.maxX - sw - 8, y: shoulderY, width: sw, height: sh))
+            }
+
+            let uw: CGFloat = 68, uh: CGFloat = 30, gap: CGFloat = 8
+            let total = uw * 4 + gap * 3
+            let ux = bounds.midX - total / 2
+            place(.key(.select), CGRect(x: ux, y: utilY, width: uw, height: uh))
+            place(.menu, CGRect(x: ux + (uw + gap), y: utilY, width: uw, height: uh))
+            place(.fastForward, CGRect(x: ux + (uw + gap) * 2, y: utilY, width: uw, height: uh))
+            place(.key(.start), CGRect(x: ux + (uw + gap) * 3, y: utilY, width: uw, height: uh))
+        }
+    }
+
+    private func hitControlIndex(at point: CGPoint, slack: CGFloat = 8) -> Int? {
+        for (i, c) in controls.enumerated() where c.frame.insetBy(dx: -slack, dy: -slack).contains(point) {
+            return i
+        }
+        return nil
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        hitControlIndex(at: point) != nil
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        var didTap = false
+        for t in touches {
+            let p = t.location(in: self)
+            guard let idx = hitControlIndex(at: p) else { continue }
+            let kind = controls[idx].kind
+            if kind == .menu {
+                haptic.impactOccurred()
+                onMenu?()
+                continue
+            }
+            if kind == .fastForward {
+                haptic.impactOccurred()
+                onToggleFastForward?()
+                continue
+            }
+            activeTouches[ObjectIdentifier(t)] = (idx, p)
+            didTap = true
+        }
+        if didTap { haptic.impactOccurred() }
+        recomputeKeys()
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches {
+            let id = ObjectIdentifier(t)
+            guard let existing = activeTouches[id] else { continue }
+            let p = t.location(in: self)
+            let kind = controls[existing.controlIdx].kind
+            if kind == .dpad {
+                activeTouches[id] = (existing.controlIdx, p)
+            } else if case .key = kind {
+                // Allow sliding smoothly between face buttons (e.g., B -> A).
+                if let newIdx = hitControlIndex(at: p, slack: 6), case .key = controls[newIdx].kind {
+                    if newIdx != existing.controlIdx { haptic.impactOccurred() }
+                    activeTouches[id] = (newIdx, p)
+                } else {
+                    activeTouches[id] = (existing.controlIdx, p)
+                }
+            }
+        }
+        recomputeKeys()
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { activeTouches.removeValue(forKey: ObjectIdentifier(t)) }
+        recomputeKeys()
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        touchesEnded(touches, with: event)
+    }
+
+    private func recomputeKeys() {
+        var nextKeys: HandheldKey = []
+        var dpadDirs: HandheldKey = []
+        var pressedIndices = Set<Int>()
+
+        for (_, info) in activeTouches {
+            let c = controls[info.controlIdx]
+            pressedIndices.insert(info.controlIdx)
+            switch c.kind {
+            case .key(let k):
+                nextKeys.insert(k)
+            case .dpad:
+                let dx = info.point.x - c.frame.midX
+                let dy = info.point.y - c.frame.midY
+                let dead = c.frame.width * 0.13
+                if dx < -dead { dpadDirs.insert(.left) }
+                if dx > dead { dpadDirs.insert(.right) }
+                if dy < -dead { dpadDirs.insert(.up) }
+                if dy > dead { dpadDirs.insert(.down) }
+                nextKeys.formUnion(dpadDirs)
+            case .menu, .fastForward:
+                break
+            }
+        }
+
+        for (i, c) in controls.enumerated() {
+            let isPressed = pressedIndices.contains(i)
+            let dpadChanged = c.kind == .dpad && c.dpadKeys != dpadDirs
+            if c.pressed != isPressed || dpadChanged {
+                c.pressed = isPressed
+                if c.kind == .dpad { c.dpadKeys = dpadDirs }
+                c.refresh(activeHighlight: c.kind == .fastForward && isFastForward)
+            }
+        }
+
+        if nextKeys != lastKeys {
+            lastKeys = nextKeys
+            onKeysChanged?(nextKeys)
+        }
+    }
 }
