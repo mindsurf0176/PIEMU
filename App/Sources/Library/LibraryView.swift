@@ -8,7 +8,7 @@ struct PlayRequest: Identifiable {
     var id: String { game.id + "#\(loadSlot ?? 0)" }
 }
 
-/// App root: three tabs, and the game screen over all of them.
+/// App root: full-bleed spatial canvas with custom floating frosted glass dock (no legacy TabView).
 struct RootView: View {
     enum Tab: Hashable { case games, multiplayer, settings }
 
@@ -17,20 +17,45 @@ struct RootView: View {
     @State private var tab: Tab = .games
     @State private var playing: PlayRequest?
     @State private var showOnboarding = false
+    @State private var showQuickImporter = false
+
+    private let dockItems: [PIEMUFloatingDock<Tab>.Item] = [
+        .init(tag: .games, title: "보관함", icon: "square.grid.2x2.fill"),
+        .init(tag: .multiplayer, title: "멀티", icon: "dot.radiowaves.left.and.right"),
+        .init(tag: .settings, title: "스튜디오", icon: "slider.horizontal.3"),
+    ]
 
     var body: some View {
-        TabView(selection: $tab) {
-            LibraryView(play: { playing = $0 })
-                .tabItem { Label(L10n.Tabs.library, systemImage: "square.grid.2x2.fill") }
-                .tag(Tab.games)
-            NavigationStack { MultiplayerView(isTab: true) }
-                .tabItem { Label(L10n.Tabs.multiplayer, systemImage: "person.2.wave.2.fill") }
-                .tag(Tab.multiplayer)
-            NavigationStack { SettingsView(isTab: true) }
-                .tabItem { Label(L10n.Tabs.settings, systemImage: "gearshape.fill") }
-                .tag(Tab.settings)
+        ZStack(alignment: .bottom) {
+            Group {
+                switch tab {
+                case .games:
+                    LibraryView(
+                        play: { playing = $0 },
+                        requestImport: { showQuickImporter = true }
+                    )
+                case .multiplayer:
+                    NavigationStack { MultiplayerView(isTab: true) }
+                case .settings:
+                    NavigationStack { SettingsView(isTab: true) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            PIEMUFloatingDock(
+                selection: $tab,
+                items: dockItems,
+                trailingIcon: tab == .games ? "plus" : nil,
+                trailingLabel: L10n.Library.importGames,
+                trailingAction: tab == .games ? { showQuickImporter = true } : nil
+            )
         }
         .tint(Theme.accent)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .fileImporter(isPresented: $showQuickImporter, allowedContentTypes: GameLibrary.importTypes,
+                      allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { library.importFiles(urls) }
+        }
         .fullScreenCover(item: $playing, onDismiss: { library.refresh() }) { req in
             EmulationScreen(game: req.game, loadSlot: req.loadSlot)
         }
@@ -68,19 +93,27 @@ struct LibraryView: View {
     }
 
     let play: (PlayRequest) -> Void
+    let requestImport: () -> Void
+
     @ObservedObject private var library = GameLibrary.shared
     @ObservedObject private var history = PlayHistory.shared
     @ObservedObject private var meta = LibraryMetadataStore.shared
     @ObservedObject private var store = StoreManager.shared
-    @State private var showImporter = false
+    @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     @State private var coverTargetGame: Game?
     @State private var showCoverImporter = false
     @State private var cheatTargetGame: Game?
     @State private var paywallFeature: ProFeature?
+    @State private var showSearch = false
     @State private var search = ""
     @State private var filter: Filter = .all
 
-    private let columns = [GridItem(.adaptive(minimum: 108, maximum: 156), spacing: 12)]
+    private var gridColumns: [GridItem] {
+        let count = horizontalSizeClass == .regular ? 4 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 14), count: count)
+    }
 
     private var filtered: [Game] {
         search.isEmpty ? library.games : library.games.filter { $0.title.localizedCaseInsensitiveContains(search) }
@@ -91,82 +124,59 @@ struct LibraryView: View {
     private var hasOwnGames: Bool { library.games.contains { !$0.isBundled } }
     private var hasFavorites: Bool { library.games.contains { meta.isFavorite($0) } }
 
+    /// Featured deck: most recently played first, then top titles for immediate showcase.
+    private var heroGames: [Game] {
+        var result: [Game] = []
+        if let recent = history.mostRecent(in: library.games) {
+            result.append(recent)
+        }
+        let ordered = meta.sortedGames(library.games, history: history)
+        for g in ordered where !result.contains(where: { $0.id == g.id }) {
+            result.append(g)
+            if result.count >= 5 { break }
+        }
+        return result
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if search.isEmpty, filter == .all, let recent = history.mostRecent(in: library.games) {
-                            ContinueCard(game: recent, play: play)
-                                .padding(.horizontal, 16)
-                                .padding(.top, 6)
-                                .padding(.bottom, 10)
-                        }
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    topHeader
 
-                        if search.isEmpty {
-                            filterBar
-                                .padding(.top, 4)
-                                .padding(.bottom, 8)
-                        }
-
-                        if !hasOwnGames && !library.isScanning && search.isEmpty && (filter == .all || filter == .mine) {
-                            CompactImportBanner(importAction: { showImporter = true })
-                                .padding(.horizontal, 16)
-                                .padding(.top, 6)
-                                .padding(.bottom, 6)
-                        }
-
-                        contentSections
+                    if showSearch {
+                        searchBar
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 12)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
-                    .padding(.bottom, 24)
-                }
-                #if DEBUG
-                .onAppear {
-                    if UserDefaults.standard.string(forKey: "uiDemo") == "bundledlib" {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { proxy.scrollTo("bundledSection", anchor: .top) }
+
+                    if search.isEmpty, filter == .all, !heroGames.isEmpty {
+                        heroCarousel
+                            .padding(.top, 4)
+                            .padding(.bottom, 14)
                     }
+
+                    if search.isEmpty {
+                        filterBar
+                            .padding(.bottom, 12)
+                    }
+
+                    if !hasOwnGames && !library.isScanning && search.isEmpty && (filter == .all || filter == .mine) {
+                        ImportCalloutStrip(action: requestImport)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 12)
+                    }
+
+                    contentSections
                 }
-                #endif
+                .padding(.bottom, Theme.dockClearance)
             }
             .pageBackground()
             .refreshable { library.refresh() }
-            .searchable(text: $search, prompt: L10n.Library.search)
-            .navigationTitle(L10n.Library.title)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Picker("정렬", selection: $meta.sortOrder) {
-                            ForEach(LibrarySortOrder.allCases) { order in
-                                Text(order.title).tag(order)
-                            }
-                        }
-                        Picker("보기 방식", selection: $meta.viewMode) {
-                            ForEach(LibraryViewMode.allCases) { mode in
-                                Label(mode.title, systemImage: mode == .grid ? "square.grid.2x2" : "list.bullet").tag(mode)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                            .font(.body.weight(.medium))
-                    }
-                    .accessibilityLabel("정렬 및 보기 방식")
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        Haptics.tap(.light)
-                        showImporter = true
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            .symbolRenderingMode(.hierarchical)
-                    }
-                    .accessibilityLabel(L10n.Library.importGames)
-                }
-            }
-            .overlay(alignment: .bottom) { banners }
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: GameLibrary.importTypes,
-                          allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result { library.importFiles(urls) }
+            .toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .bottom) {
+                banners.padding(.bottom, 76)
             }
             .fileImporter(isPresented: $showCoverImporter, allowedContentTypes: [.image],
                           allowsMultipleSelection: false) { result in
@@ -192,6 +202,109 @@ struct LibraryView: View {
                 ProPaywallView(highlightedFeature: feature)
             }
             .onAppear { library.refresh() }
+        }
+    }
+
+    private var topHeader: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 9) {
+                PIEMULogoMark(size: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 6) {
+                        Text("PIEMU")
+                            .font(.system(size: 22, weight: .heavy, design: .rounded))
+                            .tracking(-0.4)
+                        if store.isPro {
+                            PIEMUBadge(title: "PRO", systemImage: "crown.fill", tint: Theme.led)
+                        }
+                    }
+                    Text("\(library.games.count)개 타이틀 · \(settings.performancePreset.title)")
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
+                        .monospacedDigit()
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            Button {
+                Haptics.tap(.light)
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
+                    showSearch.toggle()
+                    if !showSearch { search = "" }
+                }
+            } label: {
+                Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.surface, in: Circle())
+                    .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.75) }
+            }
+            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.90))
+            .accessibilityLabel(L10n.Library.search)
+
+            Menu {
+                Picker("정렬", selection: $meta.sortOrder) {
+                    ForEach(LibrarySortOrder.allCases) { order in
+                        Text(order.title).tag(order)
+                    }
+                }
+                Picker("보기 방식", selection: $meta.viewMode) {
+                    ForEach(LibraryViewMode.allCases) { mode in
+                        Label(mode.title, systemImage: mode == .grid ? "square.grid.2x2" : "list.bullet").tag(mode)
+                    }
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.surface, in: Circle())
+                    .overlay { Circle().strokeBorder(Theme.hairline, lineWidth: 0.75) }
+            }
+            .accessibilityLabel("정렬 및 보기 방식")
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 12)
+        .padding(.bottom, 12)
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryText)
+            TextField(L10n.Library.search, text: $search)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if !search.isEmpty {
+                Button { search = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.tertiaryText)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 44)
+        .background(Theme.surface, in: Capsule())
+        .overlay { Capsule().strokeBorder(Theme.hairline, lineWidth: 0.75) }
+    }
+
+    private var heroCarousel: some View {
+        let mostRecentID = history.mostRecent(in: library.games)?.id
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(heroGames) { game in
+                    HeroShowcaseCard(
+                        game: game,
+                        isMostRecent: game.id == mostRecentID,
+                        play: play
+                    )
+                    .frame(width: horizontalSizeClass == .regular ? 360 : 312)
+                    .contextMenu { menu(for: game) }
+                }
+            }
+            .padding(.horizontal, 16)
         }
     }
 
@@ -225,30 +338,28 @@ struct LibraryView: View {
         switch filter {
         case .favorites:
             if favoriteGames.isEmpty {
-                emptyFilterState("즐겨찾기한 게임이 없습니다", detail: "게임 카드를 길게 눌러 즐겨찾기에 추가할 수 있습니다.")
+                emptyFilterState("즐겨찾기 없음", detail: "게임 카드를 길게 눌러 즐겨찾기에 추가할 수 있습니다.")
             } else {
-                header("즐겨찾기", count: favoriteGames.count)
+                sectionHeader("즐겨찾기", count: favoriteGames.count)
                 gamesSection(favoriteGames)
             }
         case .mine:
             if !mine.isEmpty {
-                header(L10n.Library.myGames, count: mine.count)
+                sectionHeader(L10n.Library.myGames, count: mine.count)
                 gamesSection(mine)
             }
         case .bundled:
             if !bundled.isEmpty {
-                header(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
-                    .id("bundledSection")
+                sectionHeader(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
                 gamesSection(bundled)
             }
         case .all:
             if !mine.isEmpty {
-                header(bundled.isEmpty ? L10n.Library.allGames : L10n.Library.myGames, count: mine.count)
+                sectionHeader(bundled.isEmpty ? L10n.Library.allGames : L10n.Library.myGames, count: mine.count)
                 gamesSection(mine)
             }
             if !bundled.isEmpty {
-                header(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
-                    .id("bundledSection")
+                sectionHeader(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
                 gamesSection(bundled)
             }
             if !search.isEmpty && mine.isEmpty && bundled.isEmpty {
@@ -266,26 +377,26 @@ struct LibraryView: View {
             Text(detail).font(.subheadline).foregroundStyle(Theme.secondaryText).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
+        .padding(.vertical, 44)
         .padding(.horizontal, 24)
     }
 
-    private func header(_ title: String, count: Int, note: String? = nil) -> some View {
+    private func sectionHeader(_ title: String, count: Int, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.system(.title3, design: .rounded, weight: .bold))
                 Spacer()
                 Text("\(count)개")
-                    .font(.footnote.weight(.semibold))
+                    .font(.caption.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.secondaryText)
             }
             if let note {
-                Text(note).font(.footnote).foregroundStyle(Theme.secondaryText)
+                Text(note).font(.caption).foregroundStyle(Theme.secondaryText)
             }
         }
         .padding(.horizontal, 18)
-        .padding(.top, 18)
+        .padding(.top, 14)
         .padding(.bottom, 10)
     }
 
@@ -305,24 +416,20 @@ struct LibraryView: View {
             }
             .padding(.horizontal, 16)
         } else {
-            grid(games)
-        }
-    }
-
-    private func grid(_ games: [Game]) -> some View {
-        LazyVGrid(columns: columns, spacing: 14) {
-            ForEach(games) { game in
-                Button {
-                    Haptics.tap(.light)
-                    play(PlayRequest(game: game))
-                } label: {
-                    GameCard(game: game)
+            LazyVGrid(columns: gridColumns, spacing: 14) {
+                ForEach(games) { game in
+                    Button {
+                        Haptics.tap(.light)
+                        play(PlayRequest(game: game))
+                    } label: {
+                        CartridgeCard(game: game)
+                    }
+                    .buttonStyle(TactileCardButtonStyle(pressedScale: 0.965))
+                    .contextMenu { menu(for: game) }
                 }
-                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
-                .contextMenu { menu(for: game) }
             }
+            .padding(.horizontal, 16)
         }
-        .padding(.horizontal, 16)
     }
 
     @ViewBuilder private func menu(for game: Game) -> some View {
@@ -391,10 +498,8 @@ struct LibraryView: View {
                 .padding(14)
                 .frame(maxWidth: 420)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75)
-                }
-                .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
+                .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75) }
+                .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
             }
             if let notice = library.notice {
                 Label(notice, systemImage: "tray.and.arrow.down.fill")
@@ -402,198 +507,232 @@ struct LibraryView: View {
                     .padding(.horizontal, 16).padding(.vertical, 12)
                     .frame(maxWidth: 420, alignment: .leading)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75)
-                    }
-                    .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
+                    .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75) }
+                    .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
                     .onTapGesture { library.dismissNotice() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("library.notice")
             }
         }
-        .padding()
+        .padding(.horizontal, 16)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: library.notice)
     }
 }
 
-/// Editorial hero card for the most recently played title: full-bleed scene with crisp
-/// scrim typography and one-thumb resume actions.
-private struct ContinueCard: View {
+/// Editorial horizontal hero showcase card with full-bleed backdrop, glass badges, and instant play CTA.
+private struct HeroShowcaseCard: View {
     let game: Game
+    let isMostRecent: Bool
     let play: (PlayRequest) -> Void
+
     @ObservedObject private var history = PlayHistory.shared
+    @ObservedObject private var meta = LibraryMetadataStore.shared
 
     var body: some View {
         let states = history.saveStates(of: game)
-        VStack(spacing: 0) {
-            ZStack(alignment: .bottomLeading) {
-                scene
-                    .frame(maxWidth: .infinity)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .clipped()
+        let _ = meta.coverVersion
+        let _ = history.pictureVersion
+        let sceneImg = UIImage(contentsOfFile: PlayHistory.lastSceneURL(game.historyKey).path)
+        let customCover = meta.coverImage(for: game)
 
-                LinearGradient(
-                    colors: [.clear, .black.opacity(0.25), .black.opacity(0.78)],
-                    startPoint: .top, endPoint: .bottom
-                )
+        ZStack(alignment: .bottomLeading) {
+            Group {
+                if let sceneImg {
+                    Image(uiImage: sceneImg).resizable().interpolation(.medium).scaledToFill()
+                } else if let customCover {
+                    Image(uiImage: customCover).resizable().scaledToFill()
+                } else {
+                    ZStack {
+                        BlurredIcon(game: game)
+                        GameIcon(game: game, size: 78, radius: 18)
+                            .shadow(color: .black.opacity(0.4), radius: 14, y: 6)
+                            .padding(.bottom, 42)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
 
-                HStack(spacing: 12) {
+            LinearGradient(
+                colors: [.black.opacity(0.15), .black.opacity(0.25), .black.opacity(0.86)],
+                startPoint: .top, endPoint: .bottom
+            )
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(isMostRecent ? "최근 플레이" : (game.isBundled ? "기본 탑재" : game.fileType))
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay { Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 0.5) }
+                    Spacer()
+                    if let e = history.entry(for: game), e.seconds > 30 {
+                        Text(e.seconds.playTimeText)
+                            .font(.caption2.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white.opacity(0.9))
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(.black.opacity(0.45), in: Capsule())
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(alignment: .bottom, spacing: 10) {
                     GameIcon(game: game, size: 46, radius: 11)
                         .overlay {
                             RoundedRectangle(cornerRadius: 11, style: .continuous)
                                 .strokeBorder(.white.opacity(0.25), lineWidth: 0.75)
                         }
-                        .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("최근 플레이")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white.opacity(0.75))
-                            .textCase(.uppercase)
                         Text(game.title)
                             .font(.system(.headline, design: .rounded, weight: .bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
-                        if !detail.isEmpty {
-                            Text(detail)
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.78))
-                                .monospacedDigit()
-                                .lineLimit(1)
+                        Text(game.bundled?.author ?? (history.entry(for: game)?.lastPlayed.shortPlayedText ?? game.fileType))
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.75))
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 4)
+
+                    if let newest = states.first, isMostRecent {
+                        Button {
+                            Haptics.tap(.light)
+                            play(PlayRequest(game: game, loadSlot: newest.slot))
+                        } label: {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 38, height: 38)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .overlay { Circle().strokeBorder(.white.opacity(0.25), lineWidth: 0.6) }
                         }
+                        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.90))
+                        .accessibilityLabel(L10n.Library.loadRecentSave)
                     }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 12)
-            }
 
-            HStack(spacing: 10) {
-                Button {
-                    Haptics.tap(.medium)
-                    play(PlayRequest(game: game))
-                } label: {
-                    Label(L10n.Library.continuePlaying, systemImage: "play.fill")
-                }
-                .buttonStyle(PrimaryButtonStyle(height: 44))
-
-                if let newest = states.first {
                     Button {
-                        Haptics.tap(.light)
-                        play(PlayRequest(game: game, loadSlot: newest.slot))
+                        Haptics.tap(.medium)
+                        play(PlayRequest(game: game))
                     } label: {
-                        Label(L10n.Library.loadRecentSave, systemImage: "clock.arrow.circlepath")
+                        HStack(spacing: 5) {
+                            Image(systemName: "play.fill").font(.caption.weight(.bold))
+                            Text(isMostRecent ? "이어하기" : "플레이").font(.caption.weight(.bold))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .frame(height: 38)
+                        .background(
+                            LinearGradient(colors: [Theme.actionFillTop, Theme.actionFill],
+                                           startPoint: .top, endPoint: .bottom),
+                            in: Capsule()
+                        )
+                        .shadow(color: Theme.actionFill.opacity(0.45), radius: 8, y: 3)
                     }
-                    .buttonStyle(SecondaryButtonStyle(height: 44))
+                    .buttonStyle(TactileCardButtonStyle(pressedScale: 0.92))
                 }
             }
-            .padding(12)
-            .background(Theme.surface)
+            .padding(14)
         }
+        .frame(height: 204)
         .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+                .strokeBorder(.white.opacity(0.14), lineWidth: 0.75)
         }
-        .shadow(color: .black.opacity(0.08), radius: 14, y: 6)
-    }
-
-    private var detail: String {
-        guard let e = history.entry(for: game) else { return "" }
-        return e.seconds > 30 ? "\(e.lastPlayed.shortPlayedText) · \(e.seconds.playTimeText)" : e.lastPlayed.shortPlayedText
-    }
-
-    @ViewBuilder private var scene: some View {
-        let _ = history.pictureVersion
-        if let img = UIImage(contentsOfFile: PlayHistory.lastSceneURL(game.historyKey).path) {
-            Image(uiImage: img).resizable().interpolation(.medium).scaledToFill()
-        } else {
-            ZStack {
-                BlurredIcon(game: game)
-                GameIcon(game: game, size: 78, radius: 18).shadow(color: .black.opacity(0.35), radius: 10, y: 6)
-                    .padding(.bottom, 22)
-            }
-        }
+        .shadow(color: .black.opacity(0.16), radius: 16, y: 8)
     }
 }
 
-/// Cover-art-first game card without visual hinge clutter.
-private struct GameCard: View {
+/// Oversized 2-column full-bleed art-forward game cartridge card.
+private struct CartridgeCard: View {
     let game: Game
     @ObservedObject private var meta = LibraryMetadataStore.shared
 
     var body: some View {
         let _ = meta.coverVersion
         let customCover = meta.coverImage(for: game)
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                if let customCover {
-                    Image(uiImage: customCover).resizable().scaledToFill()
-                } else {
+
+        ZStack(alignment: .bottomLeading) {
+            if let customCover {
+                Image(uiImage: customCover)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+            } else {
+                ZStack {
                     BlurredIcon(game: game)
-                    GameIcon(game: game, size: nil, radius: 13)
-                        .padding(16)
-                        .shadow(color: .black.opacity(0.28), radius: 8, y: 4)
-                }
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .clipped()
-            .overlay(alignment: .topLeading) {
-                if meta.isFavorite(game) {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Theme.led)
-                        .padding(5)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .padding(7)
-                        .accessibilityLabel("즐겨찾기")
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                if game.isBundled {
-                    Text("홈브류")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(.black.opacity(0.52), in: Capsule())
-                        .padding(7)
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if game.encrypted {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(6)
-                        .background(Theme.danger, in: Circle())
-                        .padding(7)
-                        .accessibilityLabel("암호화됨")
+                    // Intentional studio glass pedestal around 48x48 SMDH artwork
+                    GameIcon(game: game, size: 74, radius: 17)
+                        .padding(8)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .strokeBorder(.white.opacity(0.24), lineWidth: 0.75)
+                        }
+                        .shadow(color: .black.opacity(0.32), radius: 12, y: 6)
+                        .padding(.bottom, 34)
                 }
             }
 
-            VStack(alignment: .leading, spacing: 2) {
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.12), .black.opacity(0.84)],
+                startPoint: .top, endPoint: .bottom
+            )
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text(game.title)
-                    .font(.system(.footnote, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(.white)
                     .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
                 if let sub = subtitle {
                     Text(sub)
-                        .font(.caption2)
-                        .foregroundStyle(Theme.secondaryText)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.76))
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
         }
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
+        .aspectRatio(0.86, contentMode: .fit)
+        .overlay(alignment: .topLeading) {
+            if meta.isFavorite(game) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Theme.led)
+                    .padding(6)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .padding(9)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if game.encrypted {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(Theme.danger, in: Circle())
+                    .padding(9)
+            } else if game.isBundled {
+                Text("홈브류")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8).padding(.vertical, 3.5)
+                    .background(.black.opacity(0.45), in: Capsule())
+                    .padding(9)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(.white.opacity(0.14), lineWidth: 0.75)
         }
-        .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
     }
 
     private var subtitle: String? {
@@ -616,19 +755,19 @@ private struct GameListRow: View {
                 if let cover = meta.coverImage(for: game) {
                     Image(uiImage: cover).resizable().scaledToFill()
                 } else {
-                    GameIcon(game: game, size: 52, radius: 12)
+                    GameIcon(game: game, size: 54, radius: 13)
                 }
             }
-            .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(width: 54, height: 54)
+            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(Theme.hairline, lineWidth: 0.5)
             }
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
-                    Text(game.title).font(.system(.subheadline, design: .rounded, weight: .semibold)).lineLimit(1)
+                    Text(game.title).font(.system(.subheadline, design: .rounded, weight: .bold)).lineLimit(1)
                     if meta.isFavorite(game) {
                         Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.led)
                     }
@@ -645,20 +784,15 @@ private struct GameListRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.tertiaryText)
+            Image(systemName: "play.circle.fill")
+                .font(.title2)
+                .foregroundStyle(Theme.accent)
         }
         .padding(11)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+        .bentoSurface(radius: 18)
     }
 }
 
-/// The game's 48×48 SMDH icon, or a placeholder.
 struct GameIcon: View {
     let game: Game
     var size: CGFloat?
@@ -681,58 +815,44 @@ struct GameIcon: View {
     }
 }
 
-/// The icon blown up and blurred: a colour field that belongs to the game.
 private struct BlurredIcon: View {
     let game: Game
     var body: some View {
         GeometryReader { geo in
             if let icon = game.icon {
                 Image(uiImage: icon).resizable().scaledToFill()
-                    .frame(width: geo.size.width * 1.45, height: geo.size.height * 1.45)
+                    .frame(width: geo.size.width * 1.6, height: geo.size.height * 1.6)
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                    .blur(radius: 20).saturation(1.25).opacity(0.82)
+                    .blur(radius: 28).saturation(1.35).opacity(0.9)
             } else {
-                Theme.raised
+                LinearGradient(colors: [Color(UIColor(hex: 0x1B253A)), Color(UIColor(hex: 0x0D121D))],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
             }
         }
-        .background(Theme.raised)
+        .background(Color(UIColor(hex: 0x101520)))
     }
 }
 
-/// Compact import banner so bundled playable games remain immediately visible above the fold.
-private struct CompactImportBanner: View {
-    let importAction: () -> Void
+private struct ImportCalloutStrip: View {
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            IconTile(systemName: "folder.badge.plus", color: Theme.accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("내 게임 가져오기")
-                    .font(.subheadline.weight(.semibold))
-                Text(".3ds · .cia · .3dsx 파일을 추가하거나 파일 앱에 복사하세요")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(2)
+        Button {
+            Haptics.tap(.light)
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                IconTile(systemName: "folder.badge.plus", color: Theme.accent, size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("내 게임 파일 가져오기").font(.system(.subheadline, design: .rounded, weight: .bold))
+                    Text(".3ds · .cia · .3dsx · 파일 앱 공유 지원").font(.caption).foregroundStyle(Theme.secondaryText)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Theme.tertiaryText)
             }
-            Spacer(minLength: 4)
-            Button {
-                Haptics.tap(.light)
-                importAction()
-            } label: {
-                Text("추가")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.onAccent)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 34)
-                    .background(Theme.actionFill, in: Capsule())
-            }
-            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.94))
+            .padding(13)
+            .bentoSurface(radius: 18)
         }
-        .padding(13)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.98))
     }
 }

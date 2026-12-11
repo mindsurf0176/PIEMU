@@ -469,8 +469,8 @@ struct EmulationScreen: View {
     }
 }
 
-/// The pause panel: resume, quick actions, the ten save-state slots with pictures, multiplayer,
-/// quit. A bottom sheet in portrait; centred and narrower in landscape.
+/// PIEMU 2.0 Control Center Command Deck: translucent obsidian deck with live telemetry,
+/// glowing resume CTA, 2x2 action pads, visual save-state filmstrip, and a 5-tile tool dock.
 private struct PausePanel: View {
     struct Actions {
         let resume: () -> Void
@@ -495,6 +495,7 @@ private struct PausePanel: View {
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var mp = MultiplayerManager.shared
     @ObservedObject private var history = PlayHistory.shared
+    @ObservedObject private var performance = PerformanceManager.shared
     @State private var slots: [Int: Date] = [:]
     @State private var confirmQuit = false
 
@@ -502,10 +503,10 @@ private struct PausePanel: View {
         GeometryReader { geo in
             let landscape = geo.size.width > geo.size.height
             ZStack(alignment: landscape ? .center : .bottom) {
-                Color.black.opacity(0.55).ignoresSafeArea()
+                Color.black.opacity(0.62).ignoresSafeArea()
                     .onTapGesture { actions.resume() }
                 panel(landscape: landscape)
-                    .frame(maxWidth: landscape ? 520 : .infinity)
+                    .frame(maxWidth: landscape ? 540 : .infinity)
                     .padding(landscape ? 16 : 0)
             }
         }
@@ -515,168 +516,238 @@ private struct PausePanel: View {
     }
 
     private func panel(landscape: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !landscape {
-                Capsule().fill(Theme.separator).frame(width: 40, height: 5)
-                    .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 12)
-            }
-            HStack(spacing: 12) {
-                GameIcon(game: game, size: 44, radius: 10)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.Pause.title).font(.system(size: 17, weight: .bold, design: .rounded))
-                    Text(game.title).font(.footnote).foregroundStyle(Theme.secondaryText).lineLimit(1)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                if !landscape {
+                    Capsule().fill(.white.opacity(0.22)).frame(width: 40, height: 5)
+                        .frame(maxWidth: .infinity).padding(.top, 8)
                 }
-            }
-            .padding(.bottom, 14)
 
-            Button {
-                Haptics.tap(.medium)
-                actions.resume()
-            } label: {
-                Label(L10n.Pause.resume, systemImage: "play.fill")
-            }
-            .buttonStyle(PrimaryButtonStyle(height: 50))
-
-            HStack(spacing: 10) {
-                quick(core.isFastForward ? L10n.Pause.fastForward : "\(L10n.Pause.fastForward) \(settings.fastForwardSpeed)%", "forward.fill",
-                      active: core.isFastForward, action: actions.toggleFastForward)
-                quick("스크린샷", "camera.fill", action: actions.screenshot)
-                quick(L10n.Pause.swapScreens, "arrow.up.arrow.down", action: actions.swapScreens)
-                quick(L10n.Pause.layout, "rectangle.3.group.fill", action: actions.openLayout)
-            }
-            .padding(.vertical, 14)
-
-            HStack(alignment: .firstTextBaseline) {
-                Text(L10n.Pause.quickSave).font(.system(.headline, design: .rounded, weight: .bold))
-                Spacer()
-                if game.supportsSaveStates {
-                    Text(L10n.Pause.saveHelp).font(.caption).foregroundStyle(Theme.secondaryText)
-                }
-            }
-            .padding(.bottom, 8)
-            if game.supportsSaveStates {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        newSlotTile
-                        ForEach(slots.sorted { $0.value > $1.value }, id: \.key) { slot, date in
-                            slotTile(slot, date: date)
+                // Header with artwork + live telemetry
+                HStack(spacing: 12) {
+                    GameIcon(game: game, size: 46, radius: 12)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(.white.opacity(0.16), lineWidth: 0.6)
+                        }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(game.title)
+                            .font(.system(.headline, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        HStack(spacing: 6) {
+                            telemetryChip(String(format: "%.0f FPS", core.perf.game_fps), dot: Theme.positive)
+                            telemetryChip(settings.performancePreset.title, dot: Theme.accent)
+                            if performance.thermalState == .serious || performance.thermalState == .critical {
+                                telemetryChip("발열", dot: Theme.led)
+                            }
                         }
                     }
-                    .padding(.trailing, 18)
+                    Spacer(minLength: 0)
                 }
-                .padding(.trailing, -18)
-            } else {
-                Text("홈브류 .3dsx 게임은 Title ID가 없어 빠른 저장을 지원하지 않습니다. 게임 내 저장 기능을 이용해 주세요.")
-                    .font(.footnote).foregroundStyle(Theme.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Theme.raised.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
+                .padding(.top, landscape ? 4 : 2)
 
-            VStack(spacing: 0) {
-                pauseRow("성능 프리셋", icon: "gauge.with.dots.needle.67percent", value: settings.performancePreset.title, action: actions.openPerformance)
-                if game.supportsSaveStates {
-                    Divider().overlay(Theme.separator).padding(.leading, 44)
-                    pauseRow("치트 코드", icon: "slider.horizontal.3", showProBadge: !StoreManager.shared.isUnlocked(.cheats), action: actions.openCheats)
-                }
-                Divider().overlay(Theme.separator).padding(.leading, 44)
-                pauseRow(L10n.Pause.options, icon: "gearshape.fill", action: actions.openSettings)
-                Divider().overlay(Theme.separator).padding(.leading, 44)
-                pauseRow(L10n.Pause.multiplayer, icon: "person.2.wave.2.fill",
-                         value: mp.isConnected ? (mp.roomName.isEmpty ? "연결됨" : mp.roomName) : "연결 안 됨",
-                         action: actions.multiplayer)
-                Divider().overlay(Theme.separator).padding(.leading, 44)
+                // Hero Resume CTA
                 Button {
                     Haptics.tap(.medium)
-                    confirmQuit = true
+                    actions.resume()
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "rectangle.portrait.and.arrow.right")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Theme.danger)
-                            .frame(width: 22)
-                        Text(L10n.Pause.quitGame).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.danger)
-                        Spacer()
+                    HStack(spacing: 8) {
+                        Image(systemName: "play.fill")
+                        Text(L10n.Pause.resume)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 13)
-                    .contentShape(Rectangle())
+                    .font(.system(.headline, design: .rounded, weight: .bold))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PrimaryButtonStyle(height: 52))
+
+                // 2x2 Control Center action pads
+                let padCols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+                LazyVGrid(columns: padCols, spacing: 10) {
+                    controlPad(
+                        core.isFastForward ? "배속 켜짐" : "배속 \(settings.fastForwardSpeed)%",
+                        subtitle: core.isFastForward ? "일반 속도로 전환" : "빠르게 진행",
+                        icon: "forward.fill",
+                        active: core.isFastForward,
+                        action: actions.toggleFastForward
+                    )
+                    controlPad(
+                        "스크린샷",
+                        subtitle: "현재 장면 저장",
+                        icon: "camera.fill",
+                        action: actions.screenshot
+                    )
+                    controlPad(
+                        L10n.Pause.swapScreens,
+                        subtitle: "상·하 화면 교체",
+                        icon: "arrow.up.arrow.down",
+                        action: actions.swapScreens
+                    )
+                    controlPad(
+                        L10n.Pause.layout,
+                        subtitle: "비율·배치 조정",
+                        icon: "rectangle.3.group.fill",
+                        action: actions.openLayout
+                    )
+                }
+
+                // Visual Save-State Filmstrip
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(L10n.Pause.quickSave)
+                            .font(.system(.subheadline, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                        Spacer()
+                        if game.supportsSaveStates {
+                            Text("탭해 불러오기 · 길게 눌러 덮어쓰기")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.55))
+                        }
+                    }
+
+                    if game.supportsSaveStates {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                newSlotTile
+                                ForEach(slots.sorted { $0.value > $1.value }, id: \.key) { slot, date in
+                                    slotTile(slot, date: date)
+                                }
+                            }
+                            .padding(.trailing, 18)
+                        }
+                        .padding(.trailing, -18)
+                    } else {
+                        Text("홈브류 .3dsx 게임은 Title ID가 없어 빠른 저장을 지원하지 않습니다. 게임 내 저장을 이용해 주세요.")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.62))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                }
+
+                // Bottom 5-Tile Modular Tool Dock
+                HStack(spacing: 8) {
+                    dockTool("성능", icon: "gauge.with.dots.needle.67percent", action: actions.openPerformance)
+                    if game.supportsSaveStates {
+                        dockTool("치트", icon: "slider.horizontal.3",
+                                 badgePro: !StoreManager.shared.isUnlocked(.cheats),
+                                 action: actions.openCheats)
+                    }
+                    dockTool(L10n.Pause.options, icon: "gearshape.fill", action: actions.openSettings)
+                    dockTool(L10n.Pause.multiplayer, icon: "wifi",
+                             highlighted: mp.isConnected,
+                             action: actions.multiplayer)
+                    dockTool("종료", icon: "power", destructive: true) {
+                        confirmQuit = true
+                    }
+                }
                 .confirmationDialog(L10n.Pause.quitGame, isPresented: $confirmQuit, titleVisibility: .visible) {
                     Button(L10n.Pause.quit, role: .destructive, action: actions.quit)
                 } message: {
                     Text(L10n.Pause.quitMessage)
                 }
             }
-            .background(Theme.raised.opacity(0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.hairline, lineWidth: 0.75)
-            }
-            .padding(.top, 14)
+            .padding(.horizontal, 18)
+            .padding(.bottom, landscape ? 18 : 30)
+            .padding(.top, landscape ? 16 : 2)
         }
-        .padding(.horizontal, 18)
-        .padding(.bottom, landscape ? 16 : 30)
-        .padding(.top, landscape ? 18 : 0)
+        .frame(maxHeight: landscape ? 440 : 620)
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                Theme.surface.opacity(0.84)
+                Color(UIColor(hex: 0x0D111A)).opacity(0.82)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .strokeBorder(.white.opacity(0.14), lineWidth: 0.75)
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .strokeBorder(.white.opacity(0.16), lineWidth: 0.75)
         }
+        .shadow(color: .black.opacity(0.45), radius: 30, y: 12)
         .ignoresSafeArea(edges: landscape ? [] : .bottom)
     }
 
-    private func pauseRow(_ title: String, icon: String, value: String? = nil,
-                          showProBadge: Bool = false, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.tap(.light)
-            action()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.secondaryText)
-                    .frame(width: 22)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                Spacer()
-                if showProBadge {
-                    ProLockBadge()
-                } else if let value {
-                    Text(value).font(.footnote).foregroundStyle(Theme.secondaryText).lineLimit(1)
-                }
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.tertiaryText)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 13)
-            .contentShape(Rectangle())
+    private func telemetryChip(_ text: String, dot: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(dot).frame(width: 5.5, height: 5.5)
+            Text(text).font(.system(size: 10.5, weight: .semibold, design: .rounded)).monospacedDigit()
         }
-        .buttonStyle(.plain)
+        .foregroundStyle(.white.opacity(0.84))
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(.white.opacity(0.08), in: Capsule())
     }
 
-    private func quick(_ title: String, _ icon: String, active: Bool = false, action: @escaping () -> Void) -> some View {
+    private func controlPad(_ title: String, subtitle: String, icon: String,
+                            active: Bool = false, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.tap(.light)
             action()
         } label: {
-            VStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 17, weight: .semibold))
-                Text(title).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(active ? Theme.onAccent : Theme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(active ? Theme.actionFill : Theme.accent.opacity(0.16),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.system(.caption, design: .rounded, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(subtitle)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
             }
-            .foregroundStyle(active ? Theme.accent : .primary)
-            .frame(maxWidth: .infinity, minHeight: 68)
-            .background(active ? Theme.accent.opacity(0.18) : Theme.raised.opacity(0.75),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(active ? Theme.accent : Theme.hairline, lineWidth: active ? 1.5 : 0.75))
+            .padding(11)
+            .background(active ? Theme.accent.opacity(0.22) : .white.opacity(0.07),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(active ? Theme.accent : .white.opacity(0.10), lineWidth: active ? 1.4 : 0.7)
+            }
         }
-        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.94))
+        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.95))
+    }
+
+    private func dockTool(_ title: String, icon: String,
+                          highlighted: Bool = false, badgePro: Bool = false, destructive: Bool = false,
+                          action: @escaping () -> Void) -> some View {
+        let fg: Color = destructive ? Theme.danger : (highlighted ? Theme.accent : .white.opacity(0.88))
+        let bg: Color = destructive ? Theme.danger.opacity(0.14) : (highlighted ? Theme.accent.opacity(0.18) : .white.opacity(0.07))
+        return Button {
+            Haptics.tap(.light)
+            action()
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                VStack(spacing: 5) {
+                    Image(systemName: icon)
+                        .font(.system(size: 16, weight: .semibold))
+                    Text(title)
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(fg)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(bg, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .strokeBorder(destructive ? Theme.danger.opacity(0.35) : .white.opacity(0.10), lineWidth: 0.7)
+                }
+
+                if badgePro {
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: 8.5, weight: .bold))
+                        .foregroundStyle(Theme.led)
+                        .padding(5)
+                }
+            }
+        }
+        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.93))
     }
 
     /// Saves to the first empty slot, or over the oldest one when all ten are used.
@@ -688,17 +759,17 @@ private struct PausePanel: View {
             actions.save(target)
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 20, weight: .semibold))
-                Text("슬롯 \(target)에 저장").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "plus").font(.system(size: 20, weight: .bold))
+                Text("슬롯 \(target) 저장").font(.system(size: 12, weight: .bold, design: .rounded))
                 if slots[target] != nil {
-                    Text("가장 오래된 항목 덮어쓰기").font(.caption2).foregroundStyle(Theme.secondaryText)
+                    Text("오래된 슬롯 덮어쓰기").font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
                 }
             }
             .foregroundStyle(Theme.accent)
-            .frame(width: 128, height: 118)
-            .background(Theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Theme.accent.opacity(0.65), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+            .frame(width: 140, height: 112)
+            .background(Theme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Theme.accent.opacity(0.65), style: StrokeStyle(lineWidth: 1.4, dash: [5, 4])))
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.95))
     }
@@ -710,28 +781,32 @@ private struct PausePanel: View {
             Haptics.tap(.medium)
             actions.load(slot)
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
                 Group {
                     if let pic {
                         Image(uiImage: pic).resizable().scaledToFill()
                     } else {
-                        ZStack { Theme.raised; Image(systemName: "photo").foregroundStyle(Theme.secondaryText) }
+                        ZStack { Color.white.opacity(0.08); Image(systemName: "photo").foregroundStyle(.white.opacity(0.45)) }
                     }
                 }
-                .frame(width: 128, height: 77)
+                .frame(width: 140, height: 112)
                 .clipped()
+
+                LinearGradient(colors: [.clear, .black.opacity(0.84)],
+                               startPoint: .center, endPoint: .bottom)
+
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("슬롯 \(slot)").font(.system(size: 12.5, weight: .bold)).monospacedDigit()
-                    Text(date.shortPlayedText).font(.caption2).foregroundStyle(Theme.secondaryText)
+                    Text("슬롯 \(slot)").font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(.white).monospacedDigit()
+                    Text(date.shortPlayedText).font(.system(size: 10)).foregroundStyle(.white.opacity(0.72))
                 }
-                .padding(.horizontal, 8).padding(.vertical, 6)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 8)
             }
-            .frame(width: 128, height: 118, alignment: .top)
-            .background(Theme.raised.opacity(0.8))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(width: 140, height: 112)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Theme.hairline, lineWidth: 0.75)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(.white.opacity(0.14), lineWidth: 0.75)
             }
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
@@ -748,21 +823,29 @@ private struct LoadingOverlay: View {
     let game: Game
 
     var body: some View {
-        VStack(spacing: 14) {
-            GameIcon(game: game, size: 68, radius: 16)
-                .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
-            Text(game.title).font(.system(.headline, design: .rounded, weight: .bold))
+        VStack(spacing: 16) {
+            GameIcon(game: game, size: 76, radius: 18)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(.white.opacity(0.16), lineWidth: 0.75)
+                }
+                .shadow(color: .black.opacity(0.45), radius: 16, y: 8)
+            Text(game.title)
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .foregroundStyle(.white)
             ProgressView(value: stage >= 2 ? progress : nil)
-                .progressViewStyle(.linear).tint(Theme.accent).frame(width: 220)
-            Text(stage >= 2 ? "셰이더 캐시 불러오는 중" : "시작하는 중")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.secondaryText)
+                .progressViewStyle(.linear)
+                .tint(Theme.accent)
+                .frame(width: 220)
+            Text(stage >= 2 ? "셰이더 캐시 준비 중" : "콘솔 부팅 중")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.66))
         }
         .padding(28)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(.white.opacity(0.14), lineWidth: 0.75)
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(.white.opacity(0.16), lineWidth: 0.75)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

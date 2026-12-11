@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// PIEMU Tactile Handheld design tokens: crisp neutral canvas, elevated surfaces,
-/// hairline borders, a single cobalt action accent, and warm amber status/Pro cues.
+/// PIEMU 2.0 Spatial Handheld tokens: obsidian/alabaster canvas with subtle top light,
+/// hairline glass surfaces, electric cobalt action accent, and warm amber hardware LED.
 enum Theme {
     private static func dynamic(_ light: UInt32, _ dark: UInt32,
                                 lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
@@ -13,46 +13,35 @@ enum Theme {
         })
     }
 
-    /// Page canvas.
-    static let background = dynamic(0xF5F6F8, 0x0B0D12)
-    /// Elevated cards, grouped rows, sheets.
-    static let surface = dynamic(0xFFFFFF, 0x141821)
-    /// Secondary wells, chips, recessed inputs inside a surface.
-    static let raised = dynamic(0xECEFF4, 0x1D2330)
-    /// Subtle translucent hairline border / divider.
-    static let separator = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.10)
-    /// Crisp card outline.
-    static let hairline = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.07, darkAlpha: 0.09)
-    /// Primary action accent.
-    static let accent = dynamic(0x1E63F5, 0x4D8BFF)
-    /// Text on accent fill.
+    static let background = dynamic(0xF3F5F9, 0x090B10)
+    static let surface = dynamic(0xFFFFFF, 0x131720)
+    static let surfaceElevated = dynamic(0xFFFFFF, 0x191F2C)
+    static let raised = dynamic(0xE9EDF5, 0x1E2534)
+    static let separator = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.09)
+    static let hairline = dynamic(0x0F172A, 0xFFFFFF, lightAlpha: 0.07, darkAlpha: 0.10)
+    static let specular = dynamic(0xFFFFFF, 0xFFFFFF, lightAlpha: 0.85, darkAlpha: 0.14)
+
+    static let accent = dynamic(0x1D5FF2, 0x4E8BFF)
     static let onAccent = Color.white
-    /// Button fill with AA+ contrast for white labels in both appearances.
-    static let actionFill = dynamic(0x1854D6, 0x2F6BFF)
-    /// Subtle upper highlight for primary CTA depth.
-    static let actionFillTop = dynamic(0x2B6EF7, 0x4884FF)
-    /// Warm hardware LED / Pro tier cue.
+    static let actionFill = dynamic(0x1652D8, 0x2E6BFF)
+    static let actionFillTop = dynamic(0x2D70FA, 0x4D8BFF)
+
     static let led = dynamic(0xF59E0B, 0xFBBF24)
     static let pro = led
-    /// Healthy / nominal / connected state.
     static let positive = dynamic(0x16A34A, 0x22C55E)
-    /// Destructive / critical thermal warning.
     static let danger = dynamic(0xDC2626, 0xF87171)
-    /// Secondary label text.
-    static let secondaryText = dynamic(0x526075, 0x94A1B8)
-    /// Muted tertiary text.
-    static let tertiaryText = dynamic(0x7A879C, 0x67758C)
+    static let secondaryText = dynamic(0x526075, 0x95A3BA)
+    static let tertiaryText = dynamic(0x7B889E, 0x66748B)
 
-    /// Subtle hardware seam tokens (used sparingly on dual-screen device art).
     static let hingeTop = dynamic(0xCBD5E4, 0x303B4E)
     static let hingeBottom = dynamic(0xA6B3C7, 0x18202D)
     static let knuckleTop = dynamic(0xF4F6FA, 0x667792)
     static let knuckleBottom = dynamic(0xBBC8DA, 0x415069)
 
-    /// Concentric corner radii: outer 22pt, padding 8pt -> inner 14pt.
-    static let cardRadius: CGFloat = 22
-    static let tileRadius: CGFloat = 14
-    static let buttonRadius: CGFloat = 14
+    static let cardRadius: CGFloat = 24
+    static let tileRadius: CGFloat = 16
+    static let buttonRadius: CGFloat = 15
+    static let dockClearance: CGFloat = 96
 }
 
 extension UIColor {
@@ -62,12 +51,10 @@ extension UIColor {
     }
 }
 
-/// Tactile feedback helpers aligned with Apple HIG.
 @MainActor
 enum Haptics {
     static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
-        let generator = UIImpactFeedbackGenerator(style: style)
-        generator.impactOccurred()
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
     }
 
     static func select() {
@@ -79,7 +66,24 @@ enum Haptics {
     }
 }
 
-/// Subtle hardware fold bar used on dual-screen hero illustrations.
+/// Subtle architectural top-light canvas that replaces flat stock backgrounds.
+struct SpatialCanvas: View {
+    var accentGlow: Color = Theme.accent
+
+    var body: some View {
+        ZStack {
+            Theme.background
+            RadialGradient(
+                colors: [accentGlow.opacity(0.11), accentGlow.opacity(0.03), .clear],
+                center: .top,
+                startRadius: 20,
+                endRadius: 420
+            )
+        }
+        .ignoresSafeArea()
+    }
+}
+
 struct Hinge: View {
     var height: CGFloat = 10
     var knuckleInset: CGFloat = 0.18
@@ -102,7 +106,6 @@ struct Hinge: View {
     }
 }
 
-/// Full-width tactile primary button with subtle top highlight and spring press.
 struct PrimaryButtonStyle: ButtonStyle {
     var height: CGFloat = 50
     func makeBody(configuration: Configuration) -> some View {
@@ -117,17 +120,16 @@ struct PrimaryButtonStyle: ButtonStyle {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
+                    .strokeBorder(.white.opacity(0.22), lineWidth: 0.6)
             }
-            .shadow(color: Theme.actionFill.opacity(configuration.isPressed ? 0.08 : 0.24),
-                    radius: configuration.isPressed ? 4 : 10, y: configuration.isPressed ? 2 : 5)
+            .shadow(color: Theme.actionFill.opacity(configuration.isPressed ? 0.08 : 0.28),
+                    radius: configuration.isPressed ? 4 : 12, y: configuration.isPressed ? 2 : 6)
             .opacity(configuration.isPressed ? 0.92 : 1)
-            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .scaleEffect(configuration.isPressed ? 0.972 : 1)
             .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
     }
 }
 
-/// Secondary tactile button with subtle hairline stroke and spring press.
 struct SecondaryButtonStyle: ButtonStyle {
     var height: CGFloat = 50
     func makeBody(configuration: Configuration) -> some View {
@@ -141,12 +143,11 @@ struct SecondaryButtonStyle: ButtonStyle {
                     .strokeBorder(Theme.hairline, lineWidth: 0.75)
             }
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .scaleEffect(configuration.isPressed ? 0.972 : 1)
             .animation(.spring(response: 0.22, dampingFraction: 0.78), value: configuration.isPressed)
     }
 }
 
-/// Interactive press feedback for game tiles, cards, and quick-action pads.
 struct TactileCardButtonStyle: ButtonStyle {
     var pressedScale: CGFloat = 0.965
     func makeBody(configuration: Configuration) -> some View {
@@ -157,43 +158,49 @@ struct TactileCardButtonStyle: ButtonStyle {
     }
 }
 
-/// Restrained tonal icon badge for settings and menus (no rainbow square clutter).
 struct IconTile: View {
     let systemName: String
     let color: Color
+    var size: CGFloat = 32
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: size * 0.45, weight: .semibold))
             .foregroundStyle(color)
-            .frame(width: 30, height: 30)
-            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8.5, style: .continuous))
+            .frame(width: size, height: size)
+            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
     }
 }
 
-/// Hardware LED status dot.
 struct StatusLight: View {
     var color: Color = Theme.led
     var body: some View {
         Circle()
             .fill(color)
             .frame(width: 7.5, height: 7.5)
-            .shadow(color: color.opacity(0.45), radius: 3)
+            .shadow(color: color.opacity(0.55), radius: 3.5)
     }
 }
 
 extension View {
-    /// Page background that runs under the safe areas.
     func pageBackground() -> some View {
-        background(Theme.background.ignoresSafeArea())
+        background(SpatialCanvas())
     }
 
-    /// Hide the default grouped-list background (iOS 16+) so the page colour shows through.
     func themedList() -> some View {
-        scrollContentBackground(.hidden).background(Theme.background.ignoresSafeArea())
+        scrollContentBackground(.hidden).background(SpatialCanvas())
+    }
+
+    func bentoSurface(radius: CGFloat = Theme.cardRadius, highlighted: Bool = false, tint: Color = Theme.accent) -> some View {
+        self
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(highlighted ? tint : Theme.hairline, lineWidth: highlighted ? 1.8 : 0.75)
+            }
+            .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
     }
 }
 
-/// A grouped form on the page colour with rows on the surface colour.
 struct ThemedForm<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {

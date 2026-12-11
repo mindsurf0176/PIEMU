@@ -5,57 +5,77 @@ struct PerformancePresetView: View {
     @ObservedObject private var performance = PerformanceManager.shared
 
     var body: some View {
-        List {
-            Section {
-                deviceSummaryGrid
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            } header: {
-                Text("기기 상태")
-            } footer: {
-                if let advice = performance.thermalRecommendation {
-                    Text(advice).foregroundStyle(Theme.secondaryText)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                section("기기 상태", footer: performance.thermalRecommendation) {
+                    deviceSummaryGrid
+                }
+
+                section("프리셋 선택") {
+                    VStack(spacing: 10) {
+                        ForEach(PerformancePreset.allCases) { preset in
+                            presetCard(preset)
+                        }
+                    }
+                }
+
+                section("보호",
+                        footer: performance.statusMessage ??
+                            "게임 중 기기 온도가 높거나 메모리가 부족하면 현재 세션의 내부 해상도만 일시적으로 낮춥니다.") {
+                    Toggle("자동 발열·메모리 보호", isOn: $settings.autoThermalProtection)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 13)
+                        .bentoSurface(radius: Theme.tileRadius + 4)
+                }
+
+                section("성능 진단") {
+                    VStack(spacing: 0) {
+                        diagRow("최근 30초 끊김", "\(performance.recentHitchCount)회")
+                        Divider().overlay(Theme.separator).padding(.leading, 16)
+                        diagRow("최대 끊김 시간",
+                                performance.recentHitchCount == 0 ? "—" :
+                                    "\(performance.lastHitchMs.formatted(.number.precision(.fractionLength(0)))) ms")
+                        Divider().overlay(Theme.separator).padding(.leading, 16)
+                        diagRow("메모리 경고", "\(performance.memoryWarningCount)회")
+                    }
+                    .bentoSurface(radius: Theme.tileRadius + 4)
                 }
             }
-
-            Section("프리셋 선택") {
-                ForEach(PerformancePreset.allCases) { preset in
-                    presetCard(preset)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-            }
-
-            Section {
-                Toggle("자동 발열·메모리 보호", isOn: $settings.autoThermalProtection)
-                    .listRowBackground(Theme.surface)
-            } header: {
-                Text("보호")
-            } footer: {
-                Text(performance.statusMessage ??
-                     "게임 중 기기 온도가 높거나 메모리가 부족하면 현재 세션의 내부 해상도만 일시적으로 낮춥니다.")
-                    .foregroundStyle(Theme.secondaryText)
-            }
-
-            Section("성능 진단") {
-                LabeledContent("최근 30초 끊김", value: "\(performance.recentHitchCount)회")
-                    .monospacedDigit()
-                    .listRowBackground(Theme.surface)
-                LabeledContent("최대 끊김 시간",
-                               value: performance.recentHitchCount == 0 ? "—" :
-                                   "\(performance.lastHitchMs.formatted(.number.precision(.fractionLength(0)))) ms")
-                    .monospacedDigit()
-                    .listRowBackground(Theme.surface)
-                LabeledContent("메모리 경고", value: "\(performance.memoryWarningCount)회")
-                    .monospacedDigit()
-                    .listRowBackground(Theme.surface)
-            }
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
         }
         .tint(Theme.accent)
-        .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(SpatialCanvas())
         .navigationTitle("성능 프리셋")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func section<C: View>(_ title: String, footer: String? = nil, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(Theme.secondaryText)
+                .padding(.leading, 4)
+            content()
+            if let footer, !footer.isEmpty {
+                Text(footer)
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private func diagRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).font(.subheadline.weight(.medium))
+            Spacer()
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondaryText).monospacedDigit()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
     }
 
     private var deviceSummaryGrid: some View {
@@ -77,12 +97,8 @@ struct PerformancePresetView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(13)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+        .padding(14)
+        .bentoSurface(radius: Theme.tileRadius + 2)
     }
 
     private func presetCard(_ preset: PerformancePreset) -> some View {
@@ -97,7 +113,7 @@ struct PerformancePresetView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(preset.title).font(.subheadline.weight(.semibold))
+                        Text(preset.title).font(.system(.subheadline, design: .rounded, weight: .bold))
                         if recommended {
                             PIEMUBadge(title: "권장", tint: Theme.accent)
                         }
@@ -113,15 +129,11 @@ struct PerformancePresetView: View {
                     .foregroundStyle(selected ? Theme.accent : Theme.tertiaryText)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 13)
-            .frame(minHeight: 48)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous)
-                    .strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 1.8 : 0.75)
-            }
+            .bentoSurface(radius: Theme.tileRadius + 4, highlighted: selected)
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.98))
         .accessibilityAddTraits(selected ? .isSelected : [])

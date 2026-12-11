@@ -2,7 +2,7 @@ import AzaharCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Settings home: emulator status first, then one row per area.
+/// Bento Control Studio: modular live control tiles replacing legacy iOS Settings list.
 struct SettingsView: View {
     var isTab = false
     @ObservedObject private var s = AppSettings.shared
@@ -12,67 +12,110 @@ struct SettingsView: View {
     @ObservedObject private var store = StoreManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var paywallFeature: ProFeature?
-    /// -uiDemo bundled: open the bundled-games page at launch (UI screenshots).
+    @State private var showProPaywall = false
     @State private var demoBundled = UserDefaults.standard.string(forKey: "uiDemo") == "bundled"
-    /// -uiDemo licenses | licensedetail: open the open-source licenses page (or its Azahar entry).
     @State private var demoLicenses = ["licenses", "licensedetail"].contains(UserDefaults.standard.string(forKey: "uiDemo") ?? "")
 
+    private let bentoColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
     var body: some View {
-        List {
-            Section { statusCard }
-                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                if isTab {
+                    studioHeader
+                }
 
-            Section {
-                ProStatusBanner()
-                    .listRowBackground(Theme.surface)
-            }
+                // 2x2 Live Control Bento Grid
+                LazyVGrid(columns: bentoColumns, spacing: 12) {
+                    bentoTile(
+                        title: "성능 프리셋",
+                        value: s.performancePreset.title,
+                        meta: "클럭 \(s.effectiveCPUClock)%",
+                        icon: "gauge.with.dots.needle.67percent",
+                        tint: Theme.led
+                    ) { PerformancePresetView() }
 
-            Section {
-                row(L10n.Settings.skinsAndLayout, "ipad.landscape", Theme.accent, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
-                row("성능 프리셋 및 발열 보호", "gauge.with.dots.needle.67percent", Theme.led, s.performancePreset.title) { PerformancePresetView() }
-                row(L10n.Settings.graphics, "rectangle.on.rectangle", Theme.accent, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
-                row(L10n.Settings.performanceAndSaves, "bolt.fill", Theme.led, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
-                row(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", Theme.accent, "\(Int(s.volume * 100))%") { AudioSettings() }
-                row(L10n.Settings.controlsAndControllers, "gamecontroller.fill", Theme.accent, nil) { ControlSettings() }
-            } header: {
-                Text("디스플레이 · 조작")
-            }
-            Section {
-                if store.isUnlocked(.icloudBackup) {
-                    row(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", Theme.accent, nil) { SaveBackupView() }
-                } else {
-                    Button {
-                        Haptics.tap(.light)
-                        paywallFeature = .icloudBackup
-                    } label: {
-                        HStack(spacing: 12) {
-                            IconTile(systemName: "icloud.and.arrow.up.fill", color: Theme.led)
-                            Text(L10n.Pro.cloudBackup).font(.body.weight(.medium)).foregroundStyle(.primary)
-                            Spacer()
-                            ProLockBadge()
+                    bentoTile(
+                        title: "스킨 · 레이아웃",
+                        value: catalog.displayName(for: s.skinID),
+                        meta: "터치 컨트롤러",
+                        icon: "ipad.landscape",
+                        tint: Theme.accent
+                    ) { SkinLayoutSettings() }
+
+                    bentoTile(
+                        title: "그래픽",
+                        value: s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×",
+                        meta: s.asyncShaders ? "비동기 셰이더" : "동기 셰이더",
+                        icon: "sparkles.tv.fill",
+                        tint: Theme.accent
+                    ) { GraphicsSettings() }
+
+                    bentoTile(
+                        title: "조작 · 컨트롤러",
+                        value: "게임패드",
+                        meta: "터치 · 자이로",
+                        icon: "gamecontroller.fill",
+                        tint: Theme.positive
+                    ) { ControlSettings() }
+                }
+
+                // Signature PIEMU Pro Hero Banner
+                proHeroCard
+
+                // Modular Studio Sections
+                studioGroup("에뮬레이션 · 오디오") {
+                    studioRow(L10n.Settings.performanceAndSaves, "bolt.fill", Theme.led, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
+                    groupDivider
+                    studioRow(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", Theme.accent, "\(Int(s.volume * 100))%") { AudioSettings() }
+                    groupDivider
+                    studioRow(L10n.Settings.systemFiles, "cpu", Theme.secondaryText, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
+                }
+
+                studioGroup("데이터 · 라이브러리") {
+                    if store.isUnlocked(.icloudBackup) {
+                        studioRow(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", Theme.accent, "ZIP · iCloud") { SaveBackupView() }
+                    } else {
+                        Button {
+                            Haptics.tap(.light)
+                            paywallFeature = .icloudBackup
+                        } label: {
+                            HStack(spacing: 12) {
+                                IconTile(systemName: "icloud.and.arrow.up.fill", color: Theme.led)
+                                Text(L10n.Pro.cloudBackup).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                Spacer()
+                                ProLockBadge()
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
-                    .listRowBackground(Theme.surface)
+                    groupDivider
+                    studioRow(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", Theme.secondaryText, s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") { ImportSettings() }
+                    groupDivider
+                    studioRow(L10n.Settings.multiplayer, "dot.radiowaves.left.and.right", Theme.accent, s.nickname) { MultiplayerSettings() }
+                    if !BundledCatalog.all.isEmpty {
+                        groupDivider
+                        studioRow(L10n.Library.bundledGames, "gift.fill", Theme.secondaryText, bundledSummary) { BundledGamesView() }
+                    }
                 }
-                row(L10n.Settings.systemFiles, "cpu", Theme.secondaryText, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
-                row(L10n.Settings.multiplayer, "person.2.wave.2.fill", Theme.accent, s.nickname) { MultiplayerSettings() }
-                row(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", Theme.secondaryText, s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") { ImportSettings() }
-                if !BundledCatalog.all.isEmpty {
-                    row(L10n.Library.bundledGames, "gift.fill", Theme.secondaryText, bundledSummary) { BundledGamesView() }
+
+                studioGroup("개발자 · 정보") {
+                    studioRow(L10n.Settings.developerOptions, "hammer.fill", Theme.secondaryText, s.perfOverlay.shortTitle) { DeveloperSettings() }
+                    groupDivider
+                    studioRow(L10n.Settings.about, "info.circle.fill", Theme.secondaryText, "v1.0.0") { AboutView() }
                 }
-            } header: {
-                Text("데이터 · 시스템")
             }
-            Section {
-                row(L10n.Settings.developerOptions, "hammer.fill", Theme.secondaryText, s.perfOverlay.shortTitle) { DeveloperSettings() }
-                row(L10n.Settings.about, "info.circle.fill", Theme.secondaryText, nil) { AboutView() }
-            } header: {
-                Text("정보 · 고급")
-            }
+            .padding(.horizontal, 16)
+            .padding(.top, isTab ? 10 : 14)
+            .padding(.bottom, isTab ? Theme.dockClearance : 28)
         }
-        .themedList()
+        .pageBackground()
+        .toolbar(isTab ? .hidden : .visible, for: .navigationBar)
         .navigationTitle(L10n.Settings.title)
-        .navigationBarTitleDisplayMode(isTab ? .large : .inline)
+        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $demoBundled) { BundledGamesView() }
         .navigationDestination(isPresented: $demoLicenses) {
             if UserDefaults.standard.string(forKey: "uiDemo") == "licensedetail",
@@ -91,76 +134,173 @@ struct SettingsView: View {
         .sheet(item: $paywallFeature) { feature in
             ProPaywallView(highlightedFeature: feature)
         }
+        .sheet(isPresented: $showProPaywall) {
+            ProPaywallView()
+        }
     }
 
-    private var bundledSummary: String {
-        let hidden = BundledCatalog.all.filter { BundledCatalog.hidden.contains($0.file) }.count
-        return hidden == 0 ? "\(BundledCatalog.all.count)개" : "\(hidden)개 숨김"
+    private var studioHeader: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("스튜디오")
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .tracking(-0.5)
+                Text("\(core.coreVersion) · 비-JIT 최적화 엔진")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            Spacer(minLength: 0)
+            PIEMUStatusPill(
+                title: performance.thermalState == .critical ? "고온" : (performance.thermalState == .serious ? "발열" : "정상"),
+                color: performance.thermalState == .critical ? Theme.danger : (performance.thermalState == .serious ? Theme.led : Theme.positive)
+            )
+        }
+        .padding(.horizontal, 2)
+        .padding(.bottom, 2)
     }
 
-    private func row<D: View>(_ title: String, _ icon: String, _ color: Color, _ value: String?,
-                              @ViewBuilder destination: @escaping () -> D) -> some View {
+    private func bentoTile<D: View>(title: String, value: String, meta: String, icon: String, tint: Color,
+                                    @ViewBuilder destination: @escaping () -> D) -> some View {
+        NavigationLink {
+            destination().onDisappear { core.reloadSettings() }
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    IconTile(systemName: icon, color: tint, size: 36)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Theme.tertiaryText)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                    Text(value)
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Text(meta)
+                        .font(.caption2)
+                        .foregroundStyle(Theme.tertiaryText)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .bentoSurface(radius: 20)
+        }
+        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
+    }
+
+    private var proHeroCard: some View {
+        Button {
+            Haptics.tap(.light)
+            showProPaywall = true
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Theme.led.opacity(0.22))
+                        .frame(width: 46, height: 46)
+                    Image(systemName: store.isPro ? "checkmark.seal.fill" : "crown.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Theme.led)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(store.isPro ? "PIEMU Pro 활성화됨" : "PIEMU Pro 업그레이드")
+                            .font(.system(.subheadline, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                        if !store.isPro {
+                            Text("1회 구매")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(Color(UIColor(hex: 0x0B0D12)))
+                                .padding(.horizontal, 7).padding(.vertical, 2.5)
+                                .background(Theme.led, in: Capsule())
+                        }
+                    }
+                    Text(store.isPro ? "모든 스킨 · 고급 그래픽 · 치트 · 백업 사용 가능" : "추가 스킨 · 고급 그래픽 · 치트 · 백업 · 구독 없음")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.75))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+            .padding(16)
+            .background {
+                ZStack {
+                    LinearGradient(
+                        colors: [Color(UIColor(hex: 0x1A2133)), Color(UIColor(hex: 0x10141F))],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    )
+                    RadialGradient(
+                        colors: [Theme.led.opacity(0.24), .clear],
+                        center: .topLeading, startRadius: 5, endRadius: 200
+                    )
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(Theme.led.opacity(0.32), lineWidth: 0.9)
+            }
+            .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
+        }
+        .buttonStyle(TactileCardButtonStyle(pressedScale: 0.975))
+    }
+
+    private func studioGroup<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Theme.secondaryText)
+                .padding(.leading, 6)
+            VStack(spacing: 0) {
+                content()
+            }
+            .bentoSurface(radius: 20)
+        }
+    }
+
+    private var groupDivider: some View {
+        Divider().overlay(Theme.separator).padding(.leading, 56)
+    }
+
+    private func studioRow<D: View>(_ title: String, _ icon: String, _ color: Color, _ value: String?,
+                                    @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink {
             destination().onDisappear { core.reloadSettings() }
         } label: {
             HStack(spacing: 12) {
                 IconTile(systemName: icon, color: color)
-                Text(title).font(.body.weight(.medium))
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                 Spacer()
                 if let value {
                     Text(value)
-                        .font(.subheadline)
+                        .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Theme.tertiaryText)
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
-        .listRowBackground(Theme.surface)
+        .buttonStyle(.plain)
     }
 
-    private var statusCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                PIEMULogoMark(size: 38)
-                    .frame(width: 50, height: 50)
-                    .background(Theme.accent.opacity(0.12),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Theme.accent.opacity(0.22), lineWidth: 0.75)
-                    }
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text("PIEMU").font(.system(.title3, design: .rounded, weight: .bold))
-                        if store.isPro {
-                            PIEMUBadge(title: "PRO", systemImage: "crown.fill", tint: Theme.led)
-                        }
-                    }
-                    Text(core.coreVersion)
-                        .font(.caption)
-                        .foregroundStyle(Theme.secondaryText)
-                }
-                Spacer(minLength: 0)
-                PIEMUStatusPill(
-                    title: performance.thermalState == .critical ? "고온" : (performance.thermalState == .serious ? "발열" : "정상"),
-                    color: performance.thermalState == .critical ? Theme.danger : (performance.thermalState == .serious ? Theme.led : Theme.positive)
-                )
-            }
-
-            HStack(spacing: 8) {
-                PIEMUBadge(title: s.performancePreset.title, systemImage: "gauge.with.dots.needle.67percent", tint: Theme.accent)
-                PIEMUBadge(title: "클럭 \(s.effectiveCPUClock)%", systemImage: "bolt.fill", tint: Theme.secondaryText)
-                PIEMUBadge(title: s.resolutionFactor == 0 ? "자동 해상도" : "해상도 \(s.resolutionFactor)×",
-                           systemImage: "aspectratio", tint: Theme.secondaryText)
-            }
-        }
-        .padding(16)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+    private var bundledSummary: String {
+        let hidden = BundledCatalog.all.filter { BundledCatalog.hidden.contains($0.file) }.count
+        return hidden == 0 ? "\(BundledCatalog.all.count)개" : "\(hidden)개 숨김"
     }
 }
 

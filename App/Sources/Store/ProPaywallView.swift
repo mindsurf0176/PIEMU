@@ -25,7 +25,7 @@ struct ProPaywallView: View {
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
-            .background(Theme.background.ignoresSafeArea())
+            .background(SpatialCanvas(accentGlow: Theme.led))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -38,35 +38,49 @@ struct ProPaywallView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                PIEMULogoMark(size: 36, color: Theme.led)
-                    .frame(width: 52, height: 52)
-                    .background(Theme.led.opacity(0.14),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Theme.led.opacity(0.28), lineWidth: 0.75)
-                    }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.Pro.title)
-                        .font(.system(.title, design: .rounded, weight: .bold))
-                        .accessibilityAddTraits(.isHeader)
-                    PIEMUBadge(title: L10n.Pro.oneTimePurchase, systemImage: "crown.fill", tint: Theme.led)
-                }
-            }
+        ZStack(alignment: .topTrailing) {
+            Circle()
+                .fill(Theme.led.opacity(0.24))
+                .frame(width: 180, height: 180)
+                .blur(radius: 36)
+                .offset(x: 40, y: -44)
 
-            Text("게임 불러오기와 기본 플레이는 평생 무료입니다. 광고나 정기 구독 없이 1회 구매로 편의 기능을 모두 열 수 있습니다.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryText)
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    PIEMULogoMark(size: 32, color: Theme.led)
+                        .frame(width: 52, height: 52)
+                        .background(Theme.led.opacity(0.16),
+                                    in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .strokeBorder(Theme.led.opacity(0.35), lineWidth: 0.75)
+                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L10n.Pro.title)
+                            .font(.system(.title, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                            .accessibilityAddTraits(.isHeader)
+                        PIEMUBadge(title: L10n.Pro.oneTimePurchase, systemImage: "crown.fill", tint: Theme.led)
+                    }
+                }
+
+                Text("게임 불러오기와 기본 플레이는 평생 무료입니다. 광고나 정기 구독 없이 1회 구매로 편의 기능을 모두 열 수 있습니다.")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.76))
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .background(
+            LinearGradient(colors: [Color(UIColor(hex: 0x1E2534)), Color(UIColor(hex: 0x10141D))],
+                           startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+        )
         .overlay {
             RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+                .strokeBorder(Theme.led.opacity(0.32), lineWidth: 0.9)
         }
+        .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
     }
 
     private var featureList: some View {
@@ -97,11 +111,7 @@ struct ProPaywallView: View {
                 }
             }
         }
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+        .bentoSurface()
     }
 
     private var purchaseActions: some View {

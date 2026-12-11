@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Two angled screens meeting at the fold. The same contours are used by the app icon.
+/// Two angled screens meeting at the fold. Shared with the app icon.
 struct PIEMULogoMark: View {
     var size: CGFloat = 44
     var color: Color = Theme.accent
@@ -29,84 +29,242 @@ struct PIEMULogoMark: View {
     }
 }
 
-/// Sleek tactile dual-screen handheld illustration for onboarding and hero states.
-struct PIEMUHandheldDiagram: View {
+/// Custom floating frosted glass dock replacing the legacy stock iOS TabView.
+struct PIEMUFloatingDock<Tab: Hashable>: View {
+    struct Item: Identifiable {
+        let tag: Tab
+        let title: String
+        let icon: String
+        var id: Tab { tag }
+    }
+
+    @Binding var selection: Tab
+    let items: [Item]
+    var trailingIcon: String? = nil
+    var trailingLabel: String = ""
+    var trailingAction: (() -> Void)? = nil
+
+    @Namespace private var dockNS
+
     var body: some View {
-        VStack(spacing: 0) {
-            // Top lid + widescreen display
-            ZStack {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Theme.surface)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Theme.hairline, lineWidth: 1)
-                    }
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(UIColor(hex: 0x162238)), Color(UIColor(hex: 0x0C1220))],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay {
-                        PIEMULogoMark(size: 46, color: Theme.accent)
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
-                    }
-                    .padding(11)
-            }
-            .frame(width: 196, height: 118)
-            .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
-
-            Hinge(height: 9, knuckleInset: 0.2)
-                .frame(width: 184)
-                .clipShape(Capsule())
-
-            // Bottom deck + touch display + D-pad & ABXY silhouette
-            ZStack {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Theme.surface)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Theme.hairline, lineWidth: 1)
-                    }
-                HStack(spacing: 12) {
-                    // Left D-pad
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 2.5).frame(width: 24, height: 8)
-                        RoundedRectangle(cornerRadius: 2.5).frame(width: 8, height: 24)
-                    }
-                    .foregroundStyle(Theme.secondaryText.opacity(0.55))
-
-                    // Bottom touch screen
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(Color(UIColor(hex: 0x111927)))
-                        .overlay {
-                            Image(systemName: "hand.tap.fill")
+        HStack(spacing: 10) {
+            HStack(spacing: 4) {
+                ForEach(items) { item in
+                    let active = selection == item.tag
+                    Button {
+                        guard !active else { return }
+                        Haptics.select()
+                        withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+                            selection = item.tag
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: item.icon)
                                 .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Theme.accent.opacity(0.85))
+                            if active {
+                                Text(item.title)
+                                    .font(.system(.footnote, design: .rounded, weight: .bold))
+                                    .lineLimit(1)
+                                    .transition(.opacity.combined(with: .scale(scale: 0.88)))
+                            }
                         }
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .strokeBorder(.white.opacity(0.10), lineWidth: 0.5)
+                        .foregroundStyle(active ? Theme.onAccent : .primary.opacity(0.75))
+                        .padding(.horizontal, active ? 16 : 14)
+                        .frame(height: 46)
+                        .background {
+                            if active {
+                                Capsule()
+                                    .fill(LinearGradient(colors: [Theme.actionFillTop, Theme.actionFill],
+                                                         startPoint: .top, endPoint: .bottom))
+                                    .matchedGeometryEffect(id: "activeDockPill", in: dockNS)
+                                    .shadow(color: Theme.actionFill.opacity(0.35), radius: 8, y: 3)
+                            }
                         }
-                        .frame(width: 88, height: 68)
-
-                    // Right ABXY cluster
-                    VStack(spacing: 4) {
-                        Circle().fill(Theme.secondaryText.opacity(0.55)).frame(width: 7, height: 7)
-                        HStack(spacing: 10) {
-                            Circle().fill(Theme.secondaryText.opacity(0.55)).frame(width: 7, height: 7)
-                            Circle().fill(Theme.accent).frame(width: 7, height: 7)
-                        }
-                        Circle().fill(Theme.led).frame(width: 7, height: 7)
+                        .contentShape(Capsule())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(item.title)
+                    .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            .frame(width: 196, height: 96)
-            .shadow(color: .black.opacity(0.12), radius: 14, y: 8)
+            .padding(5)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay {
+                Capsule().strokeBorder(Theme.hairline, lineWidth: 0.85)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 20, y: 10)
+
+            if let trailingIcon, let trailingAction {
+                Button {
+                    Haptics.tap(.medium)
+                    trailingAction()
+                } label: {
+                    Image(systemName: trailingIcon)
+                        .font(.system(size: 19, weight: .bold))
+                        .foregroundStyle(Theme.onAccent)
+                        .frame(width: 56, height: 56)
+                        .background(
+                            LinearGradient(colors: [Theme.actionFillTop, Theme.actionFill],
+                                           startPoint: .top, endPoint: .bottom),
+                            in: Circle()
+                        )
+                        .overlay {
+                            Circle().strokeBorder(.white.opacity(0.24), lineWidth: 0.75)
+                        }
+                        .shadow(color: Theme.actionFill.opacity(0.38), radius: 14, y: 6)
+                }
+                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.90))
+                .accessibilityLabel(trailingLabel)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+    }
+}
+
+/// Smooth spring-sliding pill switcher replacing stock iOS SegmentedPicker.
+struct PIEMUSegmentedPill<Option: Hashable & Identifiable>: View {
+    @Binding var selection: Option
+    let options: [Option]
+    let title: (Option) -> String
+
+    @Namespace private var pillNS
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options) { option in
+                let active = selection == option
+                Button {
+                    guard !active else { return }
+                    Haptics.select()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        selection = option
+                    }
+                } label: {
+                    Text(title(option))
+                        .font(.system(.caption, design: .rounded, weight: active ? .bold : .semibold))
+                        .foregroundStyle(active ? Theme.onAccent : Theme.secondaryText)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background {
+                            if active {
+                                Capsule()
+                                    .fill(Theme.actionFill)
+                                    .matchedGeometryEffect(id: "segPill", in: pillNS)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(Theme.surface, in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
+    }
+}
+
+/// Interactive animated dual-screen handheld illustration for onboarding.
+struct PIEMUHandheldDiagram: View {
+    var glowing: Bool = true
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            if glowing {
+                Circle()
+                    .fill(Theme.accent.opacity(pulse ? 0.24 : 0.14))
+                    .frame(width: 240, height: 240)
+                    .blur(radius: 36)
+            }
+
+            VStack(spacing: 0) {
+                // Upper anodized lid + widescreen display
+                ZStack {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(UIColor(hex: 0x202736)), Color(UIColor(hex: 0x131822))],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .strokeBorder(.white.opacity(0.14), lineWidth: 1)
+                        }
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(UIColor(hex: 0x111B30)), Color(UIColor(hex: 0x070B14))],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay {
+                            PIEMULogoMark(size: 54, color: Theme.accent)
+                                .shadow(color: Theme.accent.opacity(0.5), radius: 14)
+                        }
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                .strokeBorder(.white.opacity(0.12), lineWidth: 0.6)
+                        }
+                        .padding(12)
+                }
+                .frame(width: 220, height: 132)
+                .shadow(color: .black.opacity(0.32), radius: 18, y: 8)
+
+                // Slim metallic fold + hardware LED
+                ZStack {
+                    Capsule()
+                        .fill(LinearGradient(colors: [Color(UIColor(hex: 0x3A465C)), Color(UIColor(hex: 0x1A212E))],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(width: 204, height: 9)
+                    HStack(spacing: 148) {
+                        Capsule().fill(Theme.accent).frame(width: 18, height: 2.5)
+                        Circle().fill(Theme.led).frame(width: 4.5, height: 4.5)
+                    }
+                }
+
+                // Lower deck + touch display + tactile controls
+                ZStack {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(UIColor(hex: 0x1B2230)), Color(UIColor(hex: 0x10141D))],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+                        }
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 2.5).frame(width: 26, height: 8.5)
+                            RoundedRectangle(cornerRadius: 2.5).frame(width: 8.5, height: 26)
+                        }
+                        .foregroundStyle(.white.opacity(0.38))
+
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color(UIColor(hex: 0x0A0F1A)))
+                            .overlay {
+                                Image(systemName: "hand.tap.fill")
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(Theme.accent)
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(.white.opacity(0.10), lineWidth: 0.6)
+                            }
+                            .frame(width: 96, height: 74)
+
+                        VStack(spacing: 4.5) {
+                            Circle().fill(Color(UIColor(hex: 0x34D399))).frame(width: 7.5, height: 7.5)
+                            HStack(spacing: 11) {
+                                Circle().fill(.white.opacity(0.65)).frame(width: 7.5, height: 7.5)
+                                Circle().fill(Theme.accent).frame(width: 7.5, height: 7.5)
+                            }
+                            Circle().fill(Theme.led).frame(width: 7.5, height: 7.5)
+                        }
+                    }
+                }
+                .frame(width: 220, height: 104)
+                .shadow(color: .black.opacity(0.28), radius: 18, y: 10)
+            }
+        }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
         }
         .accessibilityHidden(true)
     }
@@ -145,10 +303,10 @@ struct PIEMUFilterChip: View {
         } label: {
             HStack(spacing: 5) {
                 Text(title)
-                    .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                    .font(.system(.subheadline, design: .rounded, weight: isSelected ? .bold : .medium))
                 if let count {
                     Text("\(count)")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption2.weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(isSelected ? Theme.onAccent.opacity(0.85) : Theme.secondaryText)
                 }
@@ -176,18 +334,14 @@ struct PIEMUSectionCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             if let title {
                 Text(title)
-                    .font(.headline)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
             }
             content
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                .strokeBorder(Theme.hairline, lineWidth: 0.75)
-        }
+        .bentoSurface()
     }
 }
 
@@ -230,17 +384,17 @@ struct PIEMUSkinPreviewCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 preview
-                    .frame(height: 152)
+                    .frame(height: 158)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                            .strokeBorder(.white.opacity(0.08), lineWidth: 0.5)
+                            .strokeBorder(.white.opacity(0.09), lineWidth: 0.6)
                     }
                     .accessibilityHidden(true)
 
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(skin.name).font(.subheadline.weight(.semibold))
+                        Text(skin.name).font(.system(.subheadline, design: .rounded, weight: .bold))
                         if let subtitle {
                             Text(subtitle)
                                 .font(.caption)
@@ -259,11 +413,7 @@ struct PIEMUSkinPreviewCard: View {
             }
             .foregroundStyle(.primary)
             .padding(10)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
-                    .strokeBorder(isSelected ? Theme.accent : Theme.hairline, lineWidth: isSelected ? 2 : 0.75)
-            }
+            .bentoSurface(highlighted: isSelected)
         }
         .buttonStyle(TactileCardButtonStyle(pressedScale: 0.97))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -271,7 +421,7 @@ struct PIEMUSkinPreviewCard: View {
 
     private var preview: some View {
         GeometryReader { proxy in
-            let ink = Color(uiColor: UIColor(hex: 0x0B0D12))
+            let ink = Color(uiColor: UIColor(hex: 0x090B10))
             ZStack {
                 ink
                 if let rep = skin.representation(for: .phone, isLandscape: false, isEdgeToEdge: true),
@@ -293,7 +443,7 @@ struct PIEMUSkinPreviewCard: View {
             ForEach(Array((rep.screens ?? []).enumerated()), id: \.offset) { _, screen in
                 if let frame = screen.outputFrame?.cgRect {
                     Rectangle()
-                        .fill(Color(uiColor: UIColor(hex: 0x1E2D45)))
+                        .fill(Color(uiColor: UIColor(hex: 0x1D2B44)))
                         .frame(width: frame.width * scale, height: frame.height * scale)
                         .position(x: frame.midX * scale, y: frame.midY * scale)
                 }

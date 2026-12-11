@@ -11,7 +11,7 @@
                 "x": 19.0,
                 "y": 400.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -25,7 +25,7 @@
                 "x": 75.0,
                 "y": 400.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -39,7 +39,7 @@
                 "x": 304.0,
                 "y": 400.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -53,7 +53,7 @@
                 "x": 248.0,
                 "y": 400.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -182,9 +182,9 @@
             {
               "frame": {
                 "x": 28.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -196,9 +196,9 @@
             {
               "frame": {
                 "x": 82.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -210,9 +210,9 @@
             {
               "frame": {
                 "x": 136.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -224,9 +224,9 @@
             {
               "frame": {
                 "x": 190.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -238,9 +238,9 @@
             {
               "frame": {
                 "x": 244.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -252,9 +252,9 @@
             {
               "frame": {
                 "x": 298.5,
-                "y": 620.0,
+                "y": 626.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"
@@ -312,7 +312,7 @@
                 "x": 39.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -326,7 +326,7 @@
                 "x": 95.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -340,7 +340,7 @@
                 "x": 576.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -354,7 +354,7 @@
                 "x": 520.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -483,9 +483,9 @@
             {
               "frame": {
                 "x": 150.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -497,9 +497,9 @@
             {
               "frame": {
                 "x": 212.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -511,9 +511,9 @@
             {
               "frame": {
                 "x": 274.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -525,9 +525,9 @@
             {
               "frame": {
                 "x": 336.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -539,9 +539,9 @@
             {
               "frame": {
                 "x": 398.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -553,9 +553,9 @@
             {
               "frame": {
                 "x": 460.5,
-                "y": 308.0,
+                "y": 320.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"
@@ -615,7 +615,7 @@
                 "x": 19.0,
                 "y": 502.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -629,7 +629,7 @@
                 "x": 75.0,
                 "y": 502.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -643,7 +643,7 @@
                 "x": 322.0,
                 "y": 502.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -657,7 +657,7 @@
                 "x": 266.0,
                 "y": 502.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -786,9 +786,9 @@
             {
               "frame": {
                 "x": 37.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -800,9 +800,9 @@
             {
               "frame": {
                 "x": 91.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -814,9 +814,9 @@
             {
               "frame": {
                 "x": 145.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -828,9 +828,9 @@
             {
               "frame": {
                 "x": 199.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -842,9 +842,9 @@
             {
               "frame": {
                 "x": 253.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -856,9 +856,9 @@
             {
               "frame": {
                 "x": 307.5,
-                "y": 756.0,
+                "y": 766.0,
                 "width": 48,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"
@@ -916,7 +916,7 @@
                 "x": 79.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -930,7 +930,7 @@
                 "x": 135.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -944,7 +944,7 @@
                 "x": 721.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -958,7 +958,7 @@
                 "x": 665.0,
                 "y": 44.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -1087,9 +1087,9 @@
             {
               "frame": {
                 "x": 243.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -1101,9 +1101,9 @@
             {
               "frame": {
                 "x": 305.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -1115,9 +1115,9 @@
             {
               "frame": {
                 "x": 367.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -1129,9 +1129,9 @@
             {
               "frame": {
                 "x": 429.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -1143,9 +1143,9 @@
             {
               "frame": {
                 "x": 491.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -1157,9 +1157,9 @@
             {
               "frame": {
                 "x": 553.0,
-                "y": 328.0,
+                "y": 340.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"
@@ -1221,7 +1221,7 @@
                 "x": 61.0,
                 "y": 694.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -1235,7 +1235,7 @@
                 "x": 117.0,
                 "y": 694.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -1249,7 +1249,7 @@
                 "x": 655.0,
                 "y": 694.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -1263,7 +1263,7 @@
                 "x": 599.0,
                 "y": 694.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -1392,9 +1392,9 @@
             {
               "frame": {
                 "x": 201.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -1406,9 +1406,9 @@
             {
               "frame": {
                 "x": 263.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -1420,9 +1420,9 @@
             {
               "frame": {
                 "x": 325.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -1434,9 +1434,9 @@
             {
               "frame": {
                 "x": 387.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -1448,9 +1448,9 @@
             {
               "frame": {
                 "x": 449.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -1462,9 +1462,9 @@
             {
               "frame": {
                 "x": 511.0,
-                "y": 946.0,
+                "y": 954.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"
@@ -1522,7 +1522,7 @@
                 "x": 75.0,
                 "y": 227.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "l"
@@ -1536,7 +1536,7 @@
                 "x": 131.0,
                 "y": 227.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zl"
@@ -1550,7 +1550,7 @@
                 "x": 897.0,
                 "y": 227.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "r"
@@ -1564,7 +1564,7 @@
                 "x": 841.0,
                 "y": 227.0,
                 "width": 52,
-                "height": 44
+                "height": 40
               },
               "inputs": [
                 "zr"
@@ -1693,9 +1693,9 @@
             {
               "frame": {
                 "x": 329.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "select"
@@ -1707,9 +1707,9 @@
             {
               "frame": {
                 "x": 391.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quickload"
@@ -1721,9 +1721,9 @@
             {
               "frame": {
                 "x": 453.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "menu"
@@ -1735,9 +1735,9 @@
             {
               "frame": {
                 "x": 515.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "quicksave"
@@ -1749,9 +1749,9 @@
             {
               "frame": {
                 "x": 577.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "fastforward"
@@ -1763,9 +1763,9 @@
             {
               "frame": {
                 "x": 639.0,
-                "y": 692.0,
+                "y": 704.0,
                 "width": 56,
-                "height": 44
+                "height": 30
               },
               "inputs": [
                 "start"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate PIEMU's original Tactile Handheld vector skins and app icon."""
+"""Generate PIEMU 2.0 Anodized Unibody & Phantom Glass vector skins and app icon."""
 
 import json
 from pathlib import Path
@@ -12,19 +12,18 @@ from reportlab.pdfgen import canvas
 APP = Path(__file__).resolve().parents[2] / "App"
 DIRECTIONS = ("up", "down", "left", "right")
 
-# Tactile Handheld palette (matches Theme.swift dark hardware tokens)
-INK = "#0B0D12"
-DECK = "#141821"
-SURFACE = "#1C2230"
-CAP = "#232B3D"
-CAP_HI = "#323D54"
-RIM = "#3D4B66"
-RIM_FLEX = "#7E94B8"
-COBALT = "#4D8BFF"
+# PIEMU 2.0 Hardware Palette (Anodized Obsidian Titanium + Electric Cobalt + Amber LED)
+INK = "#080A0F"
+DECK = "#121620"
+SURFACE = "#1A202E"
+CAP = "#21293B"
+CAP_HI = "#33405C"
+RIM = "#3D4C69"
+RIM_FLEX = "#8EA8CF"
+COBALT = "#4E8BFF"
 AMBER = "#FBBF24"
 EMERALD = "#34D399"
-SLATE_WHITE = "#F3F6FA"
-MUTED = "#8A99B3"
+SLATE_WHITE = "#F5F8FC"
 
 FACE_RINGS = {
     "a": COBALT,
@@ -94,7 +93,7 @@ class Drawing:
 def draw_bezel(path, width, height, screens):
     d = Drawing(path, width, height)
     mask = d.pdf.beginPath()
-    mask.roundRect(4, 4, width - 8, height - 8, 26)
+    mask.roundRect(4, 4, width - 8, height - 8, 28)
     openings = []
     for scr in screens:
         x, y, w, h = scr["outputFrame"].values()
@@ -104,26 +103,28 @@ def draw_bezel(path, width, height, screens):
     d.pdf.saveState()
     d.pdf.clipPath(mask, stroke=0, fill=0, fillMode=0)
 
-    # Outer chassis shell + inner matte deck
-    d.rounded(4, 4, width - 8, height - 8, 26, INK, "#2A3448", line_width=1.0)
-    d.rounded(10, 10, width - 20, height - 20, 21, DECK, "#20293A", line_width=0.8)
+    # Anodized titanium-obsidian outer unibody + chamfered matte deck
+    d.rounded(4, 4, width - 8, height - 8, 28, INK, "#35435E", line_width=1.05)
+    d.rounded(9, 9, width - 18, height - 18, 23, DECK, "#232D42", line_width=0.85)
+    # Subtle upper metallic specular highlight line
+    d.line([(28, 10.5), (width - 28, 10.5)], "#5A719C", width=0.8, alpha=0.45)
 
-    # Subtle recessed display glass bezels
+    # Precision recessed display bays with crisp chamfered glass rims
     for x, y, w, h in openings:
-        d.rounded(x - 7, y - 7, w + 14, h + 14, 9, "#06080C", "#2C384F", line_width=1.0)
-        d.rounded(x - 3, y - 3, w + 6, h + 6, 5, "#040609", "#1B2332", line_width=0.6)
+        d.rounded(x - 7, y - 7, w + 14, h + 14, 10, "#05070B", "#313F59", line_width=1.0)
+        d.rounded(x - 3, y - 3, w + 6, h + 6, 5.5, "#030408", "#1B2436", line_width=0.6)
 
-    # Subtle speaker grille dots flanking the top screen when room allows
+    # Micro-machined stereo speaker dots flanking the upper screen when wide enough
     tx, ty, tw, th = openings[0]
     if tx > 24:
         for side_x in (tx - 15, tx + tw + 15):
             for dy in (-14, -7, 0, 7, 14):
-                d.circle(side_x, ty + th / 2 + dy, 1.35, fill="#2A3448")
+                d.circle(side_x, ty + th / 2 + dy, 1.3, fill="#2F3B52")
 
-    # Precision hardware fold LED pill between top & bottom screens
+    # Signature fold bar + cobalt status line + amber power LED
     mid_y = (openings[0][1] + openings[0][3] + openings[1][1]) / 2
-    d.rounded(width / 2 - 18, mid_y - 1.5, 36, 3.0, 1.5, COBALT, alpha=0.85)
-    d.circle(width / 2 + 26, mid_y, 2.0, fill=AMBER, alpha=0.85)
+    d.rounded(width / 2 - 20, mid_y - 1.4, 40, 2.8, 1.4, COBALT, alpha=0.90)
+    d.circle(width / 2 + 28, mid_y, 2.1, fill=AMBER, alpha=0.92)
 
     d.pdf.restoreState()
     d.save()
@@ -134,88 +135,111 @@ CONTROL_LABELS = {
     "l": "L", "r": "R", "zl": "ZL", "zr": "ZR",
     "select": "SELECT", "start": "START",
 }
+SHORTCUT_NAMES = ("select", "quickload", "menu", "quicksave", "fastforward", "start")
 ACTION_ICONS = {
-    "menu": [[(20, 17), (36, 17)], [(20, 22), (36, 22)], [(20, 27), (36, 27)]],
-    "quicksave": [[(28, 13.5), (28, 24)], [(24, 20), (28, 24), (32, 20)],
-                  [(21, 25), (21, 30), (35, 30), (35, 25)]],
-    "quickload": [[(28, 24.5), (28, 14)], [(24, 18), (28, 14), (32, 18)],
-                  [(21, 25), (21, 30), (35, 30), (35, 25)]],
-    "fastforward": [[(19.5, 15.5), (27, 22), (19.5, 28.5)], [(28.5, 15.5), (36, 22), (28.5, 28.5)]],
+    "menu": [[(21, 11), (35, 11)], [(21, 15), (35, 15)], [(21, 19), (35, 19)]],
+    "quicksave": [[(28, 7.5), (28, 17)], [(24.5, 13.5), (28, 17), (31.5, 13.5)],
+                  [(21.5, 18), (21.5, 22), (34.5, 22), (34.5, 18)]],
+    "quickload": [[(28, 17.5), (28, 8)], [(24.5, 11.5), (28, 8), (31.5, 11.5)],
+                  [(21.5, 18), (21.5, 22), (34.5, 22), (34.5, 18)]],
+    "fastforward": [[(20, 9.5), (27, 15), (20, 20.5)], [(28.5, 9.5), (35.5, 15), (28.5, 20.5)]],
 }
 
 
 def draw_controls(folder, flex):
-    base_fill = "#18202E" if flex else CAP
-    well_fill = "#0D1119" if flex else "#0F141E"
-    alpha = 0.56 if flex else 1.0
+    # Phantom Glass (flex) uses ultra-clean low-opacity glass so gameplay stays unobstructed;
+    # Anodized Unibody (classic) uses sculpted metallic-domed tactile caps.
+    base_fill = "#121824" if flex else CAP
+    well_fill = "#090D14" if flex else "#0D121C"
+    alpha = 0.30 if flex else 1.0
     rim = RIM_FLEX if flex else RIM
+    stroke_a = 0.72 if flex else 0.92
 
     for name in (*CONTROL_LABELS, *ACTION_ICONS):
         face = name in FACE_RINGS
+        shortcut = name in SHORTCUT_NAMES
         width = 44 if face else 56
-        d = Drawing(folder / f"{name}.pdf", width, 44)
+        height = 44 if face else (30 if shortcut else 40)
+        d = Drawing(folder / f"{name}.pdf", width, height)
 
         if face:
-            # Sculpted circular tactile button: shadow well -> raised cap -> subtle accent ring
-            d.circle(22, 22.8, 20.0, fill="#05070A", alpha=alpha * 0.75)
+            if not flex:
+                d.circle(22, 23.0, 20.2, fill="#04060A", alpha=0.80)
             d.circle(22, 22.0, 19.6, fill=base_fill, stroke=rim, alpha=alpha,
-                     stroke_alpha=0.75 if flex else 0.9, line_width=1.0)
-            d.circle(22, 21.4, 17.0, fill=CAP_HI if not flex else "#253147", alpha=alpha * 0.45)
-            d.circle(22, 22.0, 16.0, fill=None, stroke=FACE_RINGS[name],
-                     stroke_alpha=0.82 if flex else 0.92, line_width=1.35)
+                     stroke_alpha=stroke_a, line_width=0.95)
+            if not flex:
+                d.circle(22, 21.1, 16.8, fill=CAP_HI, alpha=0.45)
+            d.circle(22, 22.0, 16.2, fill=None, stroke=FACE_RINGS[name],
+                     stroke_alpha=0.88 if flex else 0.96, line_width=1.35)
+        elif shortcut:
+            # Sleek precision utility capsule
+            r = (height - 4) / 2
+            if not flex:
+                d.rounded(2, 3.0, width - 4, height - 4, r, "#04060A", alpha=0.65)
+            d.rounded(2, 2.0, width - 4, height - 4, r, base_fill, rim, alpha=alpha,
+                      stroke_alpha=stroke_a, line_width=0.9)
+            if not flex:
+                d.rounded(4, 3.2, width - 8, 9.5, r * 0.65, CAP_HI, alpha=0.26)
         else:
-            # Pill / shoulder tactile key with recessed well and crisp specular border
-            d.rounded(2, 3.0, width - 4, 39.2, 11, "#05070A", alpha=alpha * 0.65)
-            d.rounded(2, 2.0, width - 4, 39.2, 11, base_fill, rim, alpha=alpha,
-                      stroke_alpha=0.72 if flex else 0.9, line_width=0.95)
-            d.rounded(3.5, 3.2, width - 7, 16, 8, CAP_HI, alpha=alpha * 0.22)
+            # Sculpted shoulder triggers (L / R / ZL / ZR)
+            if not flex:
+                d.rounded(2, 3.0, width - 4, height - 4, 12, "#04060A", alpha=0.70)
+            d.rounded(2, 2.0, width - 4, height - 4, 12, base_fill, rim, alpha=alpha,
+                      stroke_alpha=stroke_a, line_width=0.95)
+            if not flex:
+                d.rounded(3.5, 3.2, width - 7, 13, 8, CAP_HI, alpha=0.25)
 
         if name in CONTROL_LABELS:
             label = CONTROL_LABELS[name]
-            size = 14 if face else (12.5 if len(label) <= 2 else 7.8)
+            size = 14 if face else (12.0 if len(label) <= 2 else 7.4)
             d.pdf.setFont("Helvetica-Bold", size)
             d.pdf.setFillColor(HexColor(SLATE_WHITE), alpha=0.96)
-            d.pdf.drawCentredString(width / 2, 22 - size * 0.35, label)
+            d.pdf.drawCentredString(width / 2, height / 2 - size * 0.35, label)
         else:
             icon_color = AMBER if name == "fastforward" else (COBALT if name == "menu" else SLATE_WHITE)
             for points in ACTION_ICONS[name]:
-                d.line(points, icon_color, 1.85, alpha=0.96)
+                d.line(points, icon_color, 1.8, alpha=0.96)
         d.save()
 
-    # Tactile D-Pad: recessed dish + sculpted cross + concave center dimple + crisp directional chevrons
+    # Sculpted D-Pad: recessed dish + precision cross + concave center dimple + crisp chevrons
     d = Drawing(folder / "dpad.pdf", 84, 84)
-    d.circle(42, 42, 40, fill=well_fill, stroke=rim, alpha=alpha * 0.85,
-             stroke_alpha=0.55 if flex else 0.75, line_width=0.9)
+    d.circle(42, 42, 40, fill=well_fill, stroke=rim, alpha=alpha * 0.80,
+             stroke_alpha=0.50 if flex else 0.78, line_width=0.85)
     cross_pts = [
         (30, 8), (54, 8), (54, 30), (76, 30), (76, 54), (54, 54),
         (54, 76), (30, 76), (30, 54), (8, 54), (8, 30), (30, 30),
     ]
-    d.line([(x, y + 1.2) for x, y in cross_pts], "#05070A", width=0.5, close=True, fill=True, alpha=alpha * 0.6)
-    d.line(cross_pts, base_fill, width=1.0, close=True, fill=True, alpha=alpha, stroke_color=rim)
-    # Center concave pivot dish
-    d.circle(42, 42, 7.5, fill=well_fill, stroke=CAP_HI, alpha=alpha * 0.9, stroke_alpha=0.55, line_width=0.7)
+    if not flex:
+        d.line([(x, y + 1.3) for x, y in cross_pts], "#04060A", width=0.5, close=True, fill=True, alpha=0.65)
+    d.line(cross_pts, base_fill, width=1.0, close=True, fill=True, alpha=alpha * (1.25 if flex else 1.0),
+           stroke_color=rim)
+    d.circle(42, 42, 7.2, fill=well_fill, stroke=CAP_HI, alpha=alpha * 0.9, stroke_alpha=0.55, line_width=0.7)
     for points in [[(38, 20.5), (42, 16), (46, 20.5)], [(38, 63.5), (42, 68), (46, 63.5)],
                    [(20.5, 38), (16, 42), (20.5, 46)], [(63.5, 38), (68, 42), (63.5, 46)]]:
-        d.line(points, SLATE_WHITE, width=1.7, alpha=0.92)
+        d.line(points, SLATE_WHITE, width=1.7, alpha=0.94)
     d.save()
 
-    # Sculpted Circle Pad & C-Stick with concentric grip rings
+    # Knurled Circle Pad & C-Stick with concentric grip rings
     for name, size, cap, accent in [("circle", 64, 38, COBALT), ("cstick", 48, 26, AMBER)]:
         c = size / 2
         d = Drawing(folder / f"{name}-well.pdf", size, size)
-        d.circle(c, c, c - 2, fill=well_fill, stroke=rim, alpha=alpha * 0.85,
-                 stroke_alpha=0.6 if flex else 0.85, line_width=1.0)
-        d.circle(c, c, c - 7, fill=None, stroke=CAP_HI, stroke_alpha=0.35, line_width=0.7)
+        d.circle(c, c, c - 2, fill=well_fill, stroke=rim, alpha=alpha * 0.80,
+                 stroke_alpha=0.58 if flex else 0.85, line_width=0.95)
+        d.circle(c, c, c - 7.5, fill=None, stroke=CAP_HI, stroke_alpha=0.32, line_width=0.65)
         d.save()
 
         cc = cap / 2
         d = Drawing(folder / f"{name}-cap.pdf", cap, cap)
-        d.circle(cc, cc + 0.8, cc - 1.8, fill="#05070A", alpha=alpha * 0.65)
-        d.circle(cc, cc, cc - 2.0, fill=base_fill, stroke=rim, alpha=alpha,
-                 stroke_alpha=0.85, line_width=1.0)
-        d.circle(cc, cc, cc - 5.2, fill=CAP_HI, alpha=alpha * 0.42)
-        d.circle(cc, cc, cc - 7.0, fill=None, stroke=accent,
-                 stroke_alpha=0.88 if flex else 0.95, line_width=1.35)
+        if not flex:
+            d.circle(cc, cc + 0.9, cc - 1.8, fill="#04060A", alpha=0.70)
+        d.circle(cc, cc, cc - 2.0, fill=base_fill, stroke=rim, alpha=min(1.0, alpha * (1.45 if flex else 1.0)),
+                 stroke_alpha=0.86, line_width=1.0)
+        if not flex:
+            d.circle(cc, cc, cc - 4.8, fill=CAP_HI, alpha=0.42)
+        d.circle(cc, cc, cc - 6.6, fill=None, stroke=accent,
+                 stroke_alpha=0.90 if flex else 0.96, line_width=1.35)
+        d.circle(cc, cc, cc - 10.0, fill=None, stroke=SLATE_WHITE,
+                 stroke_alpha=0.22, line_width=0.55)
         d.save()
 
 
@@ -228,17 +252,15 @@ def screen(x, y, width, touch):
     }
 
 
-# Mapping sizes mirror available screen proportions for each device family.
-# Tuned for crisp, larger screens on modern edge-to-edge iPhones (e.g., iPhone 16 Pro).
 PORTRAIT = {
-    ("iphone", "standard"): (375, 667, 316, 224, 20, 400, 620),
-    ("iphone", "edgeToEdge"): (393, 852, 362, 256, 64, 502, 756),
-    ("ipad", "standard"): (768, 1024, 536, 384, 50, 694, 946),
+    ("iphone", "standard"): (375, 667, 316, 224, 20, 400, 626),
+    ("iphone", "edgeToEdge"): (393, 852, 362, 256, 64, 502, 766),
+    ("ipad", "standard"): (768, 1024, 536, 384, 50, 694, 954),
 }
 LANDSCAPE = {
-    ("iphone", "standard"): (667, 375, 254, 170, 14, 44, 308),
-    ("iphone", "edgeToEdge"): (852, 393, 286, 172, 18, 44, 328),
-    ("ipad", "standard"): (1024, 768, 548, 424, 24, 227, 692),
+    ("iphone", "standard"): (667, 375, 254, 170, 14, 44, 320),
+    ("iphone", "edgeToEdge"): (852, 393, 286, 172, 18, 44, 340),
+    ("ipad", "standard"): (1024, 768, 548, 424, 24, 227, 704),
 }
 
 
@@ -259,7 +281,7 @@ def representation(folder, device, style, orientation, flex):
             entry["thumbstick"] = thumbstick
         items.append(entry)
 
-    def button(name, x, y, w=56, h=44):
+    def button(name, x, y, w=56, h=40):
         item(x, y, w, h, [name], name)
 
     def stick(name, x, y, size, cap, input_prefix):
@@ -279,18 +301,17 @@ def representation(folder, device, style, orientation, flex):
     right = width - left
 
     for name, x in [("l", left - 27), ("zl", left + 29), ("r", right + 27), ("zr", right - 29)]:
-        button(name, x, control_y + 22, 52)
+        button(name, x, control_y + 20, 52, 40)
     item(left, row, 84 * scale, 84 * scale, dict(zip(DIRECTIONS, DIRECTIONS)), "dpad")
     for name, dx, dy in [("x", 0, -1), ("b", 0, 1), ("y", -1, 0), ("a", 1, 0)]:
         button(name, right + dx * 44 * scale, row + dy * 44 * scale, 44 * scale, 44 * scale)
     stick("circle", left + (24 if portrait else 0), stick_y, 64 * scale, 38 * scale, "leftThumbstick")
     stick("cstick", right - (55 * scale if portrait else 0), stick_y, 48 * scale, 26 * scale, "rightThumbstick")
 
-    shortcuts = ("select", "quickload", "menu", "quicksave", "fastforward", "start")
     shortcut_width = 48 if width < 400 else 56
-    for index, name in enumerate(shortcuts):
+    for index, name in enumerate(SHORTCUT_NAMES):
         x = width / 2 + (index - 2.5) * (shortcut_width + 6)
-        button(name, x, shortcut_y + 22, shortcut_width)
+        button(name, x, shortcut_y + 15, shortcut_width, 30)
 
     rep = {"items": items, "mappingSize": {"width": width, "height": height},
            "screens": screens, "translucent": flex}
@@ -315,7 +336,6 @@ def generate_skin(identifier, name, flex):
 
 
 def generate_icon():
-    # The fold and negative spaces are shared with PIEMULogoMark.
     upper = [(14, 23), (86, 15), (80, 47), (20, 47)]
     upper_window = [(25, 31), (75, 25), (72, 38), (28, 38)]
     lower = [(20, 53), (80, 53), (86, 77), (14, 85)]
@@ -323,18 +343,17 @@ def generate_icon():
     size = 2048
     image = Image.new("RGB", (size, size), INK)
     halo = Image.radial_gradient("L").resize((size, size), Image.Resampling.BICUBIC)
-    image.paste("#1B2740", (0, 0, size, size), halo.point(lambda value: max(0, 235 - value)))
+    image.paste("#1D2D4F", (0, 0, size, size), halo.point(lambda value: max(0, 238 - value)))
 
-    for outer, inner, color in [(upper, upper_window, COBALT), (lower, lower_window, "#1E63F5")]:
+    for outer, inner, color in [(upper, upper_window, COBALT), (lower, lower_window, "#1F64F6")]:
         mask = Image.new("L", image.size)
         draw = ImageDraw.Draw(mask)
         draw.polygon([(x * size / 100, y * size / 100) for x, y in outer], fill=255)
         draw.polygon([(x * size / 100, y * size / 100) for x, y in inner], fill=0)
         image.paste(color, (0, 0, size, size), mask)
 
-    # Subtle warm amber hardware LED dot at the fold right
     draw_rgb = ImageDraw.Draw(image)
-    dot_r = int(size * 0.017)
+    dot_r = int(size * 0.018)
     dot_x, dot_y = int(size * 0.83), int(size * 0.50)
     draw_rgb.ellipse((dot_x - dot_r, dot_y - dot_r, dot_x + dot_r, dot_y + dot_r), fill=AMBER)
 
@@ -346,4 +365,4 @@ if __name__ == "__main__":
     generate_skin("piemu-classic", "PIEMU 클래식", flex=False)
     generate_skin("piemu-minimal-flex", "PIEMU 미니멀 플렉스", flex=True)
     generate_icon()
-    print("Generated PIEMU skins and app icon.")
+    print("Generated PIEMU 2.0 skins and app icon.")
