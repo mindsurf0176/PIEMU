@@ -28,39 +28,46 @@ struct SettingsView: View {
             }
 
             Section {
-                row(L10n.Settings.skinsAndLayout, "ipad.landscape", 0x6E5AE6, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
-                row("성능 프리셋 및 발열 보호", "gauge.with.dots.needle.67percent", 0xE8901A, s.performancePreset.title) { PerformancePresetView() }
-                row(L10n.Settings.graphics, "rectangle.on.rectangle", 0x4F7DD6, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
-                row(L10n.Settings.performanceAndSaves, "bolt.fill", 0xD8862F, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
-                row(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", 0x3FA37A, "\(Int(s.volume * 100))%") { AudioSettings() }
-                row(L10n.Settings.controlsAndControllers, "gamecontroller.fill", 0x8C64D8, nil) { ControlSettings() }
+                row(L10n.Settings.skinsAndLayout, "ipad.landscape", Theme.accent, catalog.displayName(for: s.skinID)) { SkinLayoutSettings() }
+                row("성능 프리셋 및 발열 보호", "gauge.with.dots.needle.67percent", Theme.led, s.performancePreset.title) { PerformancePresetView() }
+                row(L10n.Settings.graphics, "rectangle.on.rectangle", Theme.accent, s.resolutionFactor == 0 ? "자동" : "\(s.resolutionFactor)×") { GraphicsSettings() }
+                row(L10n.Settings.performanceAndSaves, "bolt.fill", Theme.led, "\(s.effectiveCPUClock)% · \(s.fastForwardSpeed)%") { PerformanceSettings() }
+                row(L10n.Settings.soundAndMicrophone, "speaker.wave.2.fill", Theme.accent, "\(Int(s.volume * 100))%") { AudioSettings() }
+                row(L10n.Settings.controlsAndControllers, "gamecontroller.fill", Theme.accent, nil) { ControlSettings() }
+            } header: {
+                Text("디스플레이 · 조작")
             }
             Section {
                 if store.isUnlocked(.icloudBackup) {
-                    row(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", 0x2E9BC2, nil) { SaveBackupView() }
+                    row(L10n.Pro.cloudBackup, "icloud.and.arrow.up.fill", Theme.accent, nil) { SaveBackupView() }
                 } else {
                     Button {
+                        Haptics.tap(.light)
                         paywallFeature = .icloudBackup
                     } label: {
                         HStack(spacing: 12) {
-                            IconTile(systemName: "icloud.and.arrow.up.fill", color: Color(UIColor(hex: 0x2E9BC2)))
-                            Text(L10n.Pro.cloudBackup).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                            IconTile(systemName: "icloud.and.arrow.up.fill", color: Theme.led)
+                            Text(L10n.Pro.cloudBackup).font(.body.weight(.medium)).foregroundStyle(.primary)
                             Spacer()
                             ProLockBadge()
                         }
                     }
                     .listRowBackground(Theme.surface)
                 }
-                row(L10n.Settings.systemFiles, "cpu", 0x5B6B82, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
-                row(L10n.Settings.multiplayer, "person.2.wave.2.fill", 0x2E9BC2, s.nickname) { MultiplayerSettings() }
-                row(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", 0x6E7787, s.deleteCIAAfterInstall ? "설치 후 CIA 삭제" : "설치 후 CIA 보관") { ImportSettings() }
+                row(L10n.Settings.systemFiles, "cpu", Theme.secondaryText, s.isNew3DS ? "확장 모델" : "기본 모델") { SystemSettings() }
+                row(L10n.Settings.multiplayer, "person.2.wave.2.fill", Theme.accent, s.nickname) { MultiplayerSettings() }
+                row(L10n.Settings.importAndInstall, "tray.and.arrow.down.fill", Theme.secondaryText, s.deleteCIAAfterInstall ? "설치 후 삭제" : "설치 후 보관") { ImportSettings() }
                 if !BundledCatalog.all.isEmpty {
-                    row(L10n.Library.bundledGames, "gift.fill", 0xC2577A, bundledSummary) { BundledGamesView() }
+                    row(L10n.Library.bundledGames, "gift.fill", Theme.secondaryText, bundledSummary) { BundledGamesView() }
                 }
+            } header: {
+                Text("데이터 · 시스템")
             }
             Section {
-                row(L10n.Settings.developerOptions, "hammer.fill", 0x6E7787, s.perfOverlay.shortTitle) { DeveloperSettings() }
-                row(L10n.Settings.about, "info.circle.fill", 0x3A4556, nil) { AboutView() }
+                row(L10n.Settings.developerOptions, "hammer.fill", Theme.secondaryText, s.perfOverlay.shortTitle) { DeveloperSettings() }
+                row(L10n.Settings.about, "info.circle.fill", Theme.secondaryText, nil) { AboutView() }
+            } header: {
+                Text("정보 · 고급")
             }
         }
         .themedList()
@@ -91,42 +98,69 @@ struct SettingsView: View {
         return hidden == 0 ? "\(BundledCatalog.all.count)개" : "\(hidden)개 숨김"
     }
 
-    private func row<D: View>(_ title: String, _ icon: String, _ color: UInt32, _ value: String?,
+    private func row<D: View>(_ title: String, _ icon: String, _ color: Color, _ value: String?,
                               @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink {
             destination().onDisappear { core.reloadSettings() }
         } label: {
             HStack(spacing: 12) {
-                IconTile(systemName: icon, color: Color(UIColor(hex: color)))
-                Text(title).font(.body.weight(.semibold))
+                IconTile(systemName: icon, color: color)
+                Text(title).font(.body.weight(.medium))
                 Spacer()
-                if let value { Text(value).foregroundStyle(Theme.secondaryText).lineLimit(1) }
+                if let value {
+                    Text(value)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
         }
         .listRowBackground(Theme.surface)
     }
 
     private var statusCard: some View {
-        HStack(spacing: 14) {
-            PIEMULogoMark(size: 44)
-                .frame(width: 48, height: 48)
-                .background(Theme.accent.opacity(0.14),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text("PIEMU").font(.system(size: 17, weight: .bold, design: .rounded))
-                    if store.isPro {
-                        PIEMUBadge(title: "Pro", systemImage: "sparkles")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                PIEMULogoMark(size: 38)
+                    .frame(width: 50, height: 50)
+                    .background(Theme.accent.opacity(0.12),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Theme.accent.opacity(0.22), lineWidth: 0.75)
                     }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text("PIEMU").font(.system(.title3, design: .rounded, weight: .bold))
+                        if store.isPro {
+                            PIEMUBadge(title: "PRO", systemImage: "crown.fill", tint: Theme.led)
+                        }
+                    }
+                    Text(core.coreVersion)
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryText)
                 }
-                Text("\(core.coreVersion) · \(s.performancePreset.title) · 클럭 \(s.effectiveCPUClock)%")
-                    .font(.footnote).foregroundStyle(Theme.secondaryText)
+                Spacer(minLength: 0)
+                PIEMUStatusPill(
+                    title: performance.thermalState == .critical ? "고온" : (performance.thermalState == .serious ? "발열" : "정상"),
+                    color: performance.thermalState == .critical ? Theme.danger : (performance.thermalState == .serious ? Theme.led : Theme.positive)
+                )
             }
-            Spacer(minLength: 0)
-            StatusLight(color: performance.thermalState == .critical ? Theme.danger : Theme.led)
+
+            HStack(spacing: 8) {
+                PIEMUBadge(title: s.performancePreset.title, systemImage: "gauge.with.dots.needle.67percent", tint: Theme.accent)
+                PIEMUBadge(title: "클럭 \(s.effectiveCPUClock)%", systemImage: "bolt.fill", tint: Theme.secondaryText)
+                PIEMUBadge(title: s.resolutionFactor == 0 ? "자동 해상도" : "해상도 \(s.resolutionFactor)×",
+                           systemImage: "aspectratio", tint: Theme.secondaryText)
+            }
         }
         .padding(16)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
     }
 }
 

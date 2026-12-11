@@ -98,21 +98,23 @@ struct MultiplayerView: View {
             }
             ForEach(mp.lobbyRooms) { room in
                 Button {
+                    Haptics.tap(.light)
                     join(room.address, room.port, needsPassword: room.has_password)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(room.name).font(.headline)
-                            if room.has_password { Image(systemName: "lock.fill").font(.caption) }
-                            Spacer()
-                            Text("\(room.members.count)/\(room.max_players)").monospacedDigit()
+                    HStack(spacing: 12) {
+                        IconTile(systemName: room.has_password ? "lock.fill" : "globe", color: room.compatible ? Theme.accent : Theme.secondaryText)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(room.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                            Text(room.preferred_game.isEmpty ? "모든 게임" : room.preferred_game)
+                                .font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
+                            if !room.compatible {
+                                Text("프로토콜 버전이 호환되지 않습니다").font(.caption2).foregroundStyle(Theme.danger)
+                            }
                         }
-                        Text(room.preferred_game.isEmpty ? "모든 게임" : room.preferred_game)
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        if !room.compatible {
-                            Text("프로토콜 버전이 호환되지 않습니다").font(.caption).foregroundStyle(.red)
-                        }
+                        Spacer(minLength: 0)
+                        PIEMUBadge(title: "\(room.members.count)/\(room.max_players)", tint: room.compatible ? Theme.accent : Theme.secondaryText)
                     }
+                    .padding(.vertical, 2)
                 }
                 .disabled(!room.compatible)
             }
@@ -136,18 +138,20 @@ struct MultiplayerView: View {
             }
             ForEach(lan.rooms) { room in
                 Button {
+                    Haptics.tap(.light)
                     join(room.bestAddress, room.port, needsPassword: room.hasPassword)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(room.name).font(.headline)
-                            if room.hasPassword { Image(systemName: "lock.fill").font(.caption) }
-                            Spacer()
-                            Text("\(room.players)/\(room.maxPlayers)").monospacedDigit()
+                    HStack(spacing: 12) {
+                        IconTile(systemName: room.hasPassword ? "lock.fill" : "wifi", color: Theme.accent)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(room.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                            Text("\(room.host) · \(room.game.isEmpty ? "모든 게임" : room.game)")
+                                .font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
                         }
-                        Text("\(room.host) · \(room.game.isEmpty ? "모든 게임" : room.game)")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                        PIEMUBadge(title: "\(room.players)/\(room.maxPlayers)", tint: Theme.accent)
                     }
+                    .padding(.vertical, 2)
                 }
             }
         } footer: {

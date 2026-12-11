@@ -44,7 +44,6 @@ struct RootView: View {
             #if DEBUG
             AutoTest.waitForBootGame(in: library) { playing = PlayRequest(game: $0) }
             RemotePlay.startIfRequested()
-            // -uiDemo settings|multiplayer: open a tab at launch (UI screenshots).
             let demoMode = UserDefaults.standard.string(forKey: "uiDemo")
             switch demoMode {
             case "settings", "bundled", "licenses", "licensedetail": tab = .settings
@@ -60,6 +59,14 @@ struct RootView: View {
 }
 
 struct LibraryView: View {
+    private enum Filter: String, CaseIterable, Identifiable {
+        case all = "전체"
+        case favorites = "즐겨찾기"
+        case mine = "내 게임"
+        case bundled = "홈브류"
+        var id: String { rawValue }
+    }
+
     let play: (PlayRequest) -> Void
     @ObservedObject private var library = GameLibrary.shared
     @ObservedObject private var history = PlayHistory.shared
@@ -71,50 +78,55 @@ struct LibraryView: View {
     @State private var cheatTargetGame: Game?
     @State private var paywallFeature: ProFeature?
     @State private var search = ""
+    @State private var filter: Filter = .all
 
-    private let columns = [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 14)]
+    private let columns = [GridItem(.adaptive(minimum: 108, maximum: 156), spacing: 12)]
 
     private var filtered: [Game] {
         search.isEmpty ? library.games : library.games.filter { $0.title.localizedCaseInsensitiveContains(search) }
     }
+    private var favoriteGames: [Game] { meta.sortedGames(filtered.filter { meta.isFavorite($0) }, history: history) }
     private var mine: [Game] { meta.sortedGames(filtered.filter { !$0.isBundled }, history: history) }
     private var bundled: [Game] { meta.sortedGames(filtered.filter { $0.isBundled }, history: history) }
+    private var hasOwnGames: Bool { library.games.contains { !$0.isBundled } }
+    private var hasFavorites: Bool { library.games.contains { meta.isFavorite($0) } }
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if search.isEmpty, let recent = history.mostRecent(in: library.games) {
-                        ContinueCard(game: recent, play: play)
-                            .padding(.horizontal, 16)
-                            .padding(.top, 4)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if search.isEmpty, filter == .all, let recent = history.mostRecent(in: library.games) {
+                            ContinueCard(game: recent, play: play)
+                                .padding(.horizontal, 16)
+                                .padding(.top, 6)
+                                .padding(.bottom, 10)
+                        }
+
+                        if search.isEmpty {
+                            filterBar
+                                .padding(.top, 4)
+                                .padding(.bottom, 8)
+                        }
+
+                        if !hasOwnGames && !library.isScanning && search.isEmpty && (filter == .all || filter == .mine) {
+                            CompactImportBanner(importAction: { showImporter = true })
+                                .padding(.horizontal, 16)
+                                .padding(.top, 6)
+                                .padding(.bottom, 6)
+                        }
+
+                        contentSections
                     }
-                    let ownGames = library.games.contains { !$0.isBundled }
-                    if !ownGames && !library.isScanning && search.isEmpty {
-                        EmptyLibraryView { showImporter = true }
-                            .padding(.top, library.games.isEmpty ? 40 : 12)
-                    }
-                    if !mine.isEmpty {
-                        header(bundled.isEmpty ? L10n.Library.allGames : L10n.Library.myGames, count: mine.count)
-                        gamesSection(mine)
-                    }
-                    if !bundled.isEmpty {
-                        header(L10n.Library.bundledGames, count: bundled.count,
-                               note: L10n.Library.bundledDescription)
-                            .id("bundledSection")
-                        gamesSection(bundled)
+                    .padding(.bottom, 24)
+                }
+                #if DEBUG
+                .onAppear {
+                    if UserDefaults.standard.string(forKey: "uiDemo") == "bundledlib" {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { proxy.scrollTo("bundledSection", anchor: .top) }
                     }
                 }
-            }
-            #if DEBUG
-            .onAppear {
-                // -uiDemo bundledlib: scroll to the bundled games (UI screenshots).
-                if UserDefaults.standard.string(forKey: "uiDemo") == "bundledlib" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { proxy.scrollTo("bundledSection", anchor: .top) }
-                }
-            }
-            #endif
+                #endif
             }
             .pageBackground()
             .refreshable { library.refresh() }
@@ -134,13 +146,21 @@ struct LibraryView: View {
                             }
                         }
                     } label: {
-                        Image(systemName: "arrow.up.arrow.down.circle")
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .font(.body.weight(.medium))
                     }
                     .accessibilityLabel("정렬 및 보기 방식")
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { showImporter = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(L10n.Library.importGames)
+                    Button {
+                        Haptics.tap(.light)
+                        showImporter = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .symbolRenderingMode(.hierarchical)
+                    }
+                    .accessibilityLabel(L10n.Library.importGames)
                 }
             }
             .overlay(alignment: .bottom) { banners }
@@ -158,6 +178,7 @@ struct LibraryView: View {
                 if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
                     do {
                         try meta.setCover(image, for: game)
+                        Haptics.notify(.success)
                         library.post("표지 이미지를 변경했습니다: \(game.title)")
                     } catch {
                         library.post(error.localizedDescription)
@@ -174,17 +195,97 @@ struct LibraryView: View {
         }
     }
 
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                PIEMUFilterChip(title: Filter.all.rawValue, count: library.games.count, isSelected: filter == .all) {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { filter = .all }
+                }
+                if hasFavorites {
+                    PIEMUFilterChip(title: Filter.favorites.rawValue, count: favoriteGames.count, isSelected: filter == .favorites) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { filter = .favorites }
+                    }
+                }
+                if hasOwnGames {
+                    PIEMUFilterChip(title: Filter.mine.rawValue, count: mine.count, isSelected: filter == .mine) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { filter = .mine }
+                    }
+                }
+                if !bundled.isEmpty {
+                    PIEMUFilterChip(title: Filter.bundled.rawValue, count: bundled.count, isSelected: filter == .bundled) {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { filter = .bundled }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    @ViewBuilder private var contentSections: some View {
+        switch filter {
+        case .favorites:
+            if favoriteGames.isEmpty {
+                emptyFilterState("즐겨찾기한 게임이 없습니다", detail: "게임 카드를 길게 눌러 즐겨찾기에 추가할 수 있습니다.")
+            } else {
+                header("즐겨찾기", count: favoriteGames.count)
+                gamesSection(favoriteGames)
+            }
+        case .mine:
+            if !mine.isEmpty {
+                header(L10n.Library.myGames, count: mine.count)
+                gamesSection(mine)
+            }
+        case .bundled:
+            if !bundled.isEmpty {
+                header(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
+                    .id("bundledSection")
+                gamesSection(bundled)
+            }
+        case .all:
+            if !mine.isEmpty {
+                header(bundled.isEmpty ? L10n.Library.allGames : L10n.Library.myGames, count: mine.count)
+                gamesSection(mine)
+            }
+            if !bundled.isEmpty {
+                header(L10n.Library.bundledGames, count: bundled.count, note: L10n.Library.bundledDescription)
+                    .id("bundledSection")
+                gamesSection(bundled)
+            }
+            if !search.isEmpty && mine.isEmpty && bundled.isEmpty {
+                emptyFilterState("검색 결과 없음", detail: "'\(search)'와 일치하는 게임이 없습니다.")
+            }
+        }
+    }
+
+    private func emptyFilterState(_ title: String, detail: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.title2)
+                .foregroundStyle(Theme.tertiaryText)
+            Text(title).font(.headline)
+            Text(detail).font(.subheadline).foregroundStyle(Theme.secondaryText).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+        .padding(.horizontal, 24)
+    }
+
     private func header(_ title: String, count: Int, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.system(size: 20, weight: .heavy, design: .rounded))
+                Text(title).font(.system(.title3, design: .rounded, weight: .bold))
                 Spacer()
-                Text("\(count)개").font(.subheadline).foregroundStyle(Theme.secondaryText)
+                Text("\(count)개")
+                    .font(.footnote.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.secondaryText)
             }
-            if let note { Text(note).font(.footnote).foregroundStyle(Theme.secondaryText) }
+            if let note {
+                Text(note).font(.footnote).foregroundStyle(Theme.secondaryText)
+            }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
+        .padding(.horizontal, 18)
+        .padding(.top, 18)
         .padding(.bottom, 10)
     }
 
@@ -192,13 +293,17 @@ struct LibraryView: View {
         if meta.viewMode == .list {
             LazyVStack(spacing: 10) {
                 ForEach(games) { game in
-                    Button { play(PlayRequest(game: game)) } label: { GameListRow(game: game) }
-                        .buttonStyle(.plain)
-                        .contextMenu { menu(for: game) }
+                    Button {
+                        Haptics.tap(.light)
+                        play(PlayRequest(game: game))
+                    } label: {
+                        GameListRow(game: game)
+                    }
+                    .buttonStyle(TactileCardButtonStyle(pressedScale: 0.98))
+                    .contextMenu { menu(for: game) }
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 8)
         } else {
             grid(games)
         }
@@ -207,17 +312,22 @@ struct LibraryView: View {
     private func grid(_ games: [Game]) -> some View {
         LazyVGrid(columns: columns, spacing: 14) {
             ForEach(games) { game in
-                Button { play(PlayRequest(game: game)) } label: { GameCard(game: game) }
-                    .buttonStyle(.plain)
-                    .contextMenu { menu(for: game) }
+                Button {
+                    Haptics.tap(.light)
+                    play(PlayRequest(game: game))
+                } label: {
+                    GameCard(game: game)
+                }
+                .buttonStyle(TactileCardButtonStyle(pressedScale: 0.96))
+                .contextMenu { menu(for: game) }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 
     @ViewBuilder private func menu(for game: Game) -> some View {
         Button {
+            Haptics.select()
             meta.toggleFavorite(game)
         } label: {
             Label(meta.isFavorite(game) ? "즐겨찾기 해제" : "즐겨찾기 추가",
@@ -280,29 +390,34 @@ struct LibraryView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: 420)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75)
+                }
+                .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
             }
             if let notice = library.notice {
-                // A banner rather than an alert: an alert presented by a background
-                // import would block opening a game the user just tapped.
                 Label(notice, systemImage: "tray.and.arrow.down.fill")
-                    .font(.subheadline)
-                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 16).padding(.vertical, 12)
                     .frame(maxWidth: 420, alignment: .leading)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.75)
+                    }
+                    .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
                     .onTapGesture { library.dismissNotice() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("library.notice")
             }
         }
         .padding()
-        .animation(.easeOut(duration: 0.2), value: library.notice)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: library.notice)
     }
 }
 
-/// The game the player was last in, with where they left off.
+/// Editorial hero card for the most recently played title: full-bleed scene with crisp
+/// scrim typography and one-thumb resume actions.
 private struct ContinueCard: View {
     let game: Game
     let play: (PlayRequest) -> Void
@@ -311,38 +426,80 @@ private struct ContinueCard: View {
     var body: some View {
         let states = history.saveStates(of: game)
         VStack(spacing: 0) {
-            scene
-                .frame(maxWidth: .infinity)
-                .aspectRatio(5 / 3, contentMode: .fit)
-                .clipped()
-            Hinge(height: 12)
-            HStack(spacing: 12) {
-                GameIcon(game: game, size: 52, radius: 12)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(game.title).font(.system(size: 17, weight: .bold, design: .rounded)).lineLimit(1)
-                    Text(detail).font(.footnote).foregroundStyle(Theme.secondaryText).lineLimit(1)
+            ZStack(alignment: .bottomLeading) {
+                scene
+                    .frame(maxWidth: .infinity)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipped()
+
+                LinearGradient(
+                    colors: [.clear, .black.opacity(0.25), .black.opacity(0.78)],
+                    startPoint: .top, endPoint: .bottom
+                )
+
+                HStack(spacing: 12) {
+                    GameIcon(game: game, size: 46, radius: 11)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .strokeBorder(.white.opacity(0.25), lineWidth: 0.75)
+                        }
+                        .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("최근 플레이")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.75))
+                            .textCase(.uppercase)
+                        Text(game.title)
+                            .font(.system(.headline, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        if !detail.isEmpty {
+                            Text(detail)
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.78))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
+
             HStack(spacing: 10) {
-                Button(L10n.Library.continuePlaying) { play(PlayRequest(game: game)) }
-                    .buttonStyle(PrimaryButtonStyle(height: 46))
+                Button {
+                    Haptics.tap(.medium)
+                    play(PlayRequest(game: game))
+                } label: {
+                    Label(L10n.Library.continuePlaying, systemImage: "play.fill")
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 44))
+
                 if let newest = states.first {
-                    Button(L10n.Library.loadRecentSave) { play(PlayRequest(game: game, loadSlot: newest.slot)) }
-                        .buttonStyle(SecondaryButtonStyle(height: 46))
+                    Button {
+                        Haptics.tap(.light)
+                        play(PlayRequest(game: game, loadSlot: newest.slot))
+                    } label: {
+                        Label(L10n.Library.loadRecentSave, systemImage: "clock.arrow.circlepath")
+                    }
+                    .buttonStyle(SecondaryButtonStyle(height: 44))
                 }
             }
-            .padding(16)
+            .padding(12)
+            .background(Theme.surface)
         }
-        .background(Theme.surface)
         .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
+        .shadow(color: .black.opacity(0.08), radius: 14, y: 6)
     }
 
     private var detail: String {
         guard let e = history.entry(for: game) else { return "" }
-        return e.seconds > 30 ? "\(e.lastPlayed.shortPlayedText) · 플레이 \(e.seconds.playTimeText)" : e.lastPlayed.shortPlayedText
+        return e.seconds > 30 ? "\(e.lastPlayed.shortPlayedText) · \(e.seconds.playTimeText)" : e.lastPlayed.shortPlayedText
     }
 
     @ViewBuilder private var scene: some View {
@@ -352,12 +509,14 @@ private struct ContinueCard: View {
         } else {
             ZStack {
                 BlurredIcon(game: game)
-                GameIcon(game: game, size: 96, radius: 20).shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+                GameIcon(game: game, size: 78, radius: 18).shadow(color: .black.opacity(0.35), radius: 10, y: 6)
+                    .padding(.bottom, 22)
             }
         }
     }
 }
 
+/// Cover-art-first game card without visual hinge clutter.
 private struct GameCard: View {
     let game: Game
     @ObservedObject private var meta = LibraryMetadataStore.shared
@@ -371,55 +530,75 @@ private struct GameCard: View {
                     Image(uiImage: customCover).resizable().scaledToFill()
                 } else {
                     BlurredIcon(game: game)
-                    GameIcon(game: game, size: nil, radius: 12)
-                        .padding(18)
-                        .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+                    GameIcon(game: game, size: nil, radius: 13)
+                        .padding(16)
+                        .shadow(color: .black.opacity(0.28), radius: 8, y: 4)
                 }
             }
             .aspectRatio(1, contentMode: .fit)
             .clipped()
             .overlay(alignment: .topLeading) {
                 if meta.isFavorite(game) {
-                    Image(systemName: "star.fill").font(.caption2.bold()).foregroundStyle(.yellow)
-                        .padding(5).background(.black.opacity(0.5), in: Circle()).padding(6)
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Theme.led)
+                        .padding(5)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .padding(7)
                         .accessibilityLabel("즐겨찾기")
                 }
             }
             .overlay(alignment: .bottomLeading) {
                 if game.isBundled {
-                    Text("기본").font(.system(size: 10.5, weight: .bold)).foregroundStyle(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2.5)
-                        .background(.black.opacity(0.45), in: Capsule())
-                        .padding(6)
+                    Text("홈브류")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background(.black.opacity(0.52), in: Capsule())
+                        .padding(7)
                 }
             }
             .overlay(alignment: .topTrailing) {
                 if game.encrypted {
-                    Image(systemName: "lock.fill").font(.caption2.bold()).foregroundStyle(.white)
-                        .padding(6).background(Theme.danger, in: Circle()).padding(6)
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(Theme.danger, in: Circle())
+                        .padding(7)
                         .accessibilityLabel("암호화됨")
                 }
             }
-            Hinge(height: 7, knuckleInset: 0.22)
+
             VStack(alignment: .leading, spacing: 2) {
-                Text(game.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
+                Text(game.title)
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if let sub = subtitle {
-                    Text(sub).font(.caption2).foregroundStyle(Theme.secondaryText).lineLimit(1)
+                    Text(sub)
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(1)
                 }
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
     }
 
     private var subtitle: String? {
         let parts = [game.updateVersion.map { "업데이트 \(Game.versionString($0))" }, game.hasDLC ? "DLC" : nil].compactMap { $0 }
-        if !parts.isEmpty { return parts.joined(separator: "  ") }
+        if !parts.isEmpty { return parts.joined(separator: " · ") }
         if let b = game.bundled { return b.author }
         return game.isInstalledTitle ? nil : game.fileType
     }
@@ -428,6 +607,7 @@ private struct GameCard: View {
 private struct GameListRow: View {
     let game: Game
     @ObservedObject private var meta = LibraryMetadataStore.shared
+    @ObservedObject private var history = PlayHistory.shared
 
     var body: some View {
         let _ = meta.coverVersion
@@ -441,21 +621,40 @@ private struct GameListRow: View {
             }
             .frame(width: 52, height: 52)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Theme.hairline, lineWidth: 0.5)
+            }
+
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 5) {
-                    Text(game.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    Text(game.title).font(.system(.subheadline, design: .rounded, weight: .semibold)).lineLimit(1)
                     if meta.isFavorite(game) {
-                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
+                        Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.led)
                     }
                 }
-                Text(game.bundled?.author ?? game.fileType)
-                    .font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(game.bundled?.author ?? game.fileType)
+                    if let entry = history.entry(for: game), entry.seconds > 30 {
+                        Text("·")
+                        Text(entry.seconds.playTimeText).monospacedDigit()
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(Theme.secondaryText)
+                .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.secondaryText)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.tertiaryText)
         }
-        .padding(12)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+        .padding(11)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.tileRadius + 2, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
     }
 }
 
@@ -489,9 +688,9 @@ private struct BlurredIcon: View {
         GeometryReader { geo in
             if let icon = game.icon {
                 Image(uiImage: icon).resizable().scaledToFill()
-                    .frame(width: geo.size.width * 1.4, height: geo.size.height * 1.4)
+                    .frame(width: geo.size.width * 1.45, height: geo.size.height * 1.45)
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                    .blur(radius: 18).saturation(1.3).opacity(0.85)
+                    .blur(radius: 20).saturation(1.25).opacity(0.82)
             } else {
                 Theme.raised
             }
@@ -500,25 +699,40 @@ private struct BlurredIcon: View {
     }
 }
 
-private struct EmptyLibraryView: View {
+/// Compact import banner so bundled playable games remain immediately visible above the fold.
+private struct CompactImportBanner: View {
     let importAction: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.EmptyState.title).font(.system(size: 24, weight: .heavy, design: .rounded))
-            Text(L10n.EmptyState.message)
-                .foregroundStyle(Theme.secondaryText)
-            VStack(alignment: .leading, spacing: 10) {
-                Label("이 기기에서: 「파일」 앱 › 나의 iPhone / iPad › PIEMU", systemImage: "folder.fill")
-                Label("컴퓨터에서: Finder(Mac) 또는 Apple 기기/iTunes(Windows) 파일 공유", systemImage: "laptopcomputer")
-                Label(".cia 파일은 게임 업데이트와 DLC를 포함해 자동으로 설치됩니다", systemImage: "shippingbox.fill")
+        HStack(spacing: 12) {
+            IconTile(systemName: "folder.badge.plus", color: Theme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("내 게임 가져오기")
+                    .font(.subheadline.weight(.semibold))
+                Text(".3ds · .cia · .3dsx 파일을 추가하거나 파일 앱에 복사하세요")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(2)
             }
-            .font(.subheadline)
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            Button(L10n.EmptyState.chooseFiles, action: importAction).buttonStyle(PrimaryButtonStyle())
+            Spacer(minLength: 4)
+            Button {
+                Haptics.tap(.light)
+                importAction()
+            } label: {
+                Text("추가")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 34)
+                    .background(Theme.actionFill, in: Capsule())
+            }
+            .buttonStyle(TactileCardButtonStyle(pressedScale: 0.94))
         }
-        .padding(.horizontal, 20)
+        .padding(13)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 0.75)
+        }
     }
 }
