@@ -250,12 +250,18 @@ struct SettingsView: View {
 
 // MARK: - Pages
 
+private enum SkinSettingsModal: Identifiable {
+    case importer
+    case paywall
+    var id: Int { self == .importer ? 1 : 2 }
+}
+
 private struct SkinLayoutSettings: View {
     @ObservedObject private var s = AppSettings.shared
     @ObservedObject private var catalog = ManicSkinCatalog.shared
     @ObservedObject private var store = StoreManager.shared
-    @State private var showImporter = false
-    @State private var showPaywall = false
+    @State private var activeModal: SkinSettingsModal?
+    @State private var isImporting = false
     @State private var importError: String?
 
     private var activeSkin: ManicSkin? { catalog.skin(for: s.skinID) }
@@ -316,19 +322,25 @@ private struct SkinLayoutSettings: View {
 
                 Button {
                     if store.isUnlocked(.premiumSkins) {
-                        showImporter = true
+                        activeModal = .importer
                     } else {
-                        showPaywall = true
+                        activeModal = .paywall
                     }
                 } label: {
                     HStack {
-                        Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                        if isImporting {
+                            ProgressView().controlSize(.small)
+                            Text("스킨 가져오는 중…")
+                        } else {
+                            Label("커스텀 스킨(.manicskin / .deltaskin) 가져오기…", systemImage: "square.and.arrow.down")
+                        }
                         Spacer()
                         if !store.isUnlocked(.premiumSkins) {
                             ProLockBadge()
                         }
                     }
                 }
+                .disabled(isImporting)
             } header: {
                 Text("레이아웃 스킨")
             } footer: {
@@ -431,23 +443,29 @@ private struct SkinLayoutSettings: View {
             }
         }
         .tint(Theme.accent).themedList().navigationTitle(L10n.Settings.skinsAndLayout)
-        .fileImporter(isPresented: $showImporter,
-                      allowedContentTypes: [UTType(filenameExtension: "manicskin") ?? .data,
-                                            UTType(filenameExtension: "deltaskin") ?? .data,
-                                            .zip,
-                                            .data],
-                      allowsMultipleSelection: false) { result in
-            if case .success(let urls) = result, let url = urls.first {
-                do {
-                    let imported = try catalog.importSkin(from: url)
-                    s.skinID = imported.id
-                } catch {
-                    importError = error.localizedDescription
-                }
+        .sheet(item: $activeModal) { modal in
+            switch modal {
+            case .importer:
+                SkinDocumentPicker(
+                    onPick: { url in
+                        activeModal = nil
+                        isImporting = true
+                        Task {
+                            do {
+                                let imported = try await catalog.importSkinAsync(from: url, removeSourceAfter: true)
+                                s.skinID = imported.id
+                            } catch {
+                                importError = error.localizedDescription
+                            }
+                            isImporting = false
+                        }
+                    },
+                    onCancel: { activeModal = nil }
+                )
+                .ignoresSafeArea()
+            case .paywall:
+                ProPaywallView(highlightedFeature: .premiumSkins)
             }
-        }
-        .sheet(isPresented: $showPaywall) {
-            ProPaywallView(highlightedFeature: .premiumSkins)
         }
         .alert("스킨 가져오기 실패", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
             Button("확인", role: .cancel) {}

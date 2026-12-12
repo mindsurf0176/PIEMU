@@ -2,7 +2,9 @@ import AVFoundation
 import Compression
 import CoreGraphics
 import Foundation
+import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 // MARK: - Skin JSON models (.manicskin / .deltaskin)
 
@@ -72,6 +74,8 @@ enum ManicSkinInputs: Codable, Equatable {
             self = .buttons(arr)
         } else if let dict = try? container.decode([String: String].self) {
             self = .mapped(dict)
+        } else if let single = try? container.decode(String.self) {
+            self = .buttons([single])
         } else {
             self = .buttons([])
         }
@@ -107,6 +111,73 @@ struct ManicSkinRepresentation: Codable, Equatable {
     var screens: [ManicSkinScreen]?
     var gameScreenFrame: ManicSkinRect?
     var translucent: Bool?
+
+    private enum CodingKeys: String, CodingKey {
+        case assets, items, mappingSize, screens, gameScreenFrame, translucent
+    }
+
+    init(assets: ManicSkinAsset?, items: [ManicSkinItem], mappingSize: ManicSkinSize,
+         screens: [ManicSkinScreen]?, gameScreenFrame: ManicSkinRect?, translucent: Bool?) {
+        self.assets = assets
+        self.items = items
+        self.mappingSize = mappingSize
+        self.screens = screens
+        self.gameScreenFrame = gameScreenFrame
+        self.translucent = translucent
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        assets = try? c.decode(ManicSkinAsset.self, forKey: .assets)
+        // Skip malformed individual items instead of failing the whole skin.
+        if var arr = try? c.nestedUnkeyedContainer(forKey: .items) {
+            var decoded: [ManicSkinItem] = []
+            while !arr.isAtEnd {
+                if let item = try? arr.decode(ManicSkinItem.self) {
+                    decoded.append(item)
+                } else {
+                    _ = try? arr.decode(AnyCodableDiscard.self)
+                }
+            }
+            items = decoded
+        } else {
+            items = []
+        }
+        screens = try? c.decode([ManicSkinScreen].self, forKey: .screens)
+        gameScreenFrame = try? c.decode(ManicSkinRect.self, forKey: .gameScreenFrame)
+        translucent = try? c.decode(Bool.self, forKey: .translucent)
+        if let size = try? c.decode(ManicSkinSize.self, forKey: .mappingSize), size.width > 0, size.height > 0 {
+            mappingSize = size
+        } else {
+            var maxX: CGFloat = 0, maxY: CGFloat = 0
+            for item in items {
+                maxX = max(maxX, item.frame.x + item.frame.width)
+                maxY = max(maxY, item.frame.y + item.frame.height)
+            }
+            for scr in screens ?? [] {
+                if let f = scr.outputFrame {
+                    maxX = max(maxX, f.x + f.width)
+                    maxY = max(maxY, f.y + f.height)
+                }
+            }
+            if let f = gameScreenFrame {
+                maxX = max(maxX, f.x + f.width)
+                maxY = max(maxY, f.y + f.height)
+            }
+            mappingSize = ManicSkinSize(width: max(maxX, 390), height: max(maxY, 844))
+        }
+    }
+}
+
+private struct AnyCodableDiscard: Decodable {
+    init(from decoder: Decoder) throws {}
+}
+
+private struct DynamicCodingKey: CodingKey {
+    var stringValue: String
+    var intValue: Int?
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { self.intValue = intValue; self.stringValue = "\(intValue)" }
 }
 
 struct ManicSkinInfo: Codable, Equatable {
@@ -114,6 +185,44 @@ struct ManicSkinInfo: Codable, Equatable {
     var name: String?
     var gameTypeIdentifier: String?
     var representations: [String: [String: [String: ManicSkinRepresentation]]]
+
+    private enum CodingKeys: String, CodingKey {
+        case identifier, name, gameTypeIdentifier, representations
+    }
+
+    init(identifier: String?, name: String?, gameTypeIdentifier: String?,
+         representations: [String: [String: [String: ManicSkinRepresentation]]]) {
+        self.identifier = identifier
+        self.name = name
+        self.gameTypeIdentifier = gameTypeIdentifier
+        self.representations = representations
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        identifier = try? c.decode(String.self, forKey: .identifier)
+        name = try? c.decode(String.self, forKey: .name)
+        gameTypeIdentifier = try? c.decode(String.self, forKey: .gameTypeIdentifier)
+        var parsed: [String: [String: [String: ManicSkinRepresentation]]] = [:]
+        if let devContainer = try? c.nestedContainer(keyedBy: DynamicCodingKey.self, forKey: .representations) {
+            for devKey in devContainer.allKeys {
+                guard let styleContainer = try? devContainer.nestedContainer(keyedBy: DynamicCodingKey.self, forKey: devKey) else { continue }
+                var styles: [String: [String: ManicSkinRepresentation]] = [:]
+                for styleKey in styleContainer.allKeys {
+                    guard let orientContainer = try? styleContainer.nestedContainer(keyedBy: DynamicCodingKey.self, forKey: styleKey) else { continue }
+                    var orients: [String: ManicSkinRepresentation] = [:]
+                    for orientKey in orientContainer.allKeys {
+                        if let rep = try? orientContainer.decode(ManicSkinRepresentation.self, forKey: orientKey) {
+                            orients[orientKey.stringValue] = rep
+                        }
+                    }
+                    if !orients.isEmpty { styles[styleKey.stringValue] = orients }
+                }
+                if !styles.isEmpty { parsed[devKey.stringValue] = styles }
+            }
+        }
+        representations = parsed
+    }
 }
 
 // MARK: - Flex layout presets
@@ -552,42 +661,58 @@ final class ManicSkinCatalog: ObservableObject {
         }
     }
 
-    func importSkin(from url: URL) throws -> ManicSkin {
+    nonisolated private static func extractAndInstall(from url: URL) throws -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-
-        let archiveData = try Data(contentsOf: url)
-        let entries = try ZipReader.readEntries(from: archiveData)
 
         let fm = FileManager.default
         let tempDir = fm.temporaryDirectory.appendingPathComponent("skin-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: tempDir) }
 
-        for entry in entries {
-            let clean = entry.path.replacingOccurrences(of: "\\", with: "/")
-            let parts = clean.split(separator: "/").map(String.init)
-            guard !parts.isEmpty,
-                  !parts.contains("__MACOSX"),
-                  !parts.contains(".."),
-                  !parts.contains(".") else { continue }
-            let outURL = parts.reduce(tempDir) { $0.appendingPathComponent($1) }
-            try fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try entry.data.write(to: outURL)
-        }
+        var isDir: ObjCBool = false
+        if fm.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
+            let copied = tempDir.appendingPathComponent("bundle", isDirectory: true)
+            try fm.copyItem(at: url, to: copied)
+        } else {
+            let archiveData = try Data(contentsOf: url)
+            let entries = try ZipReader.readEntries(from: archiveData)
 
-        // Support both flat archives and archives wrapped in a single folder.
-        var rootDir = tempDir
-        if !fm.fileExists(atPath: rootDir.appendingPathComponent("info.json").path) {
-            if let nested = try? fm.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil)
-                .first(where: { fm.fileExists(atPath: $0.appendingPathComponent("info.json").path) }) {
-                rootDir = nested
-            } else {
-                throw ImportError.missingInfoJSON
+            for entry in entries {
+                let clean = entry.path.replacingOccurrences(of: "\\", with: "/")
+                let parts = clean.split(separator: "/").map(String.init)
+                guard !parts.isEmpty,
+                      !parts.contains("__MACOSX"),
+                      !parts.contains(".."),
+                      !parts.contains(".") else { continue }
+                let outURL = parts.reduce(tempDir) { $0.appendingPathComponent($1) }
+                try fm.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try entry.data.write(to: outURL)
             }
         }
 
-        let infoData = try Data(contentsOf: rootDir.appendingPathComponent("info.json"))
+        // Locate info.json (case-insensitive) at root or any nested folder.
+        var infoFileURL: URL?
+        if let enumerator = fm.enumerator(at: tempDir, includingPropertiesForKeys: [.isRegularFileKey],
+                                          options: [.skipsHiddenFiles]) {
+            for case let fileURL as URL in enumerator {
+                if fileURL.lastPathComponent.lowercased() == "info.json" {
+                    infoFileURL = fileURL
+                    break
+                }
+            }
+        }
+        guard let foundInfo = infoFileURL else {
+            throw ImportError.missingInfoJSON
+        }
+        let rootDir = foundInfo.deletingLastPathComponent()
+        // Normalize filename to lowercase info.json if needed
+        let canonicalInfo = rootDir.appendingPathComponent("info.json")
+        if foundInfo.lastPathComponent != "info.json" {
+            try? fm.moveItem(at: foundInfo, to: canonicalInfo)
+        }
+
+        let infoData = try Data(contentsOf: canonicalInfo)
         guard let info = try? JSONDecoder().decode(ManicSkinInfo.self, from: infoData),
               !info.representations.isEmpty else {
             throw ImportError.missingInfoJSON
@@ -605,8 +730,25 @@ final class ManicSkinCatalog: ObservableObject {
 
         try fm.createDirectory(at: Self.customSkinsDirectory, withIntermediateDirectories: true)
         try fm.moveItem(at: rootDir, to: destDir)
+        return "custom:" + destDir.lastPathComponent
+    }
+
+    func importSkin(from url: URL) throws -> ManicSkin {
+        let targetID = try Self.extractAndInstall(from: url)
         reload()
-        guard let loaded = skin(for: "custom:" + destDir.lastPathComponent) else {
+        guard let loaded = skin(for: targetID) else {
+            throw ImportError.invalidArchive
+        }
+        return loaded
+    }
+
+    func importSkinAsync(from url: URL, removeSourceAfter: Bool = false) async throws -> ManicSkin {
+        let targetID = try await Task.detached(priority: .userInitiated) {
+            defer { if removeSourceAfter { try? FileManager.default.removeItem(at: url) } }
+            return try Self.extractAndInstall(from: url)
+        }.value
+        reload()
+        guard let loaded = skin(for: targetID) else {
             throw ImportError.invalidArchive
         }
         return loaded
@@ -704,15 +846,15 @@ private enum ZipReader {
                 if uncompSize == 0 {
                     decoded = Data()
                 } else {
-                    var out = [UInt8](repeating: 0, count: uncompSize)
+                    var out = [UInt8](repeating: 0, count: uncompSize + 64)
                     let written = payload.withUnsafeBytes { src -> Int in
                         guard let base = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
-                        return compression_decode_buffer(&out, uncompSize, base, compSize, nil, COMPRESSION_ZLIB)
+                        return compression_decode_buffer(&out, out.count, base, compSize, nil, COMPRESSION_ZLIB)
                     }
                     guard written == uncompSize else {
                         throw ManicSkinCatalog.ImportError.invalidArchive
                     }
-                    decoded = Data(out)
+                    decoded = Data(out.prefix(written))
                 }
             default:
                 throw ManicSkinCatalog.ImportError.unsupportedCompression
@@ -720,5 +862,50 @@ private enum ZipReader {
             results.append(Entry(path: path, data: decoded))
         }
         return results
+    }
+}
+
+// MARK: - Reliable UIKit Document Picker for Custom Skins
+
+/// Wraps `UIDocumentPickerViewController` with `asCopy: true` and `.item` content type.
+/// Avoids iPadOS SwiftUI `.fileImporter` + `.sheet` presentation conflicts inside `NavigationStack`
+/// sheets and ensures `.manicskin`/`.deltaskin`/`.zip` files from iCloud Drive or Files are always selectable.
+struct SkinDocumentPicker: UIViewControllerRepresentable {
+    let onPick: (URL) -> Void
+    let onCancel: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPick: onPick, onCancel: onCancel)
+    }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL) -> Void
+        let onCancel: () -> Void
+
+        init(onPick: @escaping (URL) -> Void, onCancel: @escaping () -> Void) {
+            self.onPick = onPick
+            self.onCancel = onCancel
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            if let url = urls.first {
+                onPick(url)
+            } else {
+                onCancel()
+            }
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            onCancel()
+        }
     }
 }
