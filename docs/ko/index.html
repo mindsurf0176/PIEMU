@@ -1,171 +1,119 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PIEMU — iOS 및 iPadOS용 올인원 휴대용 에뮬레이터</title>
-  <meta name="description" content="3DS, DS, GBA, GBC, GB를 하나의 순수 OLED 모노크롬 앱으로 통합한 오픈소스 비-JIT iOS/iPadOS 에뮬레이터." />
-  <meta property="og:title" content="PIEMU — iOS 및 iPadOS용 올인원 휴대용 에뮬레이터" />
-  <meta property="og:description" content="3DS (Azahar) · DS (melonDS FreeBIOS) · GBA/GBC/GB (mGBA) 통합 오픈소스 SwiftUI 앱. GPL-3.0." />
-  <meta property="og:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png" />
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #09090b;
-      --surface: #121216;
-      --card: #16161b;
-      --fg: #f5f5f7;
-      --dim: #b6b6c0;
-      --muted: #848490;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-hi: rgba(255, 255, 255, 0.28);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-    main { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
-    .hero-img, .showcase-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 1.15rem; text-decoration: none; color: var(--fg); }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; }
-    .nav-links a { color: var(--dim); text-decoration: none; }
-    .nav-links a:hover { color: var(--fg); }
-    .lang-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-    section { margin-top: 44px; }
-    .eyebrow {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin: 0 0 14px; }
-    p.lead { color: var(--dim); margin: 0 0 20px; max-width: 72ch; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin: 22px 0 0;
-    }
-    a.card {
-      display: block;
-      padding: 20px 22px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 140ms ease, transform 140ms ease;
-    }
-    a.card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    a.card strong { display: block; font-size: 1.02rem; margin-bottom: 6px; color: var(--fg); }
-    a.card span { font-size: 0.9rem; color: var(--muted); display: block; }
-    .legal {
-      margin-top: 44px;
-      padding: 20px 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .legal a { color: var(--fg); }
-    footer {
-      margin-top: 32px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-    }
-    footer a { color: var(--dim); }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PIEMU – 아이폰·아이패드용 3DS, DS, GBA 에뮬레이터</title>
+  <meta name="description" content="3DS, DS, GBA, GBC, GB 게임을 한곳에 모으세요. 터치나 게임패드로 플레이하고, 저장 기록은 무료로 ZIP 파일에 백업할 수 있습니다.">
+  <link rel="canonical" href="https://mindsurf0176.github.io/PIEMU/ko/">
+  <link rel="alternate" hreflang="en" href="https://mindsurf0176.github.io/PIEMU/">
+  <link rel="alternate" hreflang="ko" href="https://mindsurf0176.github.io/PIEMU/ko/">
+  <link rel="alternate" hreflang="ja" href="https://mindsurf0176.github.io/PIEMU/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://mindsurf0176.github.io/PIEMU/zh-hans/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://mindsurf0176.github.io/PIEMU/zh-hant/">
+  <link rel="alternate" hreflang="fr" href="https://mindsurf0176.github.io/PIEMU/fr/">
+  <link rel="alternate" hreflang="de" href="https://mindsurf0176.github.io/PIEMU/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://mindsurf0176.github.io/PIEMU/pt-br/">
+  <link rel="alternate" hreflang="es" href="https://mindsurf0176.github.io/PIEMU/es/">
+  <link rel="alternate" hreflang="it" href="https://mindsurf0176.github.io/PIEMU/it/">
+  <link rel="alternate" hreflang="x-default" href="https://mindsurf0176.github.io/PIEMU/">
+  <meta name="apple-itunes-app" content="app-id=6845936798">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PIEMU">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://mindsurf0176.github.io/PIEMU/ko/">
+  <meta property="og:title" content="PIEMU – 아이폰·아이패드용 3DS, DS, GBA 에뮬레이터">
+  <meta property="og:description" content="3DS, DS, GBA, GBC, GB 게임을 한곳에 모으세요. 터치나 게임패드로 플레이하고, 저장 기록은 무료로 ZIP 파일에 백업할 수 있습니다.">
+  <meta property="og:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="920">
+  <meta property="og:image:alt" content="아이폰·아이패드용 3DS, DS, GBA 에뮬레이터">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png">
+  <link rel="icon" href="../images/icon.png">
+  <link rel="stylesheet" href="../site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "PIEMU",
+    "url": "https://mindsurf0176.github.io/PIEMU/ko/",
+    "description": "3DS, DS, GBA, GBC, GB 게임을 한곳에 모으세요. 터치나 게임패드로 플레이하고, 저장 기록은 무료로 ZIP 파일에 백업할 수 있습니다.",
+    "applicationCategory": "EntertainmentApplication",
+    "operatingSystem": "iOS 16+, iPadOS 16+",
+    "inLanguage": [
+      "en",
+      "ko"
+    ],
+    "image": "https://mindsurf0176.github.io/PIEMU/images/icon.png",
+    "screenshot": "https://mindsurf0176.github.io/PIEMU/images/controller-showcase.png",
+    "license": "https://github.com/mindsurf0176/PIEMU/blob/main/LICENSE.txt",
+    "sameAs": [
+      "https://github.com/mindsurf0176/PIEMU"
+    ],
+    "isAccessibleForFree": true
+  }
+  </script>
 </head>
 <body>
+  <nav>
+    <a class="brand" href="./"><img src="../images/icon.png" alt="" width="40" height="40">PIEMU</a>
+    <details>
+      <summary>한국어</summary>
+      <div class="languages">
+        <a href="../" lang="en" hreflang="en">English</a>
+        <a href="../ko/" lang="ko" hreflang="ko" aria-current="page">한국어</a>
+        <a href="../ja/" lang="ja" hreflang="ja">日本語</a>
+        <a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+        <a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+        <a href="../fr/" lang="fr" hreflang="fr">Français</a>
+        <a href="../de/" lang="de" hreflang="de">Deutsch</a>
+        <a href="../pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="../es/" lang="es" hreflang="es">Español</a>
+        <a href="../it/" lang="it" hreflang="it">Italiano</a>
+      </div>
+    </details>
+  </nav>
   <main>
-    <nav class="nav-bar">
-      <a class="brand" href="./">PIEMU</a>
-      <div class="nav-links">
-        <a href="../support.html">지원</a>
-        <a href="../privacy.html">개인정보 처리방침</a>
-        <a href="https://github.com/mindsurf0176/PIEMU/blob/main/README.ko.md">GitHub</a>
-        <a class="lang-pill" href="../">English</a>
+    <header class="hero">
+      <div>
+        <div class="eyebrow">PIEMU &nbsp; / &nbsp; iOS 16+ · iPadOS 16+</div>
+        <h1>아이폰·아이패드용 3DS, DS, GBA 에뮬레이터</h1>
+        <p class="lead">PIEMU는 iPhone과 iPad에서 3DS, 닌텐도 DS, 게임보이 어드밴스, 게임보이 컬러, 게임보이를 지원하는 오픈소스 에뮬레이터입니다. 광고나 회원 가입 없이 보유한 게임을 플레이할 수 있습니다.</p>
+        <div class="actions">
+          <a href="../support.html">사용 안내 ↗</a>
+          <a href="https://github.com/mindsurf0176/PIEMU/blob/main/README.ko.md">GitHub ↗</a>
+        </div>
       </div>
-    </nav>
-
-    <img class="hero-img" src="../images/hero-banner.png" alt="PIEMU — iOS 및 iPadOS용 올인원 휴대용 에뮬레이터" />
-
-    <section>
-      <div class="grid">
-        <a class="card" href="https://github.com/mindsurf0176/PIEMU/blob/main/README.ko.md">
-          <strong>GitHub 소스 코드 (GPL-3.0)</strong>
-          <span>3DS·DS·GBA 코어 패치, 빌드 스크립트, 릴리스 v1.0.0 대응 소스</span>
-        </a>
-        <a class="card" href="../support.html">
-          <strong>지원 및 FAQ</strong>
-          <span>게임(.zip 포함) 가져오기, 게임패드, 세이브 백업, Pro 복원 안내</span>
-        </a>
-        <a class="card" href="../privacy.html">
-          <strong>개인정보 처리방침</strong>
-          <span>광고·추적 없음, 100% 기기 내 저장 및 권한 안내</span>
-        </a>
-      </div>
-    </section>
-
-    <section>
-      <div class="eyebrow">Ergonomic Multi-Touch</div>
-      <h2>순수 OLED 블랙 · 엄지 중심 컨트롤러</h2>
-      <p class="lead">UIKit 멀티터치 오버레이, 12종 무겹침 벡터 스킨, 나란히 배치된 퀵세이브·퀵로드·배속 아이콘 유틸리티 바를 제공합니다.</p>
-      <img class="showcase-img" src="../images/controller-showcase.png" alt="PIEMU OLED 컨트롤러 쇼케이스" loading="lazy" />
-    </section>
-
-    <section>
-      <div class="eyebrow">Non-JIT DynCom Performance</div>
-      <h2>App Store 비-JIT 극한 최적화</h2>
-      <p class="lead">Apple Silicon arm64 헤드리스 호스트 측정 기준, 기존 베이스라인 대비 비-JIT 인터프리터 처리량을 최대 +67.6% 끌어올렸습니다.</p>
-      <img class="showcase-img" src="../images/benchmark-chart.png" alt="PIEMU 비-JIT 인터프리터 벤치마크 차트" loading="lazy" />
-    </section>
-
-    <div class="legal">
-      PIEMU는 <a href="https://github.com/azahar-emu/azahar">Azahar</a> 2126.2(3DS), <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> 1.0(DS), <a href="https://github.com/mgba-emu/mgba">mGBA</a> 0.10.5(GBA/GBC/GB) 및 <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a>를 기반으로 GNU GPL v3.0 이상 라이선스로 배포됩니다. 게임 파일, 시스템 펌웨어 또는 암호화 키를 일절 포함하지 않습니다.
+      <img class="devices" src="../images/hero-banner.png" width="2400" height="920" fetchpriority="high" alt="PIEMU · 내 게임을 한곳에 · 터치와 게임패드">
+    </header>
+    <div class="features">
+      <section>
+        <h2>내 게임을 한곳에</h2>
+        <p>보관함에서 +를 눌러 파일 앱에 있는 게임을 가져오세요. 지원하는 게임이 담긴 ZIP도 열 수 있습니다. 자주 하는 게임은 즐겨찾기에 두고 최근 플레이 순으로 정렬하세요. DS는 FreeBIOS가 내장돼 별도 BIOS 파일이 필요 없습니다.</p>
+      </section>
+      <section>
+        <h2>터치와 게임패드</h2>
+        <p>DS 게임은 아래 화면을 직접 터치하세요. 기기를 돌려 가로로 플레이하거나 호환 게임패드를 연결할 수 있습니다. 익숙한 장면은 배속으로 넘기고, 게임보이 게임에는 LCD 격자 효과를 적용해 보세요.</p>
+      </section>
+      <section>
+        <h2>저장하고 이어하기</h2>
+        <p>지원 게임에서 저장 슬롯을 최대 10개까지 쓸 수 있습니다. DS·GBA·GBC·GB는 자동 이어하기도 지원합니다. ZIP 백업과 복원은 무료입니다. 코어 버전에 따라 슬롯 호환성이 달라질 수 있으니 게임 안에서도 저장해 주세요.</p>
+      </section>
     </div>
-
-    <footer>
-      <span>PIEMU · iOS 및 iPadOS용 오픈소스 휴대용 에뮬레이터</span>
-      <span>문의: <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a></span>
-    </footer>
+    <aside>
+      <p>PIEMU Pro는 선택 사항입니다. 한 번 구매하면 게임 표지를 바꾸고 3DS용 스킨 가져오기, 고급 그래픽 설정, 치트 관리 기능을 사용할 수 있습니다.</p>
+      <p>게임과 암호화 키는 제공하지 않습니다. 이용 권한이 있는 암호화되지 않은 파일만 가져오세요.</p>
+      <p><a href="https://github.com/azahar-emu/azahar">Azahar</a> · <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> · <a href="https://github.com/mgba-emu/mgba">mGBA</a> · <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a> · <a href="https://github.com/mindsurf0176/PIEMU/blob/main/LICENSE.txt">GPL-3.0-or-later</a></p>
+    </aside>
   </main>
+  <footer>
+    <div class="footlinks">
+      <a href="../support.html">사용 안내</a>
+      <a href="../privacy.html">개인정보 처리방침</a>
+      <a href="https://github.com/mindsurf0176/PIEMU#benchmarks">GitHub · Benchmarks</a>
+    </div>
+    <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a>
+  </footer>
 </body>
 </html>

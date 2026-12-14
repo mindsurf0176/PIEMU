@@ -4,6 +4,8 @@
 
 <p align="center">
   <strong>English</strong> · <a href="README.ko.md">한국어</a>
+  <br>
+  <a href="https://mindsurf0176.github.io/PIEMU/ja/">日本語</a> · <a href="https://mindsurf0176.github.io/PIEMU/zh-hans/">简体中文</a> · <a href="https://mindsurf0176.github.io/PIEMU/zh-hant/">繁體中文</a> · <a href="https://mindsurf0176.github.io/PIEMU/fr/">Français</a> · <a href="https://mindsurf0176.github.io/PIEMU/de/">Deutsch</a> · <a href="https://mindsurf0176.github.io/PIEMU/es/">Español</a> · <a href="https://mindsurf0176.github.io/PIEMU/pt-br/">Português</a> · <a href="https://mindsurf0176.github.io/PIEMU/it/">Italiano</a>
 </p>
 
 <p align="center">
@@ -26,7 +28,11 @@
 
 ---
 
-**PIEMU** is an open-source, all-in-one handheld emulator for iPhone and iPad that unifies **Azahar 2126.2 (3DS)**, **melonDS 1.0 (DS, built-in FreeBIOS)**, and **mGBA 0.10.5 (GBA / GBC / GB)** inside a pure-OLED monochrome SwiftUI app based on [Bifold](https://github.com/Bifold-Emu/Bifold). Engineered for standalone App Store distribution with zero JIT requirements.
+# PIEMU — 3DS, DS and GBA emulator for iPhone and iPad
+
+PIEMU is an open-source iOS and iPadOS emulator for 3DS, Nintendo DS, Game Boy Advance (GBA), Game Boy Color (GBC) and Game Boy (GB). Import your own games, play with touch controls or a gamepad and export ZIP backups of your saves. No ads or account required.
+
+Games and encryption keys are not included. Import only unencrypted files you have the right to use.
 
 <a id="supported-systems"></a>
 
@@ -36,7 +42,7 @@
 |---|---|---|---|---|---|
 | **3DS** | [Azahar](https://github.com/azahar-emu/azahar) `2126.2` | `GPL-2.0+` / `GPL-3.0+` | Not required | `.3ds`, `.cci`, `.cxi`, `.cia`, `.3dsx` | Extreme non-JIT DynCom optimization, Vulkan → Metal (`MoltenVK`), local Wi-Fi multiplayer |
 | **Nintendo DS** | [melonDS](https://github.com/melonDS-emu/melonDS) `1.0` | `GPL-3.0-or-later` | **FreeBIOS built-in** | `.nds`, `.zip` | Zero-setup boot without external BIOS files, 256×192 dual-screen touch, native `59.8261 Hz` pacing |
-| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | Not required | `.gba`, `.gbc`, `.gb`, `.zip` | Pure-C full-speed core, native `59.7275 Hz` pacing, Sharp / LCD Grid / Smooth filters |
+| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | Not required | `.gba`, `.gbc`, `.gb`, `.zip` | Native C core, native `59.7275 Hz` pacing, Sharp / LCD Grid / Smooth filters |
 
 > `.zip` ROM archives are automatically extracted on import (`+` picker) and when opened from the iOS Files app.
 
@@ -57,7 +63,7 @@
 
 - **Non-JIT Performance Presets & Auto-Protection**: 5 presets (`Battery Saver`, `Balanced`, `Performance`, `Quality`, `Custom`) with automatic session-only resolution throttling under thermal (`ProcessInfo.thermalState`) or memory pressure.
 - **Auto-Resume & 10-Slot Save States**: Automatic slot-0 state saving on pause or backgrounding, one-tap bottom Quick Save / Quick Load with toast confirmation, and 10 thumbnail-backed save slots.
-- **Free ZIP & iCloud Drive Save Backups**: Standard ZIP export/import and iCloud Drive backup covering 3DS, DS, and GBA/GBC/GB battery saves (`saves/`) and save states.
+- **Free ZIP Save Backups**: Export and restore ZIP archives containing 3DS, DS, and GBA/GBC/GB battery saves (`saves/`) and save states.
 - **Monochrome Editorial Library**: System filter pills, favorites, sorting, custom cover art, Braun/Analogue-inspired cartridge monogram covers for GBA/GBC/GB, live Gateway cheat reloading (`az_reload_cheats`), and English / Korean (`en` / `ko`) localization.
 - **No Ads · No Tracking · No Subscriptions**: Playing, saving, backups, and default skins are completely free. Optional one-time `PIEMU Pro` (`com.minseo.piemu.pro`, StoreKit 2) permanently unlocks custom skins, advanced graphics, cheats, and custom cover art.
 
@@ -94,7 +100,7 @@ flowchart LR
     AZ --> MVK["MoltenVK → Metal"]
     NDS --> AUD["AVAudioEngine\nStereo Frame Ring"]
     MGBA --> AUD
-    UI --> IO["UIKit Multi-Touch · GameController\nZIP / iCloud Backup · StoreKit 2"]
+    UI --> IO["UIKit Multi-Touch · GameController\nZIP Backup · StoreKit 2"]
 ```
 
 ## Repository Layout

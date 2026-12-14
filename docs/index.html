@@ -1,171 +1,119 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PIEMU — All-in-One Handheld Emulator for iOS &amp; iPadOS</title>
-  <meta name="description" content="Open-source non-JIT all-in-one handheld emulator for iPhone &amp; iPad supporting 3DS, DS, GBA, GBC, and GB." />
-  <meta property="og:title" content="PIEMU — All-in-One Handheld Emulator for iOS &amp; iPadOS" />
-  <meta property="og:description" content="3DS (Azahar) · DS (melonDS FreeBIOS) · GBA/GBC/GB (mGBA) in a pure OLED monochrome SwiftUI app. GPL-3.0." />
-  <meta property="og:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png" />
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #09090b;
-      --surface: #121216;
-      --card: #16161b;
-      --fg: #f5f5f7;
-      --dim: #b6b6c0;
-      --muted: #848490;
-      --border: rgba(255, 255, 255, 0.10);
-      --border-hi: rgba(255, 255, 255, 0.28);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-    main { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
-    .hero-img, .showcase-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 22px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 1.15rem; text-decoration: none; color: var(--fg); }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; }
-    .nav-links a { color: var(--dim); text-decoration: none; }
-    .nav-links a:hover { color: var(--fg); }
-    .lang-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-    section { margin-top: 44px; }
-    .eyebrow {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin: 0 0 14px; }
-    p.lead { color: var(--dim); margin: 0 0 20px; max-width: 72ch; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin: 22px 0 0;
-    }
-    a.card {
-      display: block;
-      padding: 20px 22px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 140ms ease, transform 140ms ease;
-    }
-    a.card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
-    a.card strong { display: block; font-size: 1.02rem; margin-bottom: 6px; color: var(--fg); }
-    a.card span { font-size: 0.9rem; color: var(--muted); display: block; }
-    .legal {
-      margin-top: 44px;
-      padding: 20px 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .legal a { color: var(--fg); }
-    footer {
-      margin-top: 32px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-    }
-    footer a { color: var(--dim); }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PIEMU – 3DS, DS and GBA emulator for iPhone and iPad</title>
+  <meta name="description" content="Keep your 3DS, DS, GBA, GBC and Game Boy games in one library. Play with touch controls or a gamepad and back up your saves for free.">
+  <link rel="canonical" href="https://mindsurf0176.github.io/PIEMU/">
+  <link rel="alternate" hreflang="en" href="https://mindsurf0176.github.io/PIEMU/">
+  <link rel="alternate" hreflang="ko" href="https://mindsurf0176.github.io/PIEMU/ko/">
+  <link rel="alternate" hreflang="ja" href="https://mindsurf0176.github.io/PIEMU/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://mindsurf0176.github.io/PIEMU/zh-hans/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://mindsurf0176.github.io/PIEMU/zh-hant/">
+  <link rel="alternate" hreflang="fr" href="https://mindsurf0176.github.io/PIEMU/fr/">
+  <link rel="alternate" hreflang="de" href="https://mindsurf0176.github.io/PIEMU/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://mindsurf0176.github.io/PIEMU/pt-br/">
+  <link rel="alternate" hreflang="es" href="https://mindsurf0176.github.io/PIEMU/es/">
+  <link rel="alternate" hreflang="it" href="https://mindsurf0176.github.io/PIEMU/it/">
+  <link rel="alternate" hreflang="x-default" href="https://mindsurf0176.github.io/PIEMU/">
+  <meta name="apple-itunes-app" content="app-id=6845936798">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PIEMU">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://mindsurf0176.github.io/PIEMU/">
+  <meta property="og:title" content="PIEMU – 3DS, DS and GBA emulator for iPhone and iPad">
+  <meta property="og:description" content="Keep your 3DS, DS, GBA, GBC and Game Boy games in one library. Play with touch controls or a gamepad and back up your saves for free.">
+  <meta property="og:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="920">
+  <meta property="og:image:alt" content="3DS, DS and GBA emulator for iPhone and iPad">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mindsurf0176.github.io/PIEMU/images/hero-banner.png">
+  <link rel="icon" href="./images/icon.png">
+  <link rel="stylesheet" href="./site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "PIEMU",
+    "url": "https://mindsurf0176.github.io/PIEMU/",
+    "description": "Keep your 3DS, DS, GBA, GBC and Game Boy games in one library. Play with touch controls or a gamepad and back up your saves for free.",
+    "applicationCategory": "EntertainmentApplication",
+    "operatingSystem": "iOS 16+, iPadOS 16+",
+    "inLanguage": [
+      "en",
+      "ko"
+    ],
+    "image": "https://mindsurf0176.github.io/PIEMU/images/icon.png",
+    "screenshot": "https://mindsurf0176.github.io/PIEMU/images/controller-showcase.png",
+    "license": "https://github.com/mindsurf0176/PIEMU/blob/main/LICENSE.txt",
+    "sameAs": [
+      "https://github.com/mindsurf0176/PIEMU"
+    ],
+    "isAccessibleForFree": true
+  }
+  </script>
 </head>
 <body>
+  <nav>
+    <a class="brand" href="./"><img src="./images/icon.png" alt="" width="40" height="40">PIEMU</a>
+    <details>
+      <summary>English</summary>
+      <div class="languages">
+        <a href="./" lang="en" hreflang="en" aria-current="page">English</a>
+        <a href="./ko/" lang="ko" hreflang="ko">한국어</a>
+        <a href="./ja/" lang="ja" hreflang="ja">日本語</a>
+        <a href="./zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
+        <a href="./zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>
+        <a href="./fr/" lang="fr" hreflang="fr">Français</a>
+        <a href="./de/" lang="de" hreflang="de">Deutsch</a>
+        <a href="./pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="./es/" lang="es" hreflang="es">Español</a>
+        <a href="./it/" lang="it" hreflang="it">Italiano</a>
+      </div>
+    </details>
+  </nav>
   <main>
-    <nav class="nav-bar">
-      <a class="brand" href="./">PIEMU</a>
-      <div class="nav-links">
-        <a href="./support.html">Support</a>
-        <a href="./privacy.html">Privacy</a>
-        <a href="https://github.com/mindsurf0176/PIEMU">GitHub</a>
-        <a class="lang-pill" href="./ko/">한국어</a>
+    <header class="hero">
+      <div>
+        <div class="eyebrow">PIEMU &nbsp; / &nbsp; iOS 16+ · iPadOS 16+</div>
+        <h1>3DS, DS and GBA emulator for iPhone and iPad</h1>
+        <p class="lead">PIEMU is an open-source handheld emulator for iPhone and iPad. Import your own games for 3DS, Nintendo DS, Game Boy Advance, Game Boy Color and Game Boy. Play without ads or an account.</p>
+        <div class="actions">
+          <a href="./support.html">Support ↗</a>
+          <a href="https://github.com/mindsurf0176/PIEMU">GitHub ↗</a>
+        </div>
       </div>
-    </nav>
-
-    <img class="hero-img" src="./images/hero-banner.png" alt="PIEMU — All-in-One Handheld Emulator for iOS &amp; iPadOS" />
-
-    <section>
-      <div class="grid">
-        <a class="card" href="https://github.com/mindsurf0176/PIEMU">
-          <strong>GitHub Source (GPL-3.0)</strong>
-          <span>3DS, DS, and GBA core patches, build scripts, and v1.0.0 Corresponding Source</span>
-        </a>
-        <a class="card" href="./support.html">
-          <strong>Support &amp; FAQ</strong>
-          <span>Importing games (.zip included), controllers, save backups, and Pro restore</span>
-        </a>
-        <a class="card" href="./privacy.html">
-          <strong>Privacy Policy</strong>
-          <span>Zero ads, zero tracking, 100% on-device storage and permissions</span>
-        </a>
-      </div>
-    </section>
-
-    <section>
-      <div class="eyebrow">Ergonomic Multi-Touch</div>
-      <h2>Pure OLED Black. Tuned for Thumbs.</h2>
-      <p class="lead">Native UIKit multi-touch controls, 12 zero-overlap vector skin layouts, and a unified icon utility bar placing Quick Save and Quick Load side-by-side.</p>
-      <img class="showcase-img" src="./images/controller-showcase.png" alt="PIEMU OLED Controller Showcase" loading="lazy" />
-    </section>
-
-    <section>
-      <div class="eyebrow">Non-JIT DynCom Performance</div>
-      <h2>Engineered for Standalone iOS</h2>
-      <p class="lead">Up to +67.6% non-JIT interpreter throughput over the upstream Bifold baseline on Apple Silicon arm64 headless host benchmarks.</p>
-      <img class="showcase-img" src="./images/benchmark-chart.png" alt="PIEMU Non-JIT Interpreter Benchmark Chart" loading="lazy" />
-    </section>
-
-    <div class="legal">
-      PIEMU is built on <a href="https://github.com/azahar-emu/azahar">Azahar</a> 2126.2 (3DS), <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> 1.0 (DS), <a href="https://github.com/mgba-emu/mgba">mGBA</a> 0.10.5 (GBA/GBC/GB), and <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a>, and distributed under the GNU GPL v3.0 or later. No games, system firmware, or encryption keys are included.
+      <img class="devices" src="./images/hero-banner.png" width="2400" height="920" fetchpriority="high" alt="PIEMU · Your library · Your controls">
+    </header>
+    <div class="features">
+      <section>
+        <h2>Your library</h2>
+        <p>Tap + to import a game from Files, including supported games in ZIP archives. Mark favorites and sort by recently played. The built-in FreeBIOS lets you start DS games without a separate BIOS file.</p>
+      </section>
+      <section>
+        <h2>Your controls</h2>
+        <p>Use the lower touch screen in DS games, turn your device for a landscape layout or pair a compatible controller. Fast-forward through familiar scenes and choose an LCD grid for Game Boy titles.</p>
+      </section>
+      <section>
+        <h2>Save and resume</h2>
+        <p>Use up to ten save slots in supported games. DS, GBA, GBC and GB games can resume automatically. Export and restore ZIP backups for free. Keep your in-game saves too, since save states may depend on the core version.</p>
+      </section>
     </div>
-
-    <footer>
-      <span>PIEMU · Open-Source Handheld Emulator for iOS &amp; iPadOS</span>
-      <span>Contact: <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a></span>
-    </footer>
+    <aside>
+      <p>PIEMU Pro is an optional one-time purchase for custom covers and additional 3DS features, including skin imports, graphics settings and cheat management.</p>
+      <p>No games or encryption keys are included. Only import unencrypted files you have the right to use.</p>
+      <p><a href="https://github.com/azahar-emu/azahar">Azahar</a> · <a href="https://github.com/melonDS-emu/melonDS">melonDS</a> · <a href="https://github.com/mgba-emu/mgba">mGBA</a> · <a href="https://github.com/Bifold-Emu/Bifold">Bifold</a> · <a href="https://github.com/mindsurf0176/PIEMU/blob/main/LICENSE.txt">GPL-3.0-or-later</a></p>
+    </aside>
   </main>
+  <footer>
+    <div class="footlinks">
+      <a href="./support.html">Support</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="https://github.com/mindsurf0176/PIEMU#benchmarks">GitHub · Benchmarks</a>
+    </div>
+    <a href="mailto:mindsurf0176@gmail.com">mindsurf0176@gmail.com</a>
+  </footer>
 </body>
 </html>

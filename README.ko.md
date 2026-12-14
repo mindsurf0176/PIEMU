@@ -4,6 +4,8 @@
 
 <p align="center">
   <a href="README.md">English</a> · <strong>한국어</strong>
+  <br>
+  <a href="https://mindsurf0176.github.io/PIEMU/ja/">日本語</a> · <a href="https://mindsurf0176.github.io/PIEMU/zh-hans/">简体中文</a> · <a href="https://mindsurf0176.github.io/PIEMU/zh-hant/">繁體中文</a> · <a href="https://mindsurf0176.github.io/PIEMU/fr/">Français</a> · <a href="https://mindsurf0176.github.io/PIEMU/de/">Deutsch</a> · <a href="https://mindsurf0176.github.io/PIEMU/es/">Español</a> · <a href="https://mindsurf0176.github.io/PIEMU/pt-br/">Português</a> · <a href="https://mindsurf0176.github.io/PIEMU/it/">Italiano</a>
 </p>
 
 <p align="center">
@@ -26,7 +28,11 @@
 
 ---
 
-**PIEMU**는 **3DS (`Azahar 2126.2`)**, **DS (`melonDS 1.0`)**, **GBA / GBC / GB (`mGBA 0.10.5`)** 3개 네이티브 코어를 [Bifold](https://github.com/Bifold-Emu/Bifold) 기반의 순수 OLED 모노크롬 SwiftUI 앱 하나로 통합한 **App Store 독립 배포(비-JIT)** 오픈소스 iOS/iPadOS 휴대용 에뮬레이터입니다.
+# PIEMU — 아이폰·아이패드용 3DS, DS, GBA 에뮬레이터
+
+PIEMU는 광고나 회원 가입 없이 3DS, 닌텐도 DS, 게임보이 어드밴스(GBA), 게임보이 컬러(GBC), 게임보이(GB)를 지원하는 오픈소스 iOS·iPadOS 에뮬레이터입니다. 보유한 게임 파일을 가져와 터치나 게임패드로 플레이하고, 세이브를 무료로 ZIP 백업할 수 있습니다.
+
+게임과 암호화 키는 포함되지 않습니다. 이용 권한이 있는 암호화되지 않은 파일만 가져오세요.
 
 <a id="supported-systems"></a>
 
@@ -36,7 +42,7 @@
 |---|---|---|---|---|---|
 | **3DS** | [Azahar](https://github.com/azahar-emu/azahar) `2126.2` | `GPL-2.0+` / `GPL-3.0+` | 불필요 | `.3ds`, `.cci`, `.cxi`, `.cia`, `.3dsx` | DynCom 비-JIT 극한 최적화, Vulkan → Metal (`MoltenVK`), 로컬 Wi-Fi 멀티플레이 |
 | **Nintendo DS** | [melonDS](https://github.com/melonDS-emu/melonDS) `1.0` | `GPL-3.0-or-later` | **FreeBIOS 내장** | `.nds`, `.zip` | 별도 BIOS 없이 즉시 실행, 256×192 듀얼 스크린 터치, `59.8261 Hz` 페이싱 |
-| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | 불필요 | `.gba`, `.gbc`, `.gb`, `.zip` | 순수 C 코어 풀스피드, `59.7275 Hz` 페이싱, 선명·LCD 격자·부드럽게 필터 |
+| **GBA / GBC / GB** | [mGBA](https://github.com/mgba-emu/mgba) `0.10.5` | `MPL-2.0` | 불필요 | `.gba`, `.gbc`, `.gb`, `.zip` | mGBA 기반 C 코어, `59.7275 Hz` 페이싱, 선명·LCD 격자·부드럽게 필터 |
 
 > `.zip` 압축 ROM은 `+` 가져오기 및 iOS 파일 앱 "PIEMU로 열기" 시 자동으로 압축 해제됩니다.
 
@@ -57,7 +63,7 @@
 
 - **비-JIT 성능 프리셋 & 자동 보호**: 배터리 절약 / 균형 / 고성능 / 최고 화질 / 사용자 지정 5종 프리셋과 발열(`ProcessInfo.thermalState`)·메모리 압박 시 세션 한정 해상도 자동 조정.
 - **자동 이어하기 & 10슬롯 세이브스테이트**: 앱 전환·일시정지 시 슬롯 0 자동 저장, 하단 원터치 퀵세이브/퀵로드와 토스트 피드백, 스크린샷 썸네일이 포함된 10개 슬롯 관리.
-- **무료 ZIP / iCloud Drive 세이브 백업**: 3DS·DS·GBA/GBC/GB 전체 배터리 세이브(`saves/`)와 세이브스테이트를 표준 ZIP으로 백업·복원합니다.
+- **무료 ZIP 세이브 백업**: 3DS·DS·GBA/GBC/GB 전체 배터리 세이브(`saves/`)와 세이브스테이트를 표준 ZIP으로 백업·복원합니다.
 - **모노크롬 보관함 & 편의 기능**: 기종 필터, 즐겨찾기, 정렬, 커스텀 표지, GBA/GBC/GB 카트리지 모노그램 자동 표지, Gateway 치트 실시간 반영(`az_reload_cheats`), 한국어·영어(`ko`/`en`) 현지화.
 - **광고 없음 · 추적 없음 · 구독 없음**: 모든 플레이·저장·백업·기본 스킨은 무료이며, 선택형 1회 구매 `PIEMU Pro` (`com.minseo.piemu.pro`, StoreKit 2)로 커스텀 스킨·고급 그래픽·치트·커스텀 표지를 영구 해제할 수 있습니다.
 
@@ -94,7 +100,7 @@ flowchart LR
     AZ --> MVK["MoltenVK → Metal"]
     NDS --> AUD["AVAudioEngine\n스테레오 링 버퍼"]
     MGBA --> AUD
-    UI --> IO["UIKit 멀티터치 · GameController\nZIP / iCloud 백업 · StoreKit 2"]
+    UI --> IO["UIKit 멀티터치 · GameController\nZIP 백업 · StoreKit 2"]
 ```
 
 ## 디렉터리 구조

@@ -6,87 +6,71 @@
 |---|---|
 | Bundle ID | `com.minseo.piemu` |
 | SKU | `com.minseo.piemu` |
-| 기본 언어 | 한국어 (Korean) |
-| 추가 언어 | 영어 (English, U.S.) |
+| 기본 언어 | 영어 (English, U.S.) |
+| 추가 언어 | 한국어 및 각 마케팅 페이지의 현지화 언어 |
 | 가격 | 무료 (Free) |
-| 카테고리 | 기본: 게임(Games) 또는 유틸리티(Utilities) · 보조: 엔터테인먼트 |
+| 카테고리 | 기본 엔터테인먼트 · 보조 유틸리티 |
 | 개인정보 처리방침 URL | `https://mindsurf0176.github.io/PIEMU/privacy.html` |
 | 지원 URL | `https://mindsurf0176.github.io/PIEMU/support.html` |
 | 마케팅 URL (선택) | `https://mindsurf0176.github.io/PIEMU/` |
 
 ---
 
-## 2. 한국어 스토어 문구 (ko)
+## 2. 한국어 및 영어 스토어 문구
 
-- **앱 이름 (30자 이내)**: `PIEMU`
-- **부제목 (30자 이내)**: `3DS · DS · GBA 올인원 에뮬레이터`
-- **프로모션 텍스트 (170자 이내)**:
-  > 3DS, DS, GBA, GBC, GB를 하나의 미니멀 앱으로. 비-JIT 최적화 엔진, OLED 인체공학 스킨, 게임패드, 세이브 백업을 iPhone과 iPad에서 즐겨보세요.
-- **키워드 (100자 이내)**:
-  `에뮬레이터,듀얼스크린,GBA,DS,레트로게임,게임패드,컨트롤러,세이브,스킨,오픈소스`
-- **설명**:
-  ```text
-  PIEMU는 iPhone과 iPad를 위해 설계된 오픈소스 듀얼 스크린 에뮬레이터입니다.
+### ko
 
-  • 깔끔한 보관함, 무료 플레이
-  계정이나 광고 없이 바로 시작할 수 있습니다. 보유한 복호화 게임 파일(.3ds, .cci, .cxi, .cia, .3dsx)을 파일 앱이나 보관함의 + 버튼으로 손쉽게 가져와 관리하세요.
+- 앱 이름 — PIEMU
+- 부제목 — 3DS · DS · GBA 올인원 에뮬레이터
+- 마케팅 페이지 — https://mindsurf0176.github.io/PIEMU/ko/
+- 프로모션 문구 — 3DS, DS, GBA, GBC, GB 게임을 한곳에 모으세요. 터치나 게임패드로 플레이하고, 저장 기록은 무료로 ZIP 파일에 백업할 수 있습니다.
 
-  • iOS 비-JIT 환경 최적화
-  - 절전 / 속도 / 균형 / 화질 / 사용자 지정 성능 프리셋
-  - 발열·메모리 압박 시 세션 해상도 자동 보호
-  - Vulkan → Metal 렌더링 및 120Hz ProMotion 지원
+PIEMU는 iPhone과 iPad에서 3DS, 닌텐도 DS, 게임보이 어드밴스, 게임보이 컬러, 게임보이를 지원하는 오픈소스 에뮬레이터입니다. 광고나 회원 가입 없이 보유한 게임을 플레이할 수 있습니다.
 
-  • OLED 인체공학 스킨과 다양한 입력
-  - 세로(풀와이드 상단 화면·측면 L/R)·가로(좌우 비대칭 듀얼 화면)·iPad에 맞춘 오리지널 벡터 스킨
-  - MFi, Xbox, PlayStation, Switch 게임패드, 블루투스 키보드, 자이로 지원
-  - 즉시 저장 슬롯 10개, 스크린샷, 즐겨찾기 및 커스텀 표지 관리
-  - ZIP 세이브 백업·복원 및 같은 Wi-Fi 로컬 멀티플레이
+내 게임을 한곳에
 
-  • 선택형 1회 구매: PIEMU Pro
-  정기 구독 없이 1회 구매로 추가 스킨, 고급 그래픽 설정, 치트 관리, 커스텀 표지 기능을 영구 잠금 해제할 수 있습니다. (세이브 ZIP/iCloud 백업은 기본 무료)
+보관함에서 +를 눌러 파일 앱에 있는 게임을 가져오세요. 지원하는 게임이 담긴 ZIP도 열 수 있습니다. 자주 하는 게임은 즐겨찾기에 두고 최근 플레이 순으로 정렬하세요. DS는 FreeBIOS가 내장돼 별도 BIOS 파일이 필요 없습니다.
 
-  [안내]
-  PIEMU는 게임 파일, 시스템 펌웨어 또는 암호화 키를 포함하지 않습니다. 사용자가 합법적으로 보유한 복호화 파일만 불러와 주세요. PIEMU는 GNU GPL v3.0 이상 라이선스로 공개되어 있습니다.
-  ```
-- **새로운 기능 (v1.0.0)**:
-  `PIEMU 1.0.0 첫 출시입니다. 비-JIT 최적화 코어, 모노크롬 미니멀 UI, OLED 인체공학 벡터 스킨 2종, 성능 프리셋, ZIP 세이브 백업 및 치트 관리를 지원합니다.`
+터치와 게임패드
 
----
+DS 게임은 아래 화면을 직접 터치하세요. 기기를 돌려 가로로 플레이하거나 호환 게임패드를 연결할 수 있습니다. 익숙한 장면은 배속으로 넘기고, 게임보이 게임에는 LCD 격자 효과를 적용해 보세요.
 
-## 3. 영어 스토어 문구 (en-US)
+저장하고 이어하기
 
-- **App Name**: `PIEMU`
-- **Subtitle**: `3DS · DS · GBA Emulator`
-- **Promotional Text**:
-  > 3DS, DS, GBA, GBC, and GB in one minimal app. Non-JIT optimized cores, ergonomic OLED skins, gamepad support, and save backups for iPhone and iPad.
-- **Keywords**:
-  `emulator,dual screen,retro,gamepad,controller,saves,skins,open source,ipad,handheld`
-- **Description**:
-  ```text
-  PIEMU is an open-source dual-screen emulator crafted for iPhone and iPad.
+지원 게임에서 저장 슬롯을 최대 10개까지 쓸 수 있습니다. DS·GBA·GBC·GB는 자동 이어하기도 지원합니다. ZIP 백업과 복원은 무료입니다. 코어 버전에 따라 슬롯 호환성이 달라질 수 있으니 게임 안에서도 저장해 주세요.
 
-  • Minimal Library, Free to Play
-  No accounts and no ads. Import your own decrypted game files (.3ds, .cci, .cxi, .cia, .3dsx) via the + button or the Files app and start playing immediately.
+PIEMU Pro는 선택 사항입니다. 한 번 구매하면 게임 표지를 바꾸고 3DS용 스킨 가져오기, 고급 그래픽 설정, 치트 관리 기능을 사용할 수 있습니다.
 
-  • Built for Standalone iOS (Non-JIT)
-  - 5 performance presets (Battery Saver, Performance, Balanced, Quality, Custom)
-  - Automatic session resolution protection under thermal or memory pressure
-  - Vulkan-to-Metal rendering with 120Hz ProMotion support
+게임과 암호화 키는 제공하지 않습니다. 이용 권한이 있는 암호화되지 않은 파일만 가져오세요.
 
-  • Ergonomic OLED Skins & Controls
-  - Original pure-black OLED vector skins for portrait, side-by-side landscape, and iPad
-  - MFi, Xbox, PlayStation, and Switch gamepads, Bluetooth keyboards, and motion input
-  - 10 save-state slots, screenshots, favorites, sorting, and ZIP save backup/restore
-  - Local Wi-Fi (Bonjour) and room-based multiplayer
+### en-US
 
-  • Optional One-Time Purchase: PIEMU Pro
-  No subscriptions. Unlock additional skins, advanced graphics options, cheat management, and custom covers with a single one-time purchase. (Save backups are free for everyone.)
+- 앱 이름 — PIEMU
+- 부제목 — 3DS · DS · GBA Emulator
+- 마케팅 페이지 — https://mindsurf0176.github.io/PIEMU/
+- 프로모션 문구 — Keep your 3DS, DS, GBA, GBC and Game Boy games in one library. Play with touch controls or a gamepad and back up your saves for free.
 
-  [Notice]
-  PIEMU includes no games, system firmware, or encryption keys. Please import only decrypted files you have the legal right to use. PIEMU is released under GNU GPL v3.0 or later.
-  ```
+PIEMU is an open-source handheld emulator for iPhone and iPad. Import your own games for 3DS, Nintendo DS, Game Boy Advance, Game Boy Color and Game Boy. Play without ads or an account.
 
----
+Your library
+
+Tap + to import a game from Files, including supported games in ZIP archives. Mark favorites and sort by recently played. The built-in FreeBIOS lets you start DS games without a separate BIOS file.
+
+Your controls
+
+Use the lower touch screen in DS games, turn your device for a landscape layout or pair a compatible controller. Fast-forward through familiar scenes and choose an LCD grid for Game Boy titles.
+
+Save and resume
+
+Use up to ten save slots in supported games. DS, GBA, GBC and GB games can resume automatically. Export and restore ZIP backups for free. Keep your in-game saves too, since save states may depend on the core version.
+
+PIEMU Pro is an optional one-time purchase for custom covers and additional 3DS features, including skin imports, graphics settings and cheat management.
+
+No games or encryption keys are included. Only import unencrypted files you have the right to use.
+
+## 3. 현지화 검증
+
+스토어 문구와 앱 인터페이스의 언어 지원을 구분한다. 키워드는 이름과 부제목의 중복을 피하고 쉼표를 포함해 UTF-8 100바이트 이내로 작성한다. 각 언어의 마케팅 URL과 제출 상태는 App Store Connect에서 확인한다.
 
 ## 4. 인앱 결제 (In-App Purchase)
 
